@@ -319,6 +319,12 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
   // ---------- Kiểm tra link / ảnh tương đối ----------
   const all = [...daily, ...weekly.filter(w => !w.auto), ...projects, ...knowledge];
   for (const it of all) {
+    const candidate = parseFrontMatter(read(path.join(ROOT,it.path))).meta.visual;
+    if (candidate !== undefined && candidate !== '') {
+      if (typeof candidate !== 'string' || !/^assets\/visual\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html$/.test(candidate)) warn(it.path + ': visual phải trỏ tới assets/visual/*.html');
+      else if (!fs.existsSync(path.join(ROOT,candidate))) warn(it.path + ': không tìm thấy ' + candidate);
+      else it.visualPath = candidate;
+    }
     for (const m of it.body.replace(/```[\s\S]*?```/g, '').matchAll(/!?\[[^\]]*\]\(([^)\s]+)/g)) {
       const u = m[1];
       if (/^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(u)) continue;

@@ -325,7 +325,7 @@
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
         <button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button></div></header>
-      ${toc.mobile}<div class="md">${r.html}</div>${o.extra || ''}${o.nav || ''}</article>${toc.side}</div>`);
+      ${toc.mobile}<div class="md">${o.item.counts ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</article>${toc.side}</div>`);
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     $('.doc').__item = o.item;
     if (o.q) markIn($('.md'), terms(o.q));

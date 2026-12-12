@@ -329,9 +329,18 @@
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     $('.doc').__item = o.item;
     const present = document.getElementById('vj-present');
-    present.addEventListener('click', () => { const on = $('.doc-wrap').classList.toggle('vj-presentation'); present.setAttribute('aria-pressed', String(on)); present.textContent = on ? 'Thoát trình bày' : 'Chế độ trình bày'; });
+    present.addEventListener('click', () => setPresentation(!document.body.classList.contains('vj-presenting')));
     if (o.q) markIn($('.md'), terms(o.q));
     watchToc(r.toc);
+  }
+  function setPresentation(on) {
+    document.body.classList.toggle('vj-presenting', on);
+    const button = document.getElementById('vj-present');
+    if (button) {
+      button.setAttribute('aria-pressed', String(on));
+      button.textContent = on ? 'Thoát trình bày (Esc)' : 'Chế độ trình bày';
+    }
+    if (on) { closeMenu(); window.scrollTo(0, 0); }
   }
   function watchToc(toc) {
     if (spy) { window.removeEventListener('scroll', spy); spy = null; }
@@ -548,6 +557,7 @@
 
   // ---------- Router ----------
   function route() {
+    setPresentation(false);
     const raw = location.hash.replace(/^#\/?/, '');
     const [pth, qs] = raw.split('?');
     const seg = pth.split('/').filter(Boolean).map(decodeURIComponent);
@@ -637,7 +647,7 @@
     document.addEventListener('keydown', e => {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.nodeName);
       if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
-      else if (e.key === 'Escape') { closeMenu(); if (document.activeElement === $('#q')) $('#q').blur(); }
+      else if (e.key === 'Escape') { if (document.body.classList.contains('vj-presenting')) { setPresentation(false); return; } closeMenu(); if (document.activeElement === $('#q')) $('#q').blur(); }
     });
     window.addEventListener('hashchange', route);
   }

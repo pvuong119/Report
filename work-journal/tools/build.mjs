@@ -103,6 +103,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
   const projects = [];
   for (const file of walk(path.join(ROOT, 'projects'))) {
     const { meta, body } = parseFrontMatter(read(file));
+    if (meta.sample === true && publicMode) continue;
     if (isPrivate(file, meta) && publicMode) continue;
     const id = path.basename(file, '.md');
     const boxes = [...body.replace(/```[\s\S]*?```/g, '').matchAll(/^\s*[-*+]\s+\[([ xX])\]/gm)];
@@ -135,6 +136,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     const date = meta.date || (isDate(base) ? base : '');
     if (!isDate(date)) { warn(`${rel(file)}: thiếu ngày hợp lệ (date: YYYY-MM-DD hoặc tên file YYYY-MM-DD.md)`); continue; }
     if (isDate(base) && base !== date) warn(`${rel(file)}: tên file (${base}) khác date trong front matter (${date})`);
+    if (meta.sample === true && publicMode) continue;
     if (isPrivate(file, meta) && publicMode) continue;
     const secs = sections(body);
     const done = itemsOf(secs, ...DONE), doing = itemsOf(secs, ...DOING), issues = itemsOf(secs, ...ISSUES).filter(i => !i.checked);
@@ -214,6 +216,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     const base = path.basename(file, '.md');
     const week = meta.week || base;
     if (!/^\d{4}-W\d{2}$/.test(week)) { warn(`${rel(file)}: tên file phải dạng YYYY-Www (vd 2026-W50)`); continue; }
+    if (meta.sample === true && publicMode) continue;
     if (isPrivate(file, meta) && publicMode) continue;
     const { start, end } = weekRange(week);
     const prj = toArray(meta.projects ?? meta.project);
@@ -275,6 +278,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     const parts = rel(file).split('/');
     if (parts.length < 3) { warn(`${rel(file)}: đặt file trong knowledge/<chuyên-mục>/`); continue; }
     const { meta, body } = parseFrontMatter(read(file));
+    if (meta.sample === true && publicMode) continue;
     if (isPrivate(file, meta) && publicMode) continue;
     const category = parts[1], slug = path.basename(file, '.md');
     const checkP = toArray(meta.projects ?? meta.project);

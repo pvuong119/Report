@@ -1,0 +1,6 @@
+node_modules/
+_local/
+.env
+work-journal/data/index.js
+work-journal/data/index.json
+dist/

@@ -1,0 +1,46 @@
+name: Deploy Work Journal
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build public data
+        working-directory: work-journal
+        run: node tools/build.mjs --public
+
+      - name: Prepare website
+        run: |
+          mkdir -p dist
+          cp work-journal/index.html dist/
+          cp -r work-journal/assets dist/
+          mkdir -p dist/data
+          cp work-journal/data/index.js dist/data/
+          touch dist/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4

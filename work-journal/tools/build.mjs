@@ -1,0 +1,355 @@
+#!/usr/bin/env node
+// Quét toàn bộ file Markdown và dựng danh mục data/index.js + data/index.json.
+//   node tools/build.mjs            bản đầy đủ (xem trên máy)
+//   node tools/build.mjs --public   bỏ mọi mục "private" (bản đưa lên GitHub Pages)
+//   node tools/build.mjs --strict   có cảnh báo thì thoát mã 1
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  parseFrontMatter, toArray, norm, stripMd, shorten, isDate, dmy, dm,
+  isoWeekKey, weekRange,
+} from './lib.mjs';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rel = p => path.relative(ROOT, p).split(path.sep).join('/');
+const read = p => fs.readFileSync(p, 'utf8');
+
+function walk(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name.startsWith('.') && e.name !== '_local') continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...walk(p));
+    else if (e.name.endsWith('.md')) out.push(p);
+  }
+  return out.sort();
+}
+
+// ---------- Tách mục "## ..." và các gạch đầu dòng cấp 1 ----------
+function sections(body) {
+  const out = []; let cur = null, fence = false;
+  for (const line of body.split(/\r?\n/)) {
+    if (/^\s*```/.test(line)) fence = !fence;
+    const m = !fence && line.match(/^##\s+(.+?)\s*$/);
+    if (m) { cur = { name: m[1], key: norm(m[1]), lines: [] }; out.push(cur); }
+    else if (cur) cur.lines.push(line);
+  }
+  return out;
+}
+
+const PLACEHOLDER = /^(chưa có|không có|không|none|n\/a|—|-|\.\.\.)\.?$/i;
+
+function topItems(lines) {
+  const items = []; let fence = false;
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) { fence = !fence; continue; }
+    if (fence) continue;
+    const m = line.match(/^(?:[-*+]|\d+[.)])\s+(.*)$/);
+    if (m) {
+      let text = m[1].trim(), checked = null;
+      const c = text.match(/^\[([ xX])\]\s*(.*)$/);
+      if (c) { checked = c[1] !== ' '; text = c[2].trim(); }
+      items.push({ text, checked });
+    } else if (/^\s{2,}\S/.test(line) && items.length && !/^\s*([-*+]|\d+[.)])\s/.test(line)) {
+      items[items.length - 1].text += ' ' + line.trim();
+    }
+  }
+  return items.filter(i => i.text && !PLACEHOLDER.test(i.text));
+}
+
+const findSection = (secs, ...prefixes) =>
+  secs.find(s => prefixes.some(p => s.key.startsWith(p)));
+const itemsOf = (secs, ...prefixes) => {
+  const s = findSection(secs, ...prefixes);
+  return s ? topItems(s.lines) : [];
+};
+
+const DONE = ['cong viec da hoan thanh', 'da hoan thanh'];
+const DOING = ['cong viec dang xu ly', 'dang xu ly'];
+const ISSUES = ['van de ton dong', 'ton dong'];
+
+const STATUS_ALIAS = {
+  done: 'done', 'hoàn thành': 'done', xong: 'done',
+  doing: 'doing', 'đang xử lý': 'doing', 'đang làm': 'doing',
+  blocked: 'blocked', 'bị chặn': 'blocked', 'tồn đọng': 'blocked',
+};
+
+function firstH1(body) {
+  const m = body.match(/^#\s+(.+?)\s*$/m);
+  return m ? stripMd(m[1]) : '';
+}
+
+function firstParagraph(body) {
+  for (const line of body.split(/\r?\n/)) {
+    const t = line.trim();
+    if (t && !/^(#|>|[-*+]\s|\d+[.)]\s|```|\||!\[)/.test(t)) return shorten(stripMd(t));
+  }
+  return '';
+}
+
+export function build({ publicMode = false, strict = false, quiet = false } = {}) {
+  const warns = [];
+  const warn = msg => warns.push(msg);
+
+  const configPath = path.join(ROOT, 'data', 'config.json');
+  const config = fs.existsSync(configPath) ? JSON.parse(read(configPath)) : {};
+
+  const isPrivate = (file, meta) => meta.private === true || rel(file).split('/').includes('_local');
+
+  // ---------- Dự án ----------
+  const projects = [];
+  for (const file of walk(path.join(ROOT, 'projects'))) {
+    const { meta, body } = parseFrontMatter(read(file));
+    if (isPrivate(file, meta) && publicMode) continue;
+    const id = path.basename(file, '.md');
+    const boxes = [...body.replace(/```[\s\S]*?```/g, '').matchAll(/^\s*[-*+]\s+\[([ xX])\]/gm)];
+    let progress = typeof meta.progress === 'number' ? meta.progress : null;
+    if (progress === null && boxes.length) {
+      progress = Math.round(100 * boxes.filter(b => b[1] !== ' ').length / boxes.length);
+    }
+    projects.push({
+      id, title: meta.title || firstH1(body) || id,
+      alias: toArray(meta.alias), status: meta.status || 'active',
+      start: meta.start || '', progress,
+      summary: meta.summary || firstParagraph(body),
+      tags: toArray(meta.tags), sample: meta.sample === true,
+      private: isPrivate(file, meta), body, path: rel(file),
+    });
+  }
+  const projectIds = new Set(projects.map(p => p.id));
+  const aliasMap = new Map();
+  for (const p of projects) for (const a of [p.id, p.title, ...p.alias]) aliasMap.set(norm(a), p.id);
+
+  const checkProjects = (list, where) => {
+    for (const p of list) if (!projectIds.has(p)) warn(`${where}: dự án "${p}" chưa có file projects/${p}.md`);
+  };
+
+  // ---------- Báo cáo ngày ----------
+  const daily = [];
+  for (const file of walk(path.join(ROOT, 'reports', 'daily'))) {
+    const { meta, body } = parseFrontMatter(read(file));
+    const base = path.basename(file, '.md');
+    const date = meta.date || (isDate(base) ? base : '');
+    if (!isDate(date)) { warn(`${rel(file)}: thiếu ngày hợp lệ (date: YYYY-MM-DD hoặc tên file YYYY-MM-DD.md)`); continue; }
+    if (isDate(base) && base !== date) warn(`${rel(file)}: tên file (${base}) khác date trong front matter (${date})`);
+    if (isPrivate(file, meta) && publicMode) continue;
+    const secs = sections(body);
+    const done = itemsOf(secs, ...DONE), doing = itemsOf(secs, ...DOING), issues = itemsOf(secs, ...ISSUES).filter(i => !i.checked);
+    const prj = toArray(meta.projects ?? meta.project);
+    checkProjects(prj, rel(file));
+    const status = STATUS_ALIAS[String(meta.status || '').toLowerCase()] || (doing.length ? 'doing' : 'done');
+    daily.push({
+      type: 'daily', id: date, date, week: isoWeekKey(date),
+      title: meta.title || firstH1(body) || `Daily Report - ${dmy(date)}`,
+      projects: prj, status, tags: toArray(meta.tags),
+      summary: shorten(stripMd((done[0] || doing[0] || issues[0] || { text: '' }).text)),
+      counts: { done: done.length, doing: doing.length, issues: issues.length },
+      resolved: toArray(meta.resolved), private: isPrivate(file, meta),
+      body, path: rel(file),
+    });
+  }
+  daily.sort((a, b) => a.date.localeCompare(b.date));
+  const seen = new Set();
+  for (const d of daily) { if (seen.has(d.id)) warn(`Trùng báo cáo ngày ${d.id}`); seen.add(d.id); }
+
+  // ---------- Backlog: gom từ mục "Vấn đề tồn đọng" ----------
+  const items = new Map();
+  const projectOfItem = (report, text) => {
+    const prefix = text.match(/^([^:：]{1,40})[:：]\s/);
+    if (prefix && aliasMap.has(norm(prefix[1]))) return aliasMap.get(norm(prefix[1]));
+    return report.projects.length === 1 ? report.projects[0] : '';
+  };
+  const resolveBy = (needle, date) => {
+    const n = norm(needle);
+    if (!n) return;
+    for (const it of items.values()) {
+      if (it.status === 'open' && it.firstSeen <= date && it.key.includes(n)) { it.status = 'done'; it.resolved = date; }
+    }
+  };
+  const manualPath = path.join(ROOT, 'data', 'backlog.json');
+  if (fs.existsSync(manualPath)) {
+    for (const m of JSON.parse(read(manualPath))) {
+      if (m.private === true && publicMode) continue;
+      if (!m.text || !isDate(m.date || '')) { warn('data/backlog.json: mỗi mục cần "text" và "date" (YYYY-MM-DD)'); continue; }
+      const key = norm(stripMd(m.text));
+      if (items.has(key)) continue;
+      if (m.project) checkProjects([m.project], 'data/backlog.json');
+      items.set(key, {
+        id: 'bl-' + crypto.createHash('sha1').update(key).digest('hex').slice(0, 8), key,
+        text: m.text, project: m.project || '', firstSeen: m.date, lastSeen: m.date,
+        status: m.status === 'done' ? 'done' : 'open', resolved: m.resolved || '', source: '',
+      });
+    }
+  }
+  for (const r of daily) {
+    const secs = sections(r.body);
+    for (const it of itemsOf(secs, ...ISSUES)) {
+      const key = norm(stripMd(it.text));
+      const old = items.get(key);
+      if (it.checked) {
+        if (old) { old.status = 'done'; old.resolved = r.date; }
+        else items.set(key, mk(key, it.text, r, 'done', r.date));
+      } else if (!old) items.set(key, mk(key, it.text, r, 'open', ''));
+      else { old.lastSeen = r.date; if (old.status === 'done') { old.status = 'open'; old.resolved = ''; } }
+    }
+    for (const needle of r.resolved) resolveBy(needle, r.date);
+  }
+  function mk(key, text, r, status, resolved) {
+    return {
+      id: 'bl-' + crypto.createHash('sha1').update(key).digest('hex').slice(0, 8), key,
+      text, project: projectOfItem(r, text), firstSeen: r.date, lastSeen: r.date,
+      status, resolved, source: r.id,
+    };
+  }
+  const backlog = [...items.values()].map(({ key, ...rest }) => rest)
+    .sort((a, b) => a.firstSeen.localeCompare(b.firstSeen) || a.text.localeCompare(b.text));
+
+  // ---------- Báo cáo tuần ----------
+  const weekly = [];
+  for (const file of walk(path.join(ROOT, 'reports', 'weekly'))) {
+    const { meta, body } = parseFrontMatter(read(file));
+    const base = path.basename(file, '.md');
+    const week = meta.week || base;
+    if (!/^\d{4}-W\d{2}$/.test(week)) { warn(`${rel(file)}: tên file phải dạng YYYY-Www (vd 2026-W50)`); continue; }
+    if (isPrivate(file, meta) && publicMode) continue;
+    const { start, end } = weekRange(week);
+    const prj = toArray(meta.projects ?? meta.project);
+    checkProjects(prj, rel(file));
+    const secs = sections(body);
+    const done = itemsOf(secs, ...DONE), issues = itemsOf(secs, ...ISSUES);
+    const sum = itemsOf(secs, 'tong ket')[0];
+    weekly.push({
+      type: 'weekly', id: week, date: start, start, end, week,
+      title: meta.title || firstH1(body) || `Weekly Report - ${week}`,
+      projects: prj, status: STATUS_ALIAS[String(meta.status || '').toLowerCase()] || 'done',
+      tags: toArray(meta.tags),
+      summary: shorten(stripMd((sum || done[0] || { text: '' }).text)),
+      counts: { done: done.length, doing: 0, issues: issues.length },
+      auto: false, private: isPrivate(file, meta), body, path: rel(file),
+    });
+  }
+  // Tuần chưa có file → tự gom từ báo cáo ngày
+  const haveWeek = new Set(weekly.map(w => w.id));
+  const byWeek = new Map();
+  for (const d of daily) { if (!byWeek.has(d.week)) byWeek.set(d.week, []); byWeek.get(d.week).push(d); }
+  for (const [week, days] of byWeek) {
+    if (haveWeek.has(week)) continue;
+    weekly.push(autoWeekly(week, days));
+  }
+  weekly.sort((a, b) => a.date.localeCompare(b.date));
+
+  function autoWeekly(week, days) {
+    const { start, end } = weekRange(week);
+    const lines = [];
+    const prj = [...new Set(days.flatMap(d => d.projects))];
+    const sec = (title, names) => {
+      const rows = [];
+      for (const d of days) for (const it of itemsOf(sections(d.body), ...names)) {
+        rows.push(`- **${dm(d.date)}** ${it.checked === null ? '' : it.checked ? '[x] ' : ''}${it.text}`);
+      }
+      lines.push(`## ${title}`, ...(rows.length ? rows : ['- Chưa có']), '');
+    };
+    const nDone = days.reduce((s, d) => s + d.counts.done, 0);
+    lines.push(
+      `> Tuần này chưa có file riêng nên trang tự gom từ ${days.length} báo cáo ngày. Muốn viết tay: \`node tools/new.mjs weekly ${week}\`.`, '',
+      '## Tổng kết tuần',
+      `- ${days.length} ngày có báo cáo, ${nDone} đầu việc hoàn thành.`, '');
+    sec('Công việc đã hoàn thành', DONE);
+    sec('Công việc đang xử lý', DOING);
+    sec('Vấn đề tồn đọng', ISSUES);
+    return {
+      type: 'weekly', id: week, date: start, start, end, week,
+      title: `Weekly Report - ${week}`, projects: prj, status: 'done', tags: [],
+      summary: `${days.length} ngày có báo cáo, ${nDone} đầu việc hoàn thành.`,
+      counts: { done: nDone, doing: 0, issues: days.reduce((s, d) => s + d.counts.issues, 0) },
+      auto: true, private: false, body: lines.join('\n'), path: '',
+    };
+  }
+
+  // ---------- Knowledge Base ----------
+  const knowledge = [];
+  for (const file of walk(path.join(ROOT, 'knowledge'))) {
+    const parts = rel(file).split('/');
+    if (parts.length < 3) { warn(`${rel(file)}: đặt file trong knowledge/<chuyên-mục>/`); continue; }
+    const { meta, body } = parseFrontMatter(read(file));
+    if (isPrivate(file, meta) && publicMode) continue;
+    const category = parts[1], slug = path.basename(file, '.md');
+    const checkP = toArray(meta.projects ?? meta.project);
+    checkProjects(checkP, rel(file));
+    const mt = fs.statSync(file).mtime;
+    const updated = meta.updated || meta.date ||
+      `${mt.getFullYear()}-${String(mt.getMonth() + 1).padStart(2, '0')}-${String(mt.getDate()).padStart(2, '0')}`;
+    knowledge.push({
+      type: 'kb', id: `${category}/${slug}`, category, slug,
+      title: meta.title || firstH1(body) || slug, tags: toArray(meta.tags), projects: checkP,
+      updated, summary: meta.summary || firstParagraph(body),
+      private: isPrivate(file, meta), body, path: rel(file),
+    });
+  }
+  knowledge.sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title, 'vi'));
+  const cats = new Set(Object.keys(config.categories || {}));
+  for (const k of knowledge) if (!cats.has(k.category)) warn(`knowledge/${k.category}: chưa khai báo tên hiển thị trong data/config.json → categories`);
+
+  // ---------- Changelog ----------
+  const changelog = [];
+  const clPath = path.join(ROOT, 'CHANGELOG.md');
+  const TYPE = {
+    added: 'added', add: 'added', 'thêm': 'added', 'mới': 'added',
+    fixed: 'fixed', fix: 'fixed', 'sửa': 'fixed', 'sửa lỗi': 'fixed',
+    improved: 'improved', 'nâng cấp': 'improved', 'cải tiến': 'improved', changed: 'improved',
+  };
+  if (fs.existsSync(clPath)) {
+    let date = '', version = '';
+    for (const line of read(clPath).split(/\r?\n/)) {
+      const h = line.match(/^##\s+(\d{4}-\d{2}-\d{2})(?:\s*[·|–—-]\s*(.+?))?\s*$/);
+      if (h) { date = h[1]; version = h[2] || ''; continue; }
+      const m = line.match(/^[-*]\s+\[([^\]]+)\]\s*(.+)$/);
+      if (!m || !date) continue;
+      const words = m[1].trim().split(/\s+/);
+      const proj = (words.find(w => w.startsWith('@')) || '').slice(1);
+      const typeWord = words.filter(w => !w.startsWith('@')).join(' ').toLowerCase();
+      if (proj) checkProjects([proj], 'CHANGELOG.md');
+      changelog.push({ date, version, type: TYPE[typeWord] || 'other', project: proj, text: m[2].trim() });
+    }
+  }
+
+  // ---------- Kiểm tra link / ảnh tương đối ----------
+  const all = [...daily, ...weekly.filter(w => !w.auto), ...projects, ...knowledge];
+  for (const it of all) {
+    for (const m of it.body.replace(/```[\s\S]*?```/g, '').matchAll(/!?\[[^\]]*\]\(([^)\s]+)/g)) {
+      const u = m[1];
+      if (/^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(u)) continue;
+      const file = path.join(ROOT, decodeURIComponent(u.split(/[?#]/)[0]));
+      if (!fs.existsSync(file)) warn(`${it.path}: không tìm thấy "${u}" (đường dẫn tính từ thư mục gốc, ví dụ assets/images/ten.png)`);
+    }
+  }
+
+  const catalog = {
+    generated: new Date().toISOString(), publicMode, config,
+    reports: [...daily, ...weekly].sort((a, b) => b.date.localeCompare(a.date)),
+    projects, knowledge, changelog: changelog.sort((a, b) => b.date.localeCompare(a.date)),
+    backlog,
+  };
+  const json = JSON.stringify(catalog);
+  fs.mkdirSync(path.join(ROOT, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'data', 'index.json'), JSON.stringify(catalog, null, 1));
+  fs.writeFileSync(path.join(ROOT, 'data', 'index.js'),
+    'window.WJ=' + json.replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + ';\n');
+
+  if (!quiet) {
+    console.log(`Đã dựng danh mục${publicMode ? ' (bản public)' : ''}: ${daily.length} báo cáo ngày, ` +
+      `${weekly.length} báo cáo tuần (${weekly.filter(w => w.auto).length} tự gom), ${projects.length} dự án, ` +
+      `${knowledge.length} tài liệu, ${changelog.length} mục changelog, ${backlog.filter(b => b.status === 'open').length} tồn đọng đang mở.`);
+    for (const w of warns) console.warn('  ! ' + w);
+  }
+  return { catalog, warns };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  const { warns } = build({ publicMode: args.includes('--public'), strict: args.includes('--strict') });
+  if (args.includes('--strict') && warns.length) process.exit(1);
+}

@@ -1,0 +1,657 @@
+// Work Journal & Knowledge Base — giao diện chung, đọc dữ liệu từ data/index.js
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = MD.esc;
+  let WJ = window.WJ;
+
+  // ---------- Ngày tháng ----------
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const dmy = s => s.split('-').reverse().join('/');
+  const dm = s => { const p = s.split('-'); return p[2] + '/' + p[1]; };
+  const WD = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const WD_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const wd = s => WD[parse(s).getDay()];
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const today = () => ymd(new Date());
+  const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+  function weekKey(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    const t = new Date(Date.UTC(y, m - 1, d));
+    t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+    const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return t.getUTCFullYear() + '-W' + pad(Math.ceil(((t - y0) / 864e5 + 1) / 7));
+  }
+  function weekRange(key) {
+    const [y, w] = key.split('-W').map(Number);
+    const j = new Date(y, 0, 4);
+    j.setDate(j.getDate() - ((j.getDay() + 6) % 7) + (w - 1) * 7);
+    const start = ymd(j);
+    return { start, end: addDays(start, 6) };
+  }
+
+  // ---------- Nhãn ----------
+  const STATUS = { done: 'Hoàn thành', doing: 'Đang xử lý', blocked: 'Bị chặn' };
+  const PSTATUS = { active: 'Đang chạy', planned: 'Dự kiến', paused: 'Tạm dừng', done: 'Hoàn tất' };
+  const BSTATUS = { open: 'Đang mở', done: 'Đã xong' };
+  const CTYPE = { added: 'Thêm mới', fixed: 'Sửa lỗi', improved: 'Nâng cấp', other: 'Khác' };
+
+  const ICON = {
+    dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    daily: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+    weekly: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14h9M7.5 17.5h5"/>',
+    projects: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
+    backlog: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+    kb: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    changelog: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    print: '<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  };
+  const icon = (n, c) => `<svg class="ic ${c || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+  // ---------- Dữ liệu ----------
+  let daily, weekly, PROJ, CAT;
+  function prepare() {
+    daily = WJ.reports.filter(r => r.type === 'daily');
+    weekly = WJ.reports.filter(r => r.type === 'weekly');
+    PROJ = Object.fromEntries(WJ.projects.map(p => [p.id, p]));
+    CAT = (WJ.config && WJ.config.categories) || {};
+  }
+  const pName = id => (PROJ[id] ? PROJ[id].title : id);
+  const catName = c => CAT[c] || c;
+
+  // Tìm kiếm không phân biệt dấu (giữ nguyên độ dài chuỗi để cắt đoạn trích)
+  function fold(s) {
+    let o = '';
+    for (let i = 0; i < s.length; i++) {
+      const b = s[i].normalize('NFD')[0];
+      o += b === 'đ' || b === 'Đ' ? 'd' : b;
+    }
+    return o.toLowerCase();
+  }
+  const terms = q => fold(q.normalize('NFC')).split(/\s+/).filter(Boolean);
+  function hay(it) {
+    if (!it._h) it._h = fold([it.title, it.summary, (it.tags || []).join(' '), it.body || it.text || ''].join(' \n ').normalize('NFC'));
+    return it._h;
+  }
+  const hasAll = (it, ts) => { const h = hay(it); return ts.every(t => h.includes(t)); };
+
+  function highlight(text, ts) {
+    if (!ts.length) return esc(text);
+    const f = fold(text), marks = [];
+    for (const t of ts) { let i = f.indexOf(t); while (i !== -1) { marks.push([i, i + t.length]); i = f.indexOf(t, i + t.length); } }
+    marks.sort((a, b) => a[0] - b[0]);
+    let out = '', pos = 0;
+    for (const [a, b] of marks) {
+      if (b <= pos) continue;
+      const s = Math.max(a, pos);
+      out += esc(text.slice(pos, s)) + '<mark>' + esc(text.slice(s, b)) + '</mark>';
+      pos = b;
+    }
+    return out + esc(text.slice(pos));
+  }
+  function markIn(root, ts) {
+    if (!ts.length) return;
+    const nodes = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) if (!/^(SCRIPT|STYLE|MARK)$/.test(w.currentNode.parentNode.nodeName)) nodes.push(w.currentNode);
+    for (const n of nodes) {
+      const html = highlight(n.nodeValue, ts);
+      if (html.includes('<mark>')) { const span = document.createElement('span'); span.innerHTML = html; n.replaceWith(...span.childNodes); }
+    }
+  }
+
+  // ---------- Thành phần giao diện nhỏ ----------
+  // plain=true: dùng span thay vì link (không được lồng <a> trong <a>)
+  const chips = (ids, plain) => (ids || []).map(id => PROJ[id] && !plain
+    ? `<a class="chip" href="#/projects/${esc(id)}">${esc(PROJ[id].title)}</a>` : `<span class="chip">${esc(PROJ[id] ? PROJ[id].title : id)}</span>`).join('');
+  const tagChips = t => (t || []).map(x => `<span class="chip tag">#${esc(x)}</span>`).join('');
+  const pill = (cls, label) => `<span class="pill ${cls}">${esc(label)}</span>`;
+  const statusPill = s => pill('s-' + s, STATUS[s] || s);
+  const privBadge = it => (it.private ? pill('s-priv', 'Riêng tư') : '');
+  const empty = html => `<div class="empty">${html}</div>`;
+  function pageHead(title, sub, actions) {
+    return `<header class="page-h"><div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${actions ? `<div class="acts">${actions}</div>` : ''}</header>`;
+  }
+  function counts(c) {
+    const p = [];
+    if (c.done) p.push(`${c.done} xong`);
+    if (c.doing) p.push(`${c.doing} đang làm`);
+    if (c.issues) p.push(`${c.issues} tồn đọng`);
+    return p.join(' · ');
+  }
+  const ageText = b => {
+    if (b.status === 'done') return b.resolved ? 'Xong ' + dm(b.resolved) : 'Đã xong';
+    const n = daysBetween(b.firstSeen, today());
+    return n <= 0 ? 'Hôm nay' : n + ' ngày';
+  };
+
+  // ---------- Bộ lọc ----------
+  const F = {
+    daily: { q: '', time: 'all', from: '', to: '', project: '', status: '' },
+    weekly: { q: '', time: 'all', from: '', to: '', project: '' },
+    backlog: { q: '', time: 'all', from: '', to: '', project: '', status: 'open' },
+    changelog: { q: '', time: 'all', from: '', to: '', project: '', type: '' },
+    kb: { q: '', category: '', tag: '' },
+  };
+  const FDEFAULT = JSON.parse(JSON.stringify(F));
+  const TIME_OPTS = [['all', 'Mọi lúc'], ['week', 'Tuần này'], ['month', 'Tháng này'], ['30d', '30 ngày qua'], ['custom', 'Tùy chọn…']];
+
+  function timeOk(start, f, end) {
+    const e = end || start, t = today();
+    if (f.time === 'week') { const r = weekRange(weekKey(t)); return e >= r.start && start <= r.end; }
+    if (f.time === 'month') return e >= t.slice(0, 7) + '-01' && start <= t.slice(0, 7) + '-31';
+    if (f.time === '30d') return e >= addDays(t, -29) && start <= t;
+    if (f.time === 'custom') return (!f.from || e >= f.from) && (!f.to || start <= f.to);
+    return true;
+  }
+
+  function filterBar(key, spec) {
+    const f = F[key];
+    const sel = (name, label, opts) => `<label class="fld"><span>${label}</span><select data-f="${name}">` +
+      opts.map(([v, l]) => `<option value="${esc(v)}"${String(f[name]) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('') + '</select></label>';
+    let h = '<div class="fbar">';
+    for (const s of spec) {
+      if (s === 'q') h += `<label class="fld grow"><span>Từ khóa</span><input type="search" data-f="q" placeholder="Lọc theo nội dung…" value="${esc(f.q)}"></label>`;
+      else if (s === 'time') {
+        h += sel('time', 'Thời gian', TIME_OPTS) +
+          `<span class="range${f.time === 'custom' ? '' : ' hide'}"><label class="fld"><span>Từ</span><input type="date" data-f="from" value="${esc(f.from)}"></label>` +
+          `<label class="fld"><span>Đến</span><input type="date" data-f="to" value="${esc(f.to)}"></label></span>`;
+      } else if (s === 'project') h += sel('project', 'Dự án', [['', 'Tất cả dự án']].concat(WJ.projects.map(p => [p.id, p.title])));
+      else if (s === 'status:daily') h += sel('status', 'Trạng thái', [['', 'Tất cả']].concat(Object.entries(STATUS)));
+      else if (s === 'status:backlog') h += sel('status', 'Trạng thái', [['', 'Tất cả'], ['open', 'Đang mở'], ['done', 'Đã xong']]);
+      else if (s === 'type') h += sel('type', 'Loại', [['', 'Tất cả']].concat(Object.entries(CTYPE)));
+      else if (s === 'category') h += sel('category', 'Chuyên mục', [['', 'Tất cả']].concat(Object.keys(CAT).map(c => [c, CAT[c]])));
+      else if (s === 'tag') {
+        const tags = [...new Set(WJ.knowledge.flatMap(k => k.tags))].sort();
+        h += sel('tag', 'Thẻ', [['', 'Tất cả']].concat(tags.map(t => [t, '#' + t])));
+      }
+    }
+    return h + '<button type="button" class="btn ghost" data-reset>Xóa lọc</button></div>';
+  }
+  function mountFilters(host, key, spec, onChange) {
+    host.innerHTML = filterBar(key, spec);
+    const f = F[key];
+    host.addEventListener('input', e => {
+      const name = e.target.dataset.f;
+      if (!name) return;
+      f[name] = e.target.value;
+      if (name === 'time') $('.range', host).classList.toggle('hide', f.time !== 'custom');
+      onChange();
+    });
+    $('[data-reset]', host).addEventListener('click', () => { F[key] = JSON.parse(JSON.stringify(FDEFAULT[key])); route(); });
+  }
+
+  // ---------- Hàng danh sách báo cáo ----------
+  function reportRow(r, q) {
+    const ts = q ? terms(q) : [];
+    const isW = r.type === 'weekly';
+    const left = isW
+      ? `<b>${esc(r.id.slice(-3))}</b><span>${esc(dm(r.start) + '–' + dm(r.end))}</span>`
+      : `<b>${esc(r.date.slice(8))}</b><span>${esc(WD_SHORT[parse(r.date).getDay()])} · Th${esc(String(+r.date.slice(5, 7)))}</span>`;
+    return `<a class="row" href="#/${r.type}/${esc(r.id)}">
+      <div class="row-d">${left}</div>
+      <div class="row-m"><div class="row-t">${highlight(r.title, ts)}${r.auto ? ' ' + pill('s-auto', 'Tự gom') : ''} ${privBadge(r)}</div>
+        <div class="row-s">${highlight(r.summary || '', ts)}</div>
+        <div class="chips">${chips(r.projects, true)}</div></div>
+      <div class="row-r">${statusPill(r.status)}<span class="muted sm">${esc(counts(r.counts))}</span></div></a>`;
+  }
+  function grouped(list, keyFn, labelFn, rowFn) {
+    let h = '', cur = null;
+    for (const it of list) {
+      const k = keyFn(it);
+      if (k !== cur) { cur = k; h += `<h2 class="grp">${esc(labelFn(k))}</h2>`; }
+      h += rowFn(it);
+    }
+    return h;
+  }
+
+  // ---------- Điều hướng & khung ----------
+  const NAV = [
+    ['', 'dashboard', 'Dashboard'], ['daily', 'daily', 'Daily Report'], ['weekly', 'weekly', 'Weekly Report'],
+    ['projects', 'projects', 'Projects'], ['backlog', 'backlog', 'Backlog'], ['kb', 'kb', 'Knowledge Base'], ['changelog', 'changelog', 'Changelog'],
+  ];
+  function buildSidebar() {
+    const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
+    const cfg = WJ.config || {};
+    $('#sb').innerHTML = `
+      <a class="brand" href="#/"><span class="logo">${icon('kb')}</span><span><b>${esc(cfg.title || 'Work Journal')}</b><small>${esc(cfg.subtitle || '')}</small></span></a>
+      <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label]) =>
+        `<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
+      <div class="sb-sec">Dự án</div>
+      <nav class="pnav" aria-label="Dự án">${WJ.projects.map(p => `<a href="#/projects/${esc(p.id)}" data-pn="${esc(p.id)}"><i class="dot ${esc(p.status)}"></i><span>${esc(p.title)}</span></a>`).join('')}</nav>
+      <div class="sb-foot"><button type="button" class="btn ghost" data-act="theme" title="Đổi giao diện sáng/tối">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}<span>Giao diện</span></button>
+        <small>${WJ.publicMode ? 'Bản public · ' : ''}Cập nhật ${esc(new Date(WJ.generated).toLocaleString('vi-VN'))}</small></div>`;
+  }
+  function setActive(nav, pid) {
+    $$('#sb [data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
+    $$('#sb [data-pn]').forEach(a => a.classList.toggle('on', a.dataset.pn === pid));
+  }
+  const view = html => { $('#view').innerHTML = html; };
+  const crumbs = list => `<nav class="crumbs">${list.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join('<i>/</i>')}</nav>`;
+
+  // ---------- Trang: Dashboard ----------
+  function dashboard() {
+    setActive('');
+    const t = today(), wk = weekKey(t), r = weekRange(wk);
+    const weekD = daily.filter(d => d.date >= r.start && d.date <= r.end);
+    const open = WJ.backlog.filter(b => b.status === 'open').sort((a, b) => a.firstSeen.localeCompare(b.firstSeen));
+    const active = WJ.projects.filter(p => p.status === 'active');
+    const cats = new Set(WJ.knowledge.map(k => k.category)).size;
+    const stat = (label, val, sub, href) => `<a class="stat" href="${href}"><span>${label}</span><b>${val}</b><small>${sub}</small></a>`;
+
+    // Lịch hoạt động 17 tuần
+    const byDate = Object.fromEntries(daily.map(d => [d.date, d]));
+    const first = addDays(weekRange(wk).start, -16 * 7);
+    let cells = '';
+    for (let i = 0; i < 17 * 7; i++) {
+      const d = addDays(first, i), rep = byDate[d], n = rep ? rep.counts.done : 0;
+      const lvl = !rep ? 0 : n >= 5 ? 4 : n >= 3 ? 3 : n >= 1 ? 2 : 1;
+      const tip = `${wd(d)} ${dmy(d)}: ${rep ? (n + ' việc hoàn thành') : 'chưa có báo cáo'}`;
+      cells += rep ? `<a class="hm l${lvl}" href="#/daily/${d}" title="${esc(tip)}" aria-label="${esc(tip)}"></a>`
+        : `<i class="hm l0${d > t ? ' fut' : ''}" title="${esc(tip)}"></i>`;
+    }
+    const last = daily[0];
+    const events = daily.map(d => ({ date: d.date, title: d.title, note: d.summary, href: '#/daily/' + d.id }))
+      .concat(WJ.changelog.map(c => ({ date: c.date, title: CTYPE[c.type] + (c.project ? ' · ' + pName(c.project) : ''), note: c.text, href: '#/changelog' })))
+      .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+
+    view(pageHead('Tổng quan', `${esc(wd(t))}, ${dmy(t)} · Tuần ${esc(wk)}`) + `
+      <section class="stats">
+        ${stat('Báo cáo tuần này', weekD.length, weekD.reduce((s, d) => s + d.counts.done, 0) + ' việc hoàn thành', '#/daily')}
+        ${stat('Tồn đọng đang mở', open.length, open.length ? 'Lâu nhất ' + ageText(open[0]) : 'Không có', '#/backlog')}
+        ${stat('Dự án đang chạy', active.length, WJ.projects.length + ' dự án', '#/projects')}
+        ${stat('Tài liệu kỹ thuật', WJ.knowledge.length, cats + ' chuyên mục', '#/kb')}
+      </section>
+      <div class="grid2">
+        <section class="card"><h2>Báo cáo gần nhất</h2>${last ? `<a class="latest" href="#/daily/${esc(last.id)}"><b>${esc(wd(last.date))}, ${dmy(last.date)}</b>
+          <p>${esc(last.summary)}</p><div class="chips">${statusPill(last.status)}<span class="muted sm">${esc(counts(last.counts))}</span></div></a>`
+          : empty('Chưa có báo cáo. Chạy <code>node tools/new.mjs</code> để tạo file hôm nay.')}</section>
+        <section class="card"><h2>Tồn đọng lâu nhất</h2>${open.length ? '<ul class="mini">' + open.slice(0, 5).map(b =>
+          `<li><span>${MD.inline(b.text)}</span><em>${esc(ageText(b))}</em></li>`).join('') + '</ul><a class="more" href="#/backlog">Xem tất cả ' + icon('arrow') + '</a>' : empty('Không còn tồn đọng.')}</section>
+      </div>
+      <section class="card"><h2>Hoạt động 17 tuần gần nhất</h2><div class="hm-wrap"><div class="hm-days">${[1, 3, 5].map(i => `<span style="grid-row:${i}">${WD_SHORT[i]}</span>`).join('')}</div><div class="hm-grid">${cells}</div></div>
+        <p class="legend muted sm">Mỗi ô là một ngày, đậm hơn khi có nhiều việc hoàn thành. Bấm vào ô để mở báo cáo.</p></section>
+      <div class="grid2">
+        <section class="card"><h2>Dự án</h2>${WJ.projects.map(p => `<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b>${p.sample ? ' ' + pill('s-auto', 'Mẫu') : ''}
+          <small>${esc(PSTATUS[p.status] || p.status)}</small></div>${progress(p)}</a>`).join('')}</section>
+        <section class="card"><h2>Hoạt động gần đây</h2><ol class="tl compact">${events.map(e => `<li><span class="tl-when">${esc(dm(e.date))}</span>
+          <div class="tl-body"><a href="${e.href}"><strong>${esc(e.title)}</strong></a><span class="tl-note">${esc(MD.plain(e.note))}</span></div></li>`).join('')}</ol></section>
+      </div>`);
+  }
+  function progress(p) {
+    if (p.progress === null || p.progress === undefined) return '<div class="prog none"><span>Chưa đặt tiến độ</span></div>';
+    return `<div class="prog" role="progressbar" aria-valuenow="${p.progress}" aria-valuemin="0" aria-valuemax="100"><div class="bar"><i style="width:${p.progress}%"></i></div><span>${p.progress}%</span></div>`;
+  }
+
+  // ---------- Trang: danh sách báo cáo ----------
+  function reportList(kind) {
+    setActive(kind);
+    const all = kind === 'daily' ? daily : weekly;
+    const isD = kind === 'daily';
+    view(pageHead(isD ? 'Daily Report' : 'Weekly Report', isD ? 'Nhật ký công việc theo ngày.' : 'Tổng kết, rà soát và giải quyết tồn đọng theo tuần.') + '<div id="fb"></div><div id="res"></div>');
+    const f = F[kind];
+    const draw = () => {
+      const ts = terms(f.q);
+      const list = all.filter(r => timeOk(r.date, f, r.end) && (!f.project || r.projects.includes(f.project)) &&
+        (!f.status || r.status === f.status) && hasAll(r, ts));
+      $('#res').innerHTML = `<p class="count muted sm">${list.length} / ${all.length} báo cáo</p>` + (list.length
+        ? grouped(list, r => r.date.slice(0, 7), k => 'Tháng ' + k.slice(5) + '/' + k.slice(0, 4), r => reportRow(r, f.q))
+        : empty(all.length ? 'Không có báo cáo khớp bộ lọc.' : `Chưa có báo cáo. Chạy <code>node tools/new.mjs ${isD ? 'daily' : 'weekly'}</code> rồi <code>node tools/build.mjs</code>.`));
+    };
+    mountFilters($('#fb'), kind, isD ? ['q', 'time', 'project', 'status:daily'] : ['q', 'time', 'project'], draw);
+    draw();
+  }
+
+  // ---------- Trang tài liệu (báo cáo, dự án, kiến thức) ----------
+  let spy = null;
+  function tocHtml(toc) {
+    if (toc.length < 2) return { side: '', mobile: '' };
+    const links = toc.map(t => `<a href="#" class="l${t.level}" data-goto="${esc(t.id)}">${esc(t.text)}</a>`).join('');
+    return { side: `<aside class="toc"><div class="toc-h">Mục lục</div>${links}</aside>`, mobile: `<details class="toc-m"><summary>Mục lục</summary>${links}</details>` };
+  }
+  function docPage(o) {
+    const r = MD.render(o.item.body, { dropFirstH1: true });
+    const toc = tocHtml(r.toc);
+    view(`<div class="doc-wrap${toc.side ? ' has-toc' : ''}"><article class="doc">
+      ${crumbs(o.crumbs)}
+      <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
+        <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
+        <button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button></div></header>
+      ${toc.mobile}<div class="md">${r.html}</div>${o.extra || ''}${o.nav || ''}</article>${toc.side}</div>`);
+    document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
+    $('.doc').__item = o.item;
+    if (o.q) markIn($('.md'), terms(o.q));
+    watchToc(r.toc);
+  }
+  function watchToc(toc) {
+    if (spy) { window.removeEventListener('scroll', spy); spy = null; }
+    if (toc.length < 2) return;
+    let tick = false;
+    spy = () => {
+      if (tick) return; tick = true;
+      requestAnimationFrame(() => {
+        tick = false;
+        let cur = toc[0].id;
+        for (const t of toc) { const el = document.getElementById(t.id); if (el && el.getBoundingClientRect().top < 120) cur = t.id; }
+        $$('.toc a').forEach(a => a.classList.toggle('on', a.dataset.goto === cur));
+      });
+    };
+    window.addEventListener('scroll', spy, { passive: true });
+    spy();
+  }
+  // list: danh sách đã sắp xếp; p = phần tử sau i, n = phần tử trước i
+  function prevNext(list, i, href, label, names) {
+    const p = list[i + 1], n = list[i - 1], nm = names || ['← Cũ hơn', 'Mới hơn →'];
+    if (!p && !n) return '';
+    return `<nav class="pn no-print">${p ? `<a href="${href(p)}"><small>${nm[0]}</small><b>${esc(label(p))}</b></a>` : '<span></span>'}${n ? `<a class="r" href="${href(n)}"><small>${nm[1]}</small><b>${esc(label(n))}</b></a>` : '<span></span>'}</nav>`;
+  }
+
+  function dailyDoc(id, q) {
+    setActive('daily');
+    const i = daily.findIndex(d => d.id === id);
+    if (i < 0) return notFound('Không có báo cáo ngày ' + id);
+    const d = daily[i];
+    docPage({
+      item: d, q, crumbs: [['#/daily', 'Daily Report'], ['', dmy(d.date)]],
+      meta: `<span>${esc(wd(d.date))}, ${dmy(d.date)}</span><a href="#/weekly/${esc(d.week)}">Tuần ${esc(d.week)}</a>${statusPill(d.status)}${privBadge(d)}<span class="muted">${esc(counts(d.counts))}</span>${chips(d.projects)}${tagChips(d.tags)}`,
+      nav: prevNext(daily, i, x => '#/daily/' + x.id, x => dmy(x.date)),
+    });
+  }
+
+  function weeklyReview(w) {
+    const bl = WJ.backlog;
+    const opened = bl.filter(b => b.firstSeen >= w.start && b.firstSeen <= w.end);
+    const solved = bl.filter(b => b.resolved && b.resolved >= w.start && b.resolved <= w.end);
+    const carried = bl.filter(b => b.firstSeen <= w.end && (b.status === 'open' || b.resolved > w.end));
+    const col = (title, list, cls) => `<div class="rv ${cls}"><h3>${title} <em>${list.length}</em></h3>${list.length
+      ? '<ul>' + list.map(b => `<li>${MD.inline(b.text)}<span class="muted sm"> ${b.project ? esc(pName(b.project)) + ' · ' : ''}${esc(cls === 'ok' ? 'xong ' + dm(b.resolved) : 'từ ' + dm(b.firstSeen))}</span></li>`).join('') + '</ul>'
+      : '<p class="muted sm">Không có.</p>'}</div>`;
+    return `<section class="review"><h2>Rà soát tồn đọng trong tuần</h2><div class="rv-grid">
+      ${col('Phát sinh trong tuần', opened, 'new')}${col('Đã giải quyết', solved, 'ok')}${col('Còn tồn đọng cuối tuần', carried, 'open')}</div></section>`;
+  }
+  function weeklyDoc(id, q) {
+    setActive('weekly');
+    const i = weekly.findIndex(d => d.id === id);
+    if (i < 0) return notFound('Không có báo cáo tuần ' + id);
+    const w = weekly[i];
+    const days = daily.filter(d => d.date >= w.start && d.date <= w.end).slice().reverse();
+    const daysHtml = days.length ? `<section class="review"><h2>Báo cáo ngày trong tuần</h2>${days.map(d => reportRow(d)).join('')}</section>` : '';
+    docPage({
+      item: w, q, crumbs: [['#/weekly', 'Weekly Report'], ['', w.id]],
+      meta: `<span>${dmy(w.start)} – ${dmy(w.end)}</span>${w.auto ? pill('s-auto', 'Tự gom từ báo cáo ngày') : statusPill(w.status)}${privBadge(w)}<span class="muted">${esc(counts(w.counts))}</span>${chips(w.projects)}${tagChips(w.tags)}`,
+      extra: weeklyReview(w) + daysHtml, nav: prevNext(weekly, i, x => '#/weekly/' + x.id, x => x.id),
+    });
+  }
+
+  // ---------- Dự án ----------
+  function projectList() {
+    setActive('projects');
+    view(pageHead('Projects', 'Tiến độ và kết quả triển khai từng dự án.') + `<div class="cards">${WJ.projects.map(p => {
+      const rep = daily.filter(d => d.projects.includes(p.id)), ob = WJ.backlog.filter(b => b.project === p.id && b.status === 'open').length;
+      return `<a class="card pcard" href="#/projects/${esc(p.id)}"><div class="pc-h"><b>${esc(p.title)}</b>${pill('p-' + p.status, PSTATUS[p.status] || p.status)}${p.sample ? pill('s-auto', 'Mẫu') : ''}</div>
+        <p>${esc(p.summary)}</p>${progress(p)}<div class="pc-f muted sm"><span>${rep.length} báo cáo ngày</span><span>${ob} tồn đọng</span><span>${rep[0] ? 'Gần nhất ' + dm(rep[0].date) : 'Chưa có báo cáo'}</span></div></a>`;
+    }).join('')}</div>`);
+  }
+  function projectDoc(id) {
+    const p = PROJ[id];
+    if (!p) return notFound('Không có dự án ' + id);
+    setActive('projects', id);
+    const rep = WJ.reports.filter(r => r.projects.includes(id));
+    const bl = WJ.backlog.filter(b => b.project === id).sort((a, b) => (a.status === b.status ? a.firstSeen.localeCompare(b.firstSeen) : a.status === 'open' ? -1 : 1));
+    const cl = WJ.changelog.filter(c => c.project === id);
+    const extra = `<section class="review"><h2>Báo cáo liên quan <em class="cnt">${rep.length}</em></h2>${rep.length ? rep.map(r => reportRow(r)).join('') : empty('Chưa có báo cáo nào gắn dự án này. Thêm <code>projects: [' + esc(id) + ']</code> vào front matter.')}</section>
+      <section class="review"><h2>Tồn đọng <em class="cnt">${bl.length}</em></h2>${bl.length ? bl.map(backlogRow).join('') : empty('Dự án chưa có tồn đọng.')}</section>
+      ${cl.length ? `<section class="review"><h2>Changelog</h2>${changelogHtml(cl)}</section>` : ''}`;
+    docPage({
+      item: p, crumbs: [['#/projects', 'Projects'], ['', p.title]],
+      meta: `${pill('p-' + p.status, PSTATUS[p.status] || p.status)}${p.sample ? pill('s-auto', 'Mẫu') : ''}${privBadge(p)}${p.start ? `<span>Bắt đầu ${esc(dmy(p.start))}</span>` : ''}${tagChips(p.tags)}<div class="meta-prog">${progress(p)}</div>`,
+      extra,
+    });
+  }
+
+  // ---------- Backlog ----------
+  function backlogRow(b) {
+    const src = b.source ? `<a href="#/daily/${esc(b.source)}">${esc(dm(b.source))}</a>` : '<span class="muted">Nhập tay</span>';
+    return `<div class="brow ${b.status}"><span class="bs">${pill('b-' + b.status, BSTATUS[b.status])}</span>
+      <div class="bt">${MD.inline(b.text)}</div><div class="bp">${b.project ? chips([b.project]) : '<span class="muted sm">Chưa gán dự án</span>'}</div>
+      <div class="bd muted sm">Từ ${esc(dm(b.firstSeen))}</div><div class="ba">${esc(ageText(b))}</div><div class="bsrc sm">${src}</div></div>`;
+  }
+  function backlogPage() {
+    setActive('backlog');
+    const open = WJ.backlog.filter(b => b.status === 'open');
+    const avg = open.length ? Math.round(open.reduce((s, b) => s + Math.max(0, daysBetween(b.firstSeen, today())), 0) / open.length) : 0;
+    view(pageHead('Backlog', 'Vấn đề chưa giải quyết, tự gom từ mục “Vấn đề tồn đọng” của báo cáo ngày.') +
+      `<section class="stats s3"><div class="stat"><span>Đang mở</span><b>${open.length}</b><small>trên ${WJ.backlog.length} mục</small></div>
+       <div class="stat"><span>Tuổi trung bình</span><b>${avg}</b><small>ngày</small></div>
+       <div class="stat"><span>Chưa gán dự án</span><b>${open.filter(b => !b.project).length}</b><small>thêm tiền tố “TGD:” để tự gán</small></div></section>
+       <div id="fb"></div><div id="res"></div>`);
+    const f = F.backlog;
+    const draw = () => {
+      const ts = terms(f.q);
+      const list = WJ.backlog.filter(b => timeOk(b.firstSeen, f) && (!f.project || b.project === f.project) && (!f.status || b.status === f.status) &&
+        (!ts.length || ts.every(t => fold(b.text.normalize('NFC')).includes(t))))
+        .sort((a, b) => (a.status === b.status ? (a.status === 'open' ? a.firstSeen.localeCompare(b.firstSeen) : (b.resolved || '').localeCompare(a.resolved || '')) : a.status === 'open' ? -1 : 1));
+      $('#res').innerHTML = `<p class="count muted sm">${list.length} mục</p>` + (list.length ? `<div class="btable">${list.map(backlogRow).join('')}</div>` : empty('Không có mục khớp bộ lọc.'));
+    };
+    mountFilters($('#fb'), 'backlog', ['q', 'time', 'project', 'status:backlog'], draw);
+    draw();
+  }
+
+  // ---------- Knowledge Base ----------
+  function kbPage(cat) {
+    setActive('kb');
+    if (cat && !CAT[cat] && !WJ.knowledge.some(k => k.category === cat)) return notFound('Không có chuyên mục ' + cat);
+    F.kb.category = cat || '';
+    const catsAll = [...new Set(Object.keys(CAT).concat(WJ.knowledge.map(k => k.category)))];
+    const cards = catsAll.map(c => { const n = WJ.knowledge.filter(k => k.category === c).length;
+      return `<a class="card ccard${F.kb.category === c ? ' on' : ''}" href="#/kb/${esc(c)}"><b>${esc(catName(c))}</b><small>${n ? n + ' tài liệu' : 'Chưa có tài liệu'}</small></a>`; }).join('');
+    view(pageHead('Knowledge Base', cat ? 'Chuyên mục: ' + esc(catName(cat)) : 'Kiến thức, giải pháp, quy trình và tài liệu kỹ thuật.') +
+      `<div class="cards cats">${cards}</div><div id="fb"></div><div id="res"></div>`);
+    const f = F.kb;
+    const draw = () => {
+      const ts = terms(f.q);
+      const list = WJ.knowledge.filter(k => (!f.category || k.category === f.category) && (!f.tag || k.tags.includes(f.tag)) && hasAll(k, ts));
+      $('#res').innerHTML = `<p class="count muted sm">${list.length} tài liệu</p>` + (list.length ? list.map(k => `<a class="row kb" href="#/kb/${esc(k.id)}">
+        <div class="row-m"><div class="row-t">${highlight(k.title, ts)} ${privBadge(k)}</div><div class="row-s">${highlight(k.summary || '', ts)}</div>
+        <div class="chips"><span class="chip cat">${esc(catName(k.category))}</span>${tagChips(k.tags)}</div></div>
+        <div class="row-r muted sm">Cập nhật ${esc(dmy(k.updated))}</div></a>`).join('') : empty('Chưa có tài liệu khớp. Tạo mới: <code>node tools/new.mjs kb &lt;chuyên-mục&gt; &lt;tên-file&gt; "Tiêu đề"</code>.'));
+    };
+    mountFilters($('#fb'), 'kb', cat ? ['q', 'tag'] : ['q', 'category', 'tag'], draw);
+    draw();
+  }
+  function kbDoc(cat, slug, q) {
+    setActive('kb');
+    const id = cat + '/' + slug;
+    const list = WJ.knowledge.filter(k => k.category === cat);
+    const i = list.findIndex(k => k.id === id);
+    if (i < 0) return notFound('Không có tài liệu ' + id);
+    const k = list[i];
+    docPage({
+      item: k, q, crumbs: [['#/kb', 'Knowledge Base'], ['#/kb/' + cat, catName(cat)], ['', k.title]],
+      meta: `<a class="chip cat" href="#/kb/${esc(cat)}">${esc(catName(cat))}</a><span>Cập nhật ${esc(dmy(k.updated))}</span>${privBadge(k)}${chips(k.projects)}${tagChips(k.tags)}`,
+      nav: prevNext(list.slice().reverse(), list.length - 1 - i, x => '#/kb/' + x.id, x => x.title, ['← Trước', 'Sau →']),
+    });
+  }
+
+  // ---------- Changelog ----------
+  function changelogHtml(list) {
+    const byDate = {};
+    list.forEach(c => { (byDate[c.date + '|' + c.version] = byDate[c.date + '|' + c.version] || []).push(c); });
+    return Object.keys(byDate).sort().reverse().map(k => {
+      const [d, v] = k.split('|');
+      return `<section class="cl"><h2 class="grp">${esc(dmy(d))}${v ? ' ' + pill('s-auto', v) : ''}</h2><ul class="clist">${byDate[k].map(c =>
+        `<li>${pill('t-' + c.type, CTYPE[c.type])}<span>${MD.inline(c.text)}${c.project ? ' ' + chips([c.project]) : ''}</span></li>`).join('')}</ul></section>`;
+    }).join('');
+  }
+  function changelogPage() {
+    setActive('changelog');
+    view(pageHead('Changelog', 'Lịch sử thay đổi, sửa lỗi và nâng cấp. Thêm bằng <code>node tools/new.mjs log "[fixed @dự-án] nội dung"</code>.') + '<div id="fb"></div><div id="res"></div>');
+    const f = F.changelog;
+    const draw = () => {
+      const ts = terms(f.q);
+      const list = WJ.changelog.filter(c => timeOk(c.date, f) && (!f.project || c.project === f.project) && (!f.type || c.type === f.type) &&
+        (!ts.length || ts.every(t => fold(c.text.normalize('NFC')).includes(t))));
+      $('#res').innerHTML = `<p class="count muted sm">${list.length} mục</p>` + (list.length ? changelogHtml(list) : empty('Không có mục khớp bộ lọc.'));
+    };
+    mountFilters($('#fb'), 'changelog', ['q', 'time', 'project', 'type'], draw);
+    draw();
+  }
+
+  // ---------- Tìm kiếm ----------
+  function plainText(md) {
+    return md.replace(/```[\s\S]*?```/g, ' ').replace(/^\s*[#>|-]+\s*/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*_~]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function searchPage(q) {
+    setActive('');
+    const ts = terms(q);
+    if (!ts.length) return view(pageHead('Tìm kiếm', '') + empty('Nhập từ khóa ở ô tìm kiếm phía trên. Phím tắt: <kbd>/</kbd>'));
+    const docs = [];
+    daily.concat(weekly).forEach(r => docs.push({ it: r, kind: r.type === 'daily' ? 'Daily' : 'Weekly', href: `#/${r.type}/${r.id}`, meta: r.type === 'daily' ? dmy(r.date) : r.id, body: r.body }));
+    WJ.projects.forEach(p => docs.push({ it: p, kind: 'Dự án', href: '#/projects/' + p.id, meta: PSTATUS[p.status] || '', body: p.body }));
+    WJ.knowledge.forEach(k => docs.push({ it: k, kind: 'Kiến thức', href: '#/kb/' + k.id, meta: catName(k.category), body: k.body }));
+    WJ.changelog.forEach(c => docs.push({ it: { title: CTYPE[c.type] + ' · ' + dmy(c.date), summary: '', tags: [], text: c.text }, kind: 'Changelog', href: '#/changelog', meta: c.project ? pName(c.project) : '', body: c.text }));
+    WJ.backlog.forEach(b => docs.push({ it: { title: b.text, summary: '', tags: [], text: '' }, kind: 'Tồn đọng', href: b.source ? '#/daily/' + b.source : '#/backlog', meta: BSTATUS[b.status], body: '' }));
+    const res = [];
+    for (const d of docs) {
+      if (!hasAll(d.it, ts)) continue;
+      const ft = fold(d.it.title.normalize('NFC')), tg = fold((d.it.tags || []).join(' '));
+      let score = 0;
+      for (const t of ts) { if (ft.includes(t)) score += 10; if (tg.includes(t)) score += 4; score += Math.min(5, (hay(d.it).split(t).length - 1)); }
+      res.push({ d, score });
+    }
+    res.sort((a, b) => b.score - a.score);
+    const out = res.slice(0, 60).map(({ d }) => {
+      const text = plainText(d.body || ''), f = fold(text);
+      let at = -1; for (const t of ts) { const i = f.indexOf(t); if (i !== -1 && (at === -1 || i < at)) at = i; }
+      const from = at > 60 ? at - 60 : 0;
+      const snip = text ? (from ? '…' : '') + text.slice(from, from + 200) + (from + 200 < text.length ? '…' : '') : '';
+      return `<a class="row res" href="${d.href}${d.kind === 'Changelog' || d.kind === 'Tồn đọng' ? '' : '?q=' + encodeURIComponent(q)}"><div class="row-d kind"><span>${esc(d.kind)}</span></div>
+        <div class="row-m"><div class="row-t">${highlight(d.it.title, ts)}</div>${snip ? `<div class="row-s">${highlight(snip, ts)}</div>` : ''}</div><div class="row-r muted sm">${esc(d.meta)}</div></a>`;
+    }).join('');
+    view(pageHead('Kết quả cho “' + q + '”', res.length + ' kết quả' + (res.length > 60 ? ' (hiện 60 kết quả đầu)' : '')) + (out || empty('Không tìm thấy. Thử từ khóa ngắn hơn hoặc không dấu.')));
+  }
+
+  function notFound(msg) {
+    setActive('');
+    view(pageHead('Không tìm thấy', '') + empty(esc(msg) + '. <a href="#/">Về Dashboard</a>'));
+  }
+
+  // ---------- Router ----------
+  function route() {
+    const raw = location.hash.replace(/^#\/?/, '');
+    const [pth, qs] = raw.split('?');
+    const seg = pth.split('/').filter(Boolean).map(decodeURIComponent);
+    const q = new URLSearchParams(qs || '').get('q') || '';
+    document.title = (WJ.config && WJ.config.title) || 'Work Journal';
+    if (spy) { window.removeEventListener('scroll', spy); spy = null; }
+    const box = $('#q');
+    if (seg[0] === 'search') { if (document.activeElement !== box) box.value = seg.slice(1).join('/'); }
+    else if (document.activeElement !== box) box.value = '';
+    try {
+      switch (seg[0]) {
+        case undefined: dashboard(); break;
+        case 'daily': seg[1] ? dailyDoc(seg[1], q) : reportList('daily'); break;
+        case 'weekly': seg[1] ? weeklyDoc(seg[1], q) : reportList('weekly'); break;
+        case 'projects': seg[1] ? projectDoc(seg[1]) : projectList(); break;
+        case 'backlog': backlogPage(); break;
+        case 'kb': seg[2] ? kbDoc(seg[1], seg[2], q) : kbPage(seg[1]); break;
+        case 'changelog': changelogPage(); break;
+        case 'search': searchPage(seg.slice(1).join('/')); break;
+        default: notFound('Không có trang ' + raw);
+      }
+    } catch (e) {
+      console.error(e);
+      view(pageHead('Lỗi hiển thị', '') + empty('Có lỗi khi dựng trang này: ' + esc(e.message)));
+    }
+    window.scrollTo(0, 0);
+    closeMenu();
+  }
+
+  // ---------- Hành động ----------
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800);
+  }
+  function copyText(text, ok) {
+    const done = () => toast(ok);
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+    else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('Không sao chép được, hãy chọn và copy thủ công'); }
+    ta.remove();
+  }
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('wj-theme', t); } catch (e) { /* bỏ qua */ }
+  }
+  const openMenu = () => document.body.classList.add('menu');
+  const closeMenu = () => document.body.classList.remove('menu');
+
+  function bindGlobal() {
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-copy],[data-goto],[data-act],#scrim,a[href^="#/"]');
+      if (!t) return;
+      if (t.hasAttribute('data-copy')) copyText($('code', t.closest('.code')).textContent, 'Đã sao chép code');
+      else if (t.dataset.goto !== undefined) {
+        e.preventDefault();
+        const el = document.getElementById(t.dataset.goto);
+        if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        const d = t.closest('details'); if (d) d.open = false;
+      } else if (t.id === 'scrim') closeMenu();
+      else if (t.dataset.act === 'theme') setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      else if (t.dataset.act === 'menu') openMenu();
+      else if (t.dataset.act === 'print') {
+        const old = document.title;
+        const item = $('.doc') && $('.doc').__item;
+        if (item) document.title = item.title;
+        window.addEventListener('afterprint', () => { document.title = old; }, { once: true });
+        window.print();
+      } else if (t.dataset.act === 'copy-md') {
+        const item = $('.doc') && $('.doc').__item;
+        if (item) copyText(item.body.trim() + '\n', 'Đã sao chép Markdown');
+      } else if (t.matches('a[href^="#/"]') && location.hash === t.getAttribute('href')) route();
+    });
+    let timer;
+    $('#q').addEventListener('input', e => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const v = e.target.value.trim();
+        if (v) location.hash = '#/search/' + encodeURIComponent(v);
+        else if (location.hash.startsWith('#/search')) location.hash = '#/';
+      }, 200);
+    });
+    document.addEventListener('keydown', e => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.nodeName);
+      if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
+      else if (e.key === 'Escape') { closeMenu(); if (document.activeElement === $('#q')) $('#q').blur(); }
+    });
+    window.addEventListener('hashchange', route);
+  }
+
+  function start() {
+    prepare();
+    buildSidebar();
+    bindGlobal();
+    route();
+  }
+
+  // ---------- Khởi động ----------
+  if (WJ) start();
+  else {
+    fetch('data/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(j => { WJ = window.WJ = j; start(); })
+      .catch(() => { $('#view').innerHTML = '<div class="empty">Chưa có danh mục dữ liệu. Chạy <code>node tools/build.mjs</code> rồi tải lại trang.</div>'; });
+  }
+})();

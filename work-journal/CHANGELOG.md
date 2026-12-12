@@ -1,0 +1,13 @@
+# Changelog
+
+Mỗi mục: `- [loại @dự-án] nội dung`. Loại: `added` (thêm), `fixed` (sửa lỗi), `improved` (nâng cấp). Phần `@dự-án` không bắt buộc.
+
+## 2026-12-12 · v1.0
+- [added] Work Journal: nhật ký ngày/tuần bằng Markdown, dashboard, backlog tự gom, knowledge base, in PDF.
+- [added @texas-glass-door] Giao diện Giáng sinh trang chủ: hero nền đêm, cây thông và quà, tuyết rơi nhẹ; tự tắt ngày 07/01/2027.
+- [fixed @texas-glass-door] Trang `/blogs/news`: ô ảnh trống khi bài không có ảnh đại diện. Thêm fallback ảnh trong bài và khung logo.
+- [improved @texas-glass-door] Dọn code Giáng sinh: bỏ cành thông và CSS thừa, giảm tuyết từ 84 xuống 30 hạt.
+
+## 2026-12-11
+- [improved @texas-glass-door] Redirect 301 cho 49 URL 404, gộp trang thành phố trùng, publish theme "Ghi Texas 05-12".
+- [added] Dashboard Meta Ads cho TGD và UCO (2 file Excel).

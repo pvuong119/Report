@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" role="img" aria-label="Luồng làm việc hằng ngày">
+  <style>
+    .b{fill:#edf0fd;stroke:#3b5bdb;stroke-width:1.5}
+    .t{font:600 14px system-ui,sans-serif;fill:#1f2a5a;text-anchor:middle}
+    .s{font:12px system-ui,sans-serif;fill:#5a6285;text-anchor:middle}
+    .a{stroke:#3b5bdb;stroke-width:1.8;fill:none;marker-end:url(#h)}
+  </style>
+  <defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3b5bdb"/></marker></defs>
+  <rect class="b" x="10" y="35" width="140" height="80" rx="12"/><text class="t" x="80" y="72">Viết .md</text><text class="s" x="80" y="94">reports/daily</text>
+  <rect class="b" x="190" y="35" width="140" height="80" rx="12"/><text class="t" x="260" y="72">Build</text><text class="s" x="260" y="94">node tools/build.mjs</text>
+  <rect class="b" x="370" y="35" width="120" height="80" rx="12"/><text class="t" x="430" y="72">Push</text><text class="s" x="430" y="94">GitHub</text>
+  <rect class="b" x="530" y="35" width="100" height="80" rx="12"/><text class="t" x="580" y="72">Xem</text><text class="s" x="580" y="94">Pages</text>
+  <path class="a" d="M150 75H186"/><path class="a" d="M330 75H366"/><path class="a" d="M490 75H526"/>
+</svg>

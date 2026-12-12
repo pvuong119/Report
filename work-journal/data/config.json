@@ -1,0 +1,13 @@
+{
+  "title": "Work Journal",
+  "subtitle": "Nhật ký công việc & Knowledge Base",
+  "categories": {
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "database": "Database",
+    "api": "API",
+    "automation": "Automation",
+    "seo-ads": "SEO & Ads",
+    "guide": "Hướng dẫn"
+  }
+}

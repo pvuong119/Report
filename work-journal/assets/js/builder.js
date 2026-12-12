@@ -15,11 +15,12 @@ window.WJBuilder = (() => {
     const input=document.createElement('input');input.type=type;input.className=cls;input.placeholder=placeholder;
     wrap.append(caption,input);return wrap;
   };
-  function mount(root){
+  function mount(root, options = {}){
     root.innerHTML='<div class="vjb-layout"><section class="vjb-panel"><h2>1. Nhập nội dung</h2><label class="vjb-field"><span>Loại báo cáo</span><select id="vjb-type"></select></label><label class="vjb-field"><span>Tiêu đề</span><input id="vjb-title" placeholder="Ví dụ: Kết quả tối ưu website"></label><div id="vjb-fields"></div><button type="button" class="btn" id="vjb-add">+ Thêm dòng</button><label class="vjb-field"><span>Ghi chú / nguồn dữ liệu (tùy chọn)</span><textarea id="vjb-note" rows="2" placeholder="Nguồn số liệu hoặc cách đo"></textarea></label><p class="vjb-hint">Chỉ nhập dữ liệu đã được phép công khai nếu định đưa lên GitHub.</p></section><section class="vjb-panel"><h2>2. Xem trước</h2><div id="vjb-preview" class="md" aria-live="polite"></div><div class="vjb-actions"><button type="button" class="btn" id="vjb-save">Thêm vào bản nháp</button></div><p id="vjb-status" role="status"></p></section></div><section class="vjb-panel vjb-draft"><h2>3. Bản nháp báo cáo</h2><p class="vjb-hint">Thêm nhiều khối theo thứ tự, sau đó sao chép hoặc tải Markdown. Dữ liệu chưa được lưu vào repository.</p><div id="vjb-blocks"></div><div class="vjb-actions"><button type="button" class="btn" id="vjb-copy">Sao chép Markdown</button><button type="button" class="btn" id="vjb-download">Tải file .md</button><button type="button" class="btn ghost" id="vjb-clear">Xóa bản nháp</button></div><label class="vjb-field"><span>Nội dung Markdown</span><textarea id="vjb-output" rows="8" readonly></textarea></label><p id="vjb-copy-status" role="status"></p></section>';
     const $=s=>root.querySelector(s);
     const select=$('#vjb-type'), fields=$('#vjb-fields'), add=$('#vjb-add'), preview=$('#vjb-preview'), save=$('#vjb-save'), status=$('#vjb-status'), output=$('#vjb-output');
     const draft=[];
+    if (options.insert) { root.querySelector('.vjb-draft').hidden=true; save.textContent='Chèn vào báo cáo'; }
     for(const [id,name] of types){const opt=document.createElement('option');opt.value=id;opt.textContent=name;select.append(opt);}
     const val=s=>$(s)?.value.trim()||'';
     function row(){
@@ -68,7 +69,7 @@ window.WJBuilder = (() => {
       $('#vjb-copy').disabled=$('#vjb-download').disabled=$('#vjb-clear').disabled=!draft.length;
     }
     select.addEventListener('change',setup);root.addEventListener('input',e=>{if(e.target!==output)refresh();});add.onclick=()=>{row();refresh();};
-    save.onclick=()=>{try{draft.push(collect());sync();status.textContent='Đã thêm khối vào bản nháp.';}catch(e){status.textContent=e.message;}};
+    save.onclick=()=>{try{const b=collect();if(options.insert){const f=String.fromCharCode(96).repeat(3);options.insert(f+b.kind+'\n'+JSON.stringify(b.d,null,2)+'\n'+f);status.textContent='Đã chèn vào báo cáo.';}else{draft.push(b);sync();status.textContent='Đã thêm khối vào bản nháp.';}}catch(e){status.textContent=e.message;}};
     $('#vjb-copy').onclick=async()=>{try{await navigator.clipboard.writeText(output.value);$('#vjb-copy-status').textContent='Đã sao chép. Dán vào file báo cáo .md.';}catch{output.focus();output.select();$('#vjb-copy-status').textContent='Đã chọn nội dung. Nhấn Ctrl+C để sao chép.';}};
     $('#vjb-download').onclick=()=>{const url=URL.createObjectURL(new Blob([output.value+'\n'],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='visual-report.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
     $('#vjb-clear').onclick=()=>{if(confirm('Xóa toàn bộ bản nháp hiện tại?')){draft.length=0;sync();}};

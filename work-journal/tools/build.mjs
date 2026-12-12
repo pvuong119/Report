@@ -133,9 +133,9 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
   for (const file of walk(path.join(ROOT, 'reports', 'daily'))) {
     const { meta, body } = parseFrontMatter(read(file));
     const base = path.basename(file, '.md');
-    const date = meta.date || (isDate(base) ? base : '');
+    const date = isDate(base) ? base : (meta.date || '');
     if (!isDate(date)) { warn(`${rel(file)}: thiếu ngày hợp lệ (date: YYYY-MM-DD hoặc tên file YYYY-MM-DD.md)`); continue; }
-    if (isDate(base) && base !== date) warn(`${rel(file)}: tên file (${base}) khác date trong front matter (${date})`);
+    if (isDate(base) && meta.date && base !== meta.date) warn(`${rel(file)}: tên file (${base}) khác date trong front matter (${meta.date}); dùng ngày tên file`);
     if (meta.sample === true && publicMode) continue;
     if (isPrivate(file, meta) && publicMode) continue;
     const secs = sections(body);
@@ -145,7 +145,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     const status = STATUS_ALIAS[String(meta.status || '').toLowerCase()] || (doing.length ? 'doing' : 'done');
     daily.push({
       type: 'daily', id: date, date, week: isoWeekKey(date),
-      title: meta.title || firstH1(body) || `Daily Report - ${dmy(date)}`,
+      title: (meta.title || firstH1(body) || `Daily Report - ${dmy(date)}`).replace(/\b\d{2}\/\d{2}\/\d{4}\b/g, dmy(date)),
       projects: prj, status, tags: toArray(meta.tags),
       summary: shorten(stripMd((done[0] || doing[0] || issues[0] || { text: '' }).text)),
       counts: { done: done.length, doing: doing.length, issues: issues.length },

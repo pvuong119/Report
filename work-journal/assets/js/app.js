@@ -216,7 +216,7 @@
   // ---------- Điều hướng & khung ----------
   const NAV = [
     ['', 'dashboard', 'Dashboard'], ['daily', 'daily', 'Daily Report'], ['weekly', 'weekly', 'Weekly Report'],
-    ['projects', 'projects', 'Projects'], ['backlog', 'backlog', 'Backlog'], ['kb', 'kb', 'Knowledge Base'], ['changelog', 'changelog', 'Changelog'], ['builder', 'projects', 'Visual Builder'],
+    ['projects', 'projects', 'Projects'], ['backlog', 'backlog', 'Backlog'], ['kb', 'kb', 'Knowledge Base'], ['changelog', 'changelog', 'Changelog'], ['editor', 'daily', 'Soạn báo cáo'], ['builder', 'projects', 'Visual Builder'],
   ];
   function buildSidebar() {
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
@@ -576,6 +576,7 @@
         case 'backlog': backlogPage(); break;
         case 'kb': seg[2] ? kbDoc(seg[1], seg[2], q) : kbPage(seg[1]); break;
         case 'changelog': changelogPage(); break;
+        case 'editor': setActive('editor'); view(pageHead('Soạn báo cáo', 'Viết, chèn biểu đồ và lưu vào thư mục trên máy') + '<div id="wje-root"></div>'); window.WJEditor.mount(document.getElementById('wje-root')); break;
         case 'builder': setActive('builder'); view(pageHead('Visual Report Builder', 'Tạo báo cáo trực quan không cần viết code') + '<div id="vjb-root"></div>'); window.WJBuilder.mount(document.getElementById('vjb-root')); break;
         case 'search': searchPage(seg.slice(1).join('/')); break;
         default: notFound('Không có trang ' + raw);

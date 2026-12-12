@@ -79,6 +79,8 @@ window.MD = (function () {
 
   function codeBlock(text, lang) {
     if (lang === 'timeline') return timeline(text);
+    const visual = window.WJVisual?.render(lang, text);
+    if (visual !== null && visual !== undefined) return visual;
     return '<div class="code"><div class="code-h"><span>' + esc(lang || 'text') + '</span>' +
       '<button type="button" class="copy" data-copy>Sao chép</button></div><pre><code>' + esc(text) + '</code></pre></div>';
   }

@@ -219,7 +219,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     const prj = toArray(meta.projects ?? meta.project);
     checkProjects(prj, rel(file));
     const secs = sections(body);
-    const done = itemsOf(secs, ...DONE), issues = itemsOf(secs, ...ISSUES);
+    const done = itemsOf(secs, ...DONE), doing = itemsOf(secs, ...DOING), issues = itemsOf(secs, ...ISSUES).filter(i => !i.checked);
     const sum = itemsOf(secs, 'tong ket')[0];
     weekly.push({
       type: 'weekly', id: week, date: start, start, end, week,
@@ -227,7 +227,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
       projects: prj, status: STATUS_ALIAS[String(meta.status || '').toLowerCase()] || 'done',
       tags: toArray(meta.tags),
       summary: shorten(stripMd((sum || done[0] || { text: '' }).text)),
-      counts: { done: done.length, doing: 0, issues: issues.length },
+      counts: { done: done.length, doing: doing.length, issues: issues.length },
       auto: false, private: isPrivate(file, meta), body, path: rel(file),
     });
   }
@@ -264,7 +264,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
       type: 'weekly', id: week, date: start, start, end, week,
       title: `Weekly Report - ${week}`, projects: prj, status: 'done', tags: [],
       summary: `${days.length} ngày có báo cáo, ${nDone} đầu việc hoàn thành.`,
-      counts: { done: nDone, doing: 0, issues: days.reduce((s, d) => s + d.counts.issues, 0) },
+      counts: { done: nDone, doing: days.reduce((s, d) => s + d.counts.doing, 0), issues: days.reduce((s, d) => s + d.counts.issues, 0) },
       auto: true, private: false, body: lines.join('\n'), path: '',
     };
   }

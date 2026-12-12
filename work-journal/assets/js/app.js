@@ -320,16 +320,29 @@
   function docPage(o) {
     const r = MD.render(o.item.body, { dropFirstH1: true });
     const toc = tocHtml(r.toc);
+    const visualPath = o.item.visualPath;
     view(`<div class="doc-wrap${toc.side ? ' has-toc' : ''}"><article class="doc">
       ${crumbs(o.crumbs)}
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
         <button type="button" class="btn ghost" id="vj-present" aria-pressed="false">Chế độ trình bày</button><button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button></div></header>
-      ${toc.mobile}<div class="md">${o.item.counts ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</article>${toc.side}</div>`);
+      ${visualPath ? `<div class="vj-switch no-print" role="group" aria-label="Kiểu báo cáo"><button type="button" class="btn" id="vj-text-mode" aria-pressed="true">Báo cáo nội dung</button><button type="button" class="btn" id="vj-html-mode" aria-pressed="false">Báo cáo trực quan (HTML)</button></div>` : ""}<div id="vj-text-panel">${toc.mobile}<div class="md">${o.item.counts ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div>${visualPath ? `<section id="vj-html-panel" hidden><iframe title="Báo cáo trực quan" class="vj-full-report" sandbox="allow-scripts" data-src="${esc(visualPath)}"></iframe></section>` : ""}</article>${toc.side}</div>`);
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     $('.doc').__item = o.item;
     const present = document.getElementById('vj-present');
     present.addEventListener('click', () => setPresentation(!document.body.classList.contains('vj-presenting')));
+    if (visualPath) {
+      const a = document.getElementById('vj-text-mode'), b = document.getElementById('vj-html-mode');
+      const t = document.getElementById('vj-text-panel'), v = document.getElementById('vj-html-panel');
+      const wrap = $('.doc-wrap'), frame = v.querySelector('iframe');
+      const toggle = on => {
+        t.hidden = on; v.hidden = !on;
+        wrap.classList.toggle('vj-html-active', on);
+        a.setAttribute('aria-pressed', String(!on)); b.setAttribute('aria-pressed', String(on));
+        if (on && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+      };
+      a.onclick = () => toggle(false); b.onclick = () => toggle(true);
+    }
     if (o.q) markIn($('.md'), terms(o.q));
     watchToc(r.toc);
   }

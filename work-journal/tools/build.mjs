@@ -206,6 +206,9 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
       status, resolved, source: r.id,
     };
   }
+  const overridesPath = path.join(ROOT, '_local', 'backlog-state.json');
+  const overrides = !publicMode && fs.existsSync(overridesPath) ? JSON.parse(read(overridesPath)) : {};
+  for (const b of items.values()) { const v = overrides[b.id]; if (!v) continue; if (['open','done'].includes(v.status)) { b.status=v.status; b.resolved=v.status==='done' ? v.resolved || '' : ''; } b.priority=['high','normal','low'].includes(v.priority)?v.priority:'normal'; b.deadline=isDate(v.deadline||'')?v.deadline:''; }
   const backlog = [...items.values()].map(({ key, ...rest }) => rest)
     .sort((a, b) => a.firstSeen.localeCompare(b.firstSeen) || a.text.localeCompare(b.text));
 
@@ -214,7 +217,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
   for (const file of walk(path.join(ROOT, 'reports', 'weekly'))) {
     const { meta, body } = parseFrontMatter(read(file));
     const base = path.basename(file, '.md');
-    const week = meta.week || base;
+    const week = /^\d{4}-W\d{2}$/.test(base) ? base : meta.week;
     if (!/^\d{4}-W\d{2}$/.test(week)) { warn(`${rel(file)}: tên file phải dạng YYYY-Www (vd 2026-W50)`); continue; }
     if (meta.sample === true && publicMode) continue;
     if (isPrivate(file, meta) && publicMode) continue;
@@ -265,10 +268,10 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     sec('Vấn đề tồn đọng', ISSUES);
     return {
       type: 'weekly', id: week, date: start, start, end, week,
-      title: `Weekly Report - ${week}`, projects: prj, status: 'done', tags: [],
+      title: `Weekly Report - ${week}`, projects: prj, status: days.some(d=>d.counts.doing || d.counts.issues) ? 'doing' : 'done', tags: [],
       summary: `${days.length} ngày có báo cáo, ${nDone} đầu việc hoàn thành.`,
       counts: { done: nDone, doing: days.reduce((s, d) => s + d.counts.doing, 0), issues: days.reduce((s, d) => s + d.counts.issues, 0) },
-      auto: true, private: false, body: lines.join('\n'), path: '',
+      auto: true, private: days.some(d=>d.private), body: lines.join('\n'), path: '',
     };
   }
 
@@ -321,6 +324,11 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
   }
 
   // ---------- Kiểm tra link / ảnh tương đối ----------
+  for (const p of projects) {
+    const tasks = [...p.body.replace(/```[\s\S]*?```/g,'').matchAll(/^\s*[-*+]\s+\[([ xX])\]/gm)];
+    p.taskProgress = tasks.length ? {done:tasks.filter(t=>t[1]!==' ').length,total:tasks.length} : null;
+    p.progress = p.taskProgress ? Math.round(100*p.taskProgress.done/p.taskProgress.total) : null;
+  }
   const all = [...daily, ...weekly.filter(w => !w.auto), ...projects, ...knowledge];
   for (const it of all) {
     const candidate = parseFrontMatter(read(path.join(ROOT,it.path))).meta.visual;

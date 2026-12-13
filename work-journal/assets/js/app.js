@@ -240,51 +240,20 @@
   // ---------- Trang: Dashboard ----------
   function dashboard() {
     setActive('');
-    const t = today(), wk = weekKey(t), r = weekRange(wk);
-    const weekD = daily.filter(d => d.date >= r.start && d.date <= r.end);
-    const open = WJ.backlog.filter(b => b.status === 'open').sort((a, b) => a.firstSeen.localeCompare(b.firstSeen));
-    const active = WJ.projects.filter(p => p.status === 'active');
-    const cats = new Set(WJ.knowledge.map(k => k.category)).size;
-    const stat = (label, val, sub, href) => `<a class="stat" href="${href}"><span>${label}</span><b>${val}</b><small>${sub}</small></a>`;
-
-    // Lịch hoạt động 17 tuần
-    const byDate = Object.fromEntries(daily.map(d => [d.date, d]));
-    const first = addDays(weekRange(wk).start, -16 * 7);
-    let cells = '';
-    for (let i = 0; i < 17 * 7; i++) {
-      const d = addDays(first, i), rep = byDate[d], n = rep ? rep.counts.done : 0;
-      const lvl = !rep ? 0 : n >= 5 ? 4 : n >= 3 ? 3 : n >= 1 ? 2 : 1;
-      const tip = `${wd(d)} ${dmy(d)}: ${rep ? (n + ' việc hoàn thành') : 'chưa có báo cáo'}`;
-      cells += rep ? `<a class="hm l${lvl}" href="#/daily/${d}" title="${esc(tip)}" aria-label="${esc(tip)}"></a>`
-        : `<i class="hm l0${d > t ? ' fut' : ''}" title="${esc(tip)}"></i>`;
-    }
-    const last = daily[0];
-    const events = daily.map(d => ({ date: d.date, title: d.title, note: d.summary, href: '#/daily/' + d.id }))
-      .concat(WJ.changelog.map(c => ({ date: c.date, title: CTYPE[c.type] + (c.project ? ' · ' + pName(c.project) : ''), note: c.text, href: '#/changelog' })))
-      .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
-
-    view(pageHead('Tổng quan', `${esc(wd(t))}, ${dmy(t)} · Tuần ${esc(wk)}`) + `
-      <section class="stats">
-        ${stat('Báo cáo tuần này', weekD.length, weekD.reduce((s, d) => s + d.counts.done, 0) + ' việc hoàn thành', '#/daily')}
-        ${stat('Tồn đọng đang mở', open.length, open.length ? 'Lâu nhất ' + ageText(open[0]) : 'Không có', '#/backlog')}
-        ${stat('Dự án đang chạy', active.length, WJ.projects.length + ' dự án', '#/projects')}
-        ${stat('Tài liệu kỹ thuật', WJ.knowledge.length, cats + ' chuyên mục', '#/kb')}
-      </section>
-      <div class="grid2">
-        <section class="card"><h2>Báo cáo gần nhất</h2>${last ? `<a class="latest" href="#/daily/${esc(last.id)}"><b>${esc(wd(last.date))}, ${dmy(last.date)}</b>
-          <p>${esc(last.summary)}</p><div class="chips">${statusPill(last.status)}<span class="muted sm">${esc(counts(last.counts))}</span></div></a>`
-          : empty('Chưa có báo cáo. Chạy <code>node tools/new.mjs</code> để tạo file hôm nay.')}</section>
-        <section class="card"><h2>Tồn đọng lâu nhất</h2>${open.length ? '<ul class="mini">' + open.slice(0, 5).map(b =>
-          `<li><span>${MD.inline(b.text)}</span><em>${esc(ageText(b))}</em></li>`).join('') + '</ul><a class="more" href="#/backlog">Xem tất cả ' + icon('arrow') + '</a>' : empty('Không còn tồn đọng.')}</section>
-      </div>
-      <section class="card"><h2>Hoạt động 17 tuần gần nhất</h2><div class="hm-wrap"><div class="hm-days">${[1, 3, 5].map(i => `<span style="grid-row:${i}">${WD_SHORT[i]}</span>`).join('')}</div><div class="hm-grid">${cells}</div></div>
-        <p class="legend muted sm">Mỗi ô là một ngày, đậm hơn khi có nhiều việc hoàn thành. Bấm vào ô để mở báo cáo.</p></section>
-      <div class="grid2">
-        <section class="card"><h2>Dự án</h2>${WJ.projects.map(p => `<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b>${p.sample ? ' ' + pill('s-auto', 'Mẫu') : ''}
-          <small>${esc(PSTATUS[p.status] || p.status)}</small></div>${progress(p)}</a>`).join('')}</section>
-        <section class="card"><h2>Hoạt động gần đây</h2><ol class="tl compact">${events.map(e => `<li><span class="tl-when">${esc(dm(e.date))}</span>
-          <div class="tl-body"><a href="${e.href}"><strong>${esc(e.title)}</strong></a><span class="tl-note">${esc(MD.plain(e.note))}</span></div></li>`).join('')}</ol></section>
-      </div>`);
+    const t=today(), wk=weekKey(t), r=weekRange(wk);
+    const weekD=daily.filter(d=>d.date>=r.start&&d.date<=r.end&&d.date<=t);
+    const open=WJ.backlog.filter(b=>b.status==='open').sort((a,b)=>(a.priority==='high'?0:a.priority==='low'?2:1)-(b.priority==='high'?0:b.priority==='low'?2:1)||(a.deadline||'9999').localeCompare(b.deadline||'9999')||a.firstSeen.localeCompare(b.firstSeen));
+    const active=WJ.projects.filter(p=>p.status==='active');
+    const stat=(label,val,sub,href)=>`<a class="stat" href="${href}"><span>${label}</span><b>${val}</b><small>${sub}</small></a>`;
+    const sum=k=>weekD.reduce((a,d)=>a+(d.counts[k]||0),0);
+    const data=Array.from({length:7},(_,i)=>{const date=addDays(r.start,i),d=weekD.find(x=>x.date===date);return {date,d};});
+    const max=Math.max(1,...data.map(x=>x.d?.counts.done||0));
+    view(pageHead('Tổng quan công việc',esc(wd(t))+', '+dmy(t)+' · '+esc(wk),'<a class="btn" href="#/editor">+ Soạn báo cáo</a>')+`
+      <section class="stats">${stat('Việc đã hoàn thành',sum('done'),weekD.length+' ngày có báo cáo','#/daily')}${stat('Đang xử lý',sum('doing'),'Lượt công việc ghi trong tuần','#/daily')}${stat('Tồn đọng đang mở',open.length,open.filter(b=>b.deadline&&b.deadline<t).length+' quá hạn','#/backlog')}${stat('Dự án đang chạy',active.length,WJ.projects.length+' dự án','#/projects')}</section>
+      <section class="card"><h2>Công việc hoàn thành trong tuần</h2><div class="wj-week-chart">${data.map(({date,d})=>`<div class="wj-week-col"><span>${d?d.counts.done:'—'}</span><div class="wj-week-track"><i style="height:${d?100*d.counts.done/max:0}%"></i></div>${d?`<a href="#/daily/${esc(d.id)}">${dm(date)}</a>`:`<span>${dm(date)}</span>`}<small>${WD_SHORT[parse(date).getDay()]}</small></div>`).join('')}</div><p class="muted sm">Đếm dòng công việc đã hoàn thành trong báo cáo ngày; — là chưa có báo cáo, không phải 0.</p></section>
+      <div class="grid2"><section class="card"><h2>Tiến độ dự án</h2>${WJ.projects.map(p=>`<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b><small>${p.taskProgress?esc(p.taskProgress.done+' / '+p.taskProgress.total+' checklist'): 'Chưa có checklist'}</small></div>${progress(p)}</a>`).join('')}</section>
+      <section class="card"><h2>Cần ưu tiên</h2>${open.length?'<ul class="mini">'+open.slice(0,3).map(b=>`<li><span>${esc(MD.plain(b.text).slice(0,130))}</span><em>${b.priority==='high'?'Cao · ':''}${esc(b.deadline?dmy(b.deadline):ageText(b))}</em></li>`).join('')+'</ul><a class="more" href="#/backlog">Mở Backlog</a>':empty('Không còn tồn đọng.')}</section></div>
+      <section class="card"><h2>Điều hướng nhanh</h2><div class="vjb-actions"><a class="btn" href="#/daily">Báo cáo ngày</a><a class="btn" href="#/weekly">Báo cáo tuần</a><a class="btn" href="#/kb">Tài liệu kỹ thuật</a></div></section>`);
   }
   function progress(p) {
     if (p.progress === null || p.progress === undefined) return '<div class="prog none"><span>Chưa đặt tiến độ</span></div>';
@@ -442,11 +411,13 @@
   }
 
   // ---------- Backlog ----------
+  const localEdit=location.origin==='http://127.0.0.1:8765';
+  window.WJLocalRefresh=async()=>{if(!localEdit)return false;const r=await fetch('/api/rebuild',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('Không cập nhật được danh mục');WJ=window.WJ=await r.json();prepare();buildSidebar();return true;};
   function backlogRow(b) {
     const src = b.source ? `<a href="#/daily/${esc(b.source)}">${esc(dm(b.source))}</a>` : '<span class="muted">Nhập tay</span>';
     return `<div class="brow ${b.status}"><span class="bs">${pill('b-' + b.status, BSTATUS[b.status])}</span>
       <div class="bt">${MD.inline(b.text)}</div><div class="bp">${b.project ? chips([b.project]) : '<span class="muted sm">Chưa gán dự án</span>'}</div>
-      <div class="bd muted sm">Từ ${esc(dm(b.firstSeen))}</div><div class="ba">${esc(ageText(b))}</div><div class="bsrc sm">${src}</div></div>`;
+      <div class="bd muted sm">Từ ${esc(dm(b.firstSeen))}</div><div class="ba">${esc(ageText(b))}</div><div class="bsrc sm">${src}</div>${localEdit?`<div class="wj-backlog-controls" data-id="${esc(b.id)}"><label>Ưu tiên <select class="wj-priority"><option value="high"${b.priority==="high"?" selected":""}>Cao</option><option value="normal"${!b.priority||b.priority==="normal"?" selected":""}>Bình thường</option><option value="low"${b.priority==="low"?" selected":""}>Thấp</option></select></label><label>Deadline <input type="date" class="wj-deadline" value="${esc(b.deadline||"")}"></label><label><input type="checkbox" class="wj-done"${b.status==="done"?" checked":""}> Đã xong</label><button class="btn wj-save-task">Lưu</button></div>`:""}</div>`;
   }
   function backlogPage() {
     setActive('backlog');
@@ -465,6 +436,7 @@
         .sort((a, b) => (a.status === b.status ? (a.status === 'open' ? a.firstSeen.localeCompare(b.firstSeen) : (b.resolved || '').localeCompare(a.resolved || '')) : a.status === 'open' ? -1 : 1));
       $('#res').innerHTML = `<p class="count muted sm">${list.length} mục</p>` + (list.length ? `<div class="btable">${list.map(backlogRow).join('')}</div>` : empty('Không có mục khớp bộ lọc.'));
     };
+    $('#res').addEventListener('click',async e=>{const btn=e.target.closest('.wj-save-task');if(!btn)return;const row=btn.closest('.wj-backlog-controls');btn.disabled=true;try{const r=await fetch('/api/backlog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.dataset.id,priority:$('.wj-priority',row).value,deadline:$('.wj-deadline',row).value,status:$('.wj-done',row).checked?'done':'open'})});const data=await r.json();if(!r.ok)throw Error(data.error);WJ=window.WJ=data;prepare();buildSidebar();backlogPage();toast('Đã lưu tồn đọng');}catch(err){toast(err.message);btn.disabled=false;}});
     mountFilters($('#fb'), 'backlog', ['q', 'time', 'project', 'status:backlog'], draw);
     draw();
   }

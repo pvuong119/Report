@@ -388,10 +388,10 @@
   // ---------- Dự án ----------
   function projectList() {
     setActive('projects');
-    view(pageHead('Projects', 'Tiến độ và kết quả triển khai từng dự án.') + `<div class="cards">${WJ.projects.map(p => {
+    view(pageHead('Projects', 'Tiến độ và kết quả triển khai từng dự án.',localEdit?'<a class="btn" href="#/projects/new">+ Tạo dự án</a>':'') + `<div class="cards">${WJ.projects.map(p => {
       const rep = daily.filter(d => d.projects.includes(p.id)), ob = WJ.backlog.filter(b => b.project === p.id && b.status === 'open').length;
       return `<a class="card pcard" href="#/projects/${esc(p.id)}"><div class="pc-h"><b>${esc(p.title)}</b>${pill('p-' + p.status, PSTATUS[p.status] || p.status)}${p.sample ? pill('s-auto', 'Mẫu') : ''}</div>
-        <p>${esc(p.summary)}</p>${progress(p)}<div class="pc-f muted sm"><span>${rep.length} báo cáo ngày</span><span>${ob} tồn đọng</span><span>${rep[0] ? 'Gần nhất ' + dm(rep[0].date) : 'Chưa có báo cáo'}</span></div></a>`;
+        <p>${esc(p.summary)}</p>${p.deadline?`<p class="muted sm">Hạn: ${esc(dmy(p.deadline))}</p>`:''}${progress(p)}<div class="pc-f muted sm"><span>${rep.length} báo cáo ngày</span><span>${ob} tồn đọng</span><span>${rep[0] ? 'Gần nhất ' + dm(rep[0].date) : 'Chưa có báo cáo'}</span></div></a>`;
     }).join('')}</div>`);
   }
   function projectDoc(id) {
@@ -407,8 +407,23 @@
     docPage({
       item: p, crumbs: [['#/projects', 'Projects'], ['', p.title]],
       meta: `${pill('p-' + p.status, PSTATUS[p.status] || p.status)}${p.sample ? pill('s-auto', 'Mẫu') : ''}${privBadge(p)}${p.start ? `<span>Bắt đầu ${esc(dmy(p.start))}</span>` : ''}${tagChips(p.tags)}<div class="meta-prog">${progress(p)}</div>`,
+      overview: localEdit ? `<section class="wj-project-overview"><div class="wj-section-head"><h2>Quản lý dự án</h2><a class="btn" href="#/projects/edit/${esc(p.id)}">Chỉnh sửa / công việc</a></div><p class="muted sm">${p.deadline?'Deadline: '+esc(dmy(p.deadline)):'Chưa đặt deadline'} · ${p.tasks?.length||0} công việc</p>${progress(p)}${(p.tasks||[]).map(t=>`<div class="wj-project-task-read"><span>${t.done?'✓':'○'}</span><span>${esc(t.text)}</span></div>`).join('')}</section>` : '',
       extra,
     });
+  }
+
+  function projectEditor(id) {
+    if(!localEdit)return notFound('Chỉ chỉnh sửa dự án trên bản local START.bat');
+    const p=id?PROJ[id]:null;if(id&&!p)return notFound('Không tìm thấy dự án');
+    setActive('projects',id);
+    let tasks=(p?.tasks||[]).map(t=>({...t}));
+    view(pageHead(p?'Chỉnh sửa dự án':'Tạo dự án','Lưu nội bộ trên máy; Dashboard cập nhật ngay.')+`<section class="card wj-project-form"><div class="vjb-layout"><label class="vjb-field">Tên dự án<input id="pj-title" maxlength="200" value="${esc(p?.title||'')}"></label><label class="vjb-field">Mã dự án<input id="pj-id" maxlength="80" ${p?'readonly':''} value="${esc(p?.id||'')}" placeholder="vd: website-optimization"></label><label class="vjb-field">Trạng thái<select id="pj-status">${Object.entries(PSTATUS).map(([k,v])=>`<option value="${k}" ${(p?.status||'active')===k?'selected':''}>${esc(v)}</option>`).join('')}</select></label><label class="vjb-field">Deadline<input id="pj-deadline" type="date" value="${esc(p?.deadline||'')}"></label></div><label class="vjb-field">Mô tả<textarea id="pj-summary" rows="4" maxlength="5000">${esc(p?.summary||'')}</textarea></label><div class="wj-section-head"><h2>Danh sách công việc</h2><button class="btn" id="pj-add">+ Thêm công việc</button></div><div id="pj-progress"></div><div id="pj-tasks"></div><div class="vjb-actions"><button class="btn" id="pj-save">Lưu dự án</button><a class="btn ghost" href="#/projects${p?'/'+esc(p.id):''}">Quay lại</a></div><p id="pj-msg" role="status"></p></section>`);
+    const draw=()=>{const done=tasks.filter(t=>t.done).length;$('#pj-progress').innerHTML=progress({progress:tasks.length?Math.round(done/tasks.length*100):null})+'<p class="muted sm">'+done+' / '+tasks.length+' công việc hoàn thành</p>';$('#pj-tasks').innerHTML=tasks.map((t,i)=>`<div class="wj-project-task-edit" data-i="${i}"><input type="checkbox" aria-label="Hoàn thành" ${t.done?'checked':''}><input type="text" maxlength="1000" aria-label="Tên công việc" value="${esc(t.text)}"><button class="btn ghost" data-remove>Xóa</button></div>`).join('');};
+    $('#pj-add').onclick=()=>{tasks.push({id:crypto.randomUUID(),text:'',done:false});draw();$('#pj-tasks').lastElementChild.querySelector('input[type=text]').focus();};
+    $('#pj-tasks').oninput=e=>{const row=e.target.closest('[data-i]');if(!row)return;const t=tasks[+row.dataset.i];if(e.target.type==='checkbox'){t.done=e.target.checked;const n=tasks.filter(x=>x.done).length;$('#pj-progress').innerHTML=progress({progress:Math.round(n/tasks.length*100)})+'<p class="muted sm">'+n+' / '+tasks.length+' công việc hoàn thành</p>';}else t.text=e.target.value;};
+    $('#pj-tasks').onclick=e=>{const btn=e.target.closest('[data-remove]');if(!btn)return;const i=+btn.closest('[data-i]').dataset.i;if(tasks[i].text&&!confirm('Xóa công việc này khỏi danh sách?'))return;tasks.splice(i,1);draw();};
+    $('#pj-save').onclick=async()=>{const btn=$('#pj-save');btn.disabled=true;try{const title=$('#pj-title').value.trim();const code=$('#pj-id').value.trim()||fold(title).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);const res=await fetch('/api/project',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:code,create:!p,title,summary:$('#pj-summary').value,status:$('#pj-status').value,deadline:$('#pj-deadline').value,tasks})});const data=await res.json();if(!res.ok)throw Error(data.error);WJ=window.WJ=data;prepare();buildSidebar();location.hash='#/projects/'+code;toast('Đã lưu dự án');}catch(e){$('#pj-msg').textContent=e.message;btn.disabled=false;}};
+    draw();
   }
 
   // ---------- Backlog ----------
@@ -558,7 +573,7 @@
         case undefined: dashboard(); break;
         case 'daily': seg[1] ? dailyDoc(seg[1], q) : reportList('daily'); break;
         case 'weekly': seg[1] ? weeklyDoc(seg[1], q) : reportList('weekly'); break;
-        case 'projects': seg[1] ? projectDoc(seg[1]) : projectList(); break;
+        case 'projects': seg[1]==='new' ? projectEditor() : seg[1]==='edit'&&seg[2] ? projectEditor(seg[2]) : seg[1] ? projectDoc(seg[1]) : projectList(); break;
         case 'backlog': backlogPage(); break;
         case 'kb': seg[2] ? kbDoc(seg[1], seg[2], q) : kbPage(seg[1]); break;
         case 'changelog': changelogPage(); break;

@@ -246,6 +246,22 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     weekly.push(autoWeekly(week, days));
   }
   weekly.sort((a, b) => a.date.localeCompare(b.date));
+  // Weekly KPI use daily entries and unique backlog records, not editorial bullet counts.
+  for (const w of weekly) {
+    const days = daily.filter(d => d.date >= w.start && d.date <= w.end);
+    const cutoff = w.end < new Date().toLocaleDateString('sv-SE') ? w.end : new Date().toLocaleDateString('sv-SE');
+    const eligible = days.filter(d => d.date <= cutoff);
+    const sum = k => eligible.reduce((n,d) => n + (d.counts[k] || 0),0);
+    const carried = backlog.filter(b => b.firstSeen <= cutoff && (b.status === 'open' || !b.resolved || b.resolved > cutoff));
+    const opened = backlog.filter(b => b.firstSeen >= w.start && b.firstSeen <= cutoff);
+    const solved = backlog.filter(b => b.resolved && b.resolved >= w.start && b.resolved <= cutoff);
+    w.editorialCounts = w.counts;
+    w.counts = {done:sum('done'),doing:sum('doing'),issues:carried.length};
+    w.weekStats = {days:eligible.length,cutoff,opened:opened.length,solved:solved.length,carried:carried.length};
+    w.status = w.counts.doing || w.counts.issues ? 'doing' : eligible.length ? 'done' : 'doing';
+    w.projects = [...new Set([...w.projects,...eligible.flatMap(d=>d.projects)])];
+  }
+
 
   function autoWeekly(week, days) {
     const { start, end } = weekRange(week);

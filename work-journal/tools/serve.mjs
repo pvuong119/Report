@@ -29,7 +29,7 @@ http.createServer(async(req,res)=>{try{
  }
  if(req.method!=='GET'&&req.method!=='HEAD')return json(res,405,{error:'Method'});
  const rel=decodeURIComponent(u.pathname).replace(/^\/+/, '')||'index.html';
- if(!/^(index\.html|data\/index\.(js|json)|assets\/)/.test(rel)||rel.split('/').some(x=>x==='..'||x.startsWith('.'))||rel.includes('\\'))return json(res,403,{error:'Không cho phép'});
+ if(!/^(?:index\.html$|data\/index\.(?:js|json)$|assets\/)/.test(rel)||rel.split('/').some(x=>x==='..'||x.startsWith('.'))||rel.includes('\\'))return json(res,403,{error:'Không cho phép'});
  const file=path.resolve(ROOT,rel);
  if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()||!fs.realpathSync(file).startsWith(fs.realpathSync(ROOT)+path.sep))return json(res,404,{error:'Không tìm thấy'});
  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});if(req.method==='HEAD')res.end();else fs.createReadStream(file).pipe(res);

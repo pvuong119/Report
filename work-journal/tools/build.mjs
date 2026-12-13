@@ -120,6 +120,14 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
       private: isPrivate(file, meta), body, path: rel(file),
     });
   }
+  // Local project edits are stored separately; never included in public builds.
+  const projectStatePath = path.join(ROOT, '_local', 'project-state.json');
+  const projectState = !publicMode && fs.existsSync(projectStatePath) ? JSON.parse(read(projectStatePath)) : {};
+  for (const [id,v] of Object.entries(projectState)) {
+    let p = projects.find(x=>x.id===id);
+    if (!p) { p={id,alias:[],tags:[],body:'',path:'',private:true,sample:false,start:'',summary:''}; projects.push(p); }
+    Object.assign(p,{title:v.title,status:v.status,deadline:v.deadline||'',summary:v.summary,managedTasks:v.tasks});
+  }
   const projectIds = new Set(projects.map(p => p.id));
   const aliasMap = new Map();
   for (const p of projects) for (const a of [p.id, p.title, ...p.alias]) aliasMap.set(norm(a), p.id);
@@ -342,12 +350,14 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
   // ---------- Kiểm tra link / ảnh tương đối ----------
   for (const p of projects) {
     const tasks = [...p.body.replace(/```[\s\S]*?```/g,'').matchAll(/^\s*[-*+]\s+\[([ xX])\]/gm)];
-    p.taskProgress = tasks.length && !p.sample ? {done:tasks.filter(t=>t[1]!==' ').length,total:tasks.length} : null;
+    p.tasks = Array.isArray(p.managedTasks) ? p.managedTasks : p.sample ? [] : [...p.body.replace(/```[\s\S]*?```/g,'').matchAll(/^\s*[-*+]\s+\[([ xX])\]\s+(.+)$/gm)].map((m,i)=>({id:'legacy-'+i,text:m[2],done:m[1]!==' '}));
+    p.taskProgress = p.tasks.length ? {done:p.tasks.filter(t=>t.done).length,total:p.tasks.length} : null;
+    delete p.managedTasks;
     p.progress = p.taskProgress ? Math.round(100*p.taskProgress.done/p.taskProgress.total) : null;
   }
   const all = [...daily, ...weekly.filter(w => !w.auto), ...projects, ...knowledge];
   for (const it of all) {
-    const candidate = parseFrontMatter(read(path.join(ROOT,it.path))).meta.visual;
+    const candidate = it.path ? parseFrontMatter(read(path.join(ROOT,it.path))).meta.visual : undefined;
     if (candidate !== undefined && candidate !== '') {
       if (typeof candidate !== 'string' || !/^assets\/visual\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html$/.test(candidate)) warn(it.path + ': visual phải trỏ tới assets/visual/*.html');
       else if (!fs.existsSync(path.join(ROOT,candidate))) warn(it.path + ': không tìm thấy ' + candidate);

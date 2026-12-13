@@ -290,12 +290,20 @@
     const r = MD.render(o.item.body, { dropFirstH1: true });
     const toc = tocHtml(r.toc);
     const visualPath = /^assets\/visual\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html$/.test(o.item.visualPath || '') ? o.item.visualPath : '';
+    const params=new URLSearchParams(location.hash.split('?')[1]||'');
+    const reportRoute=location.hash.split('?')[0];
+    if(visualPath && params.get('mode')==='html'){
+      view(`<section class="wj-html-workspace"><div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo nội dung</a><a class="btn" href="${esc(visualPath)}" target="_blank" rel="noopener">Mở toàn trang ↗</a></div><iframe id="wj-html-canvas" title="Báo cáo trực quan" sandbox="allow-scripts allow-modals" src="${esc(visualPath)}"></iframe></section>`);
+      document.title=o.item.title+' · HTML';
+      document.body.classList.add('wj-html-view');
+      return;
+    }
     view(`<div class="doc-wrap${toc.side ? ' has-toc' : ''}"><article class="doc">
       ${crumbs(o.crumbs)}
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
         <button type="button" class="btn ghost" id="vj-present" aria-pressed="false">Chế độ trình bày</button><button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button>${o.editLink?`<a class="btn" href="${esc(o.editLink)}">Sửa báo cáo tuần</a>`:""}</div></header>
-      ${visualPath ? `<div class="vj-switch no-print" role="group" aria-label="Kiểu báo cáo"><span class="btn" id="vj-text-mode" aria-current="page">Báo cáo nội dung</span><a class="btn" id="vj-html-mode" href="${esc(visualPath)}">Báo cáo trực quan (HTML) ↗</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
+      ${visualPath ? `<div class="vj-switch no-print" role="group" aria-label="Kiểu báo cáo"><span class="btn" id="vj-text-mode" aria-current="page">Báo cáo nội dung</span><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">Báo cáo trực quan (HTML)</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     $('.doc').__item = o.item;
     const present = document.getElementById('vj-present');
@@ -546,6 +554,7 @@
 
   // ---------- Router ----------
   function route() {
+    document.body.classList.remove('wj-html-view');
     setPresentation(false);
     const raw = location.hash.replace(/^#\/?/, '');
     const [pth, qs] = raw.split('?');

@@ -1,6 +1,7 @@
 // Hàm dùng chung cho build.mjs và new.mjs (không cần cài thêm gói nào)
 
 export function parseFrontMatter(text) {
+  text = text.replace(/^\uFEFF?[\r\n \t]+(?=---\r?\n)/, '');
   const m = text.match(/^﻿?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
   if (!m) return { meta: {}, body: text };
   const meta = {};

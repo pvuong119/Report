@@ -326,7 +326,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
   // ---------- Kiểm tra link / ảnh tương đối ----------
   for (const p of projects) {
     const tasks = [...p.body.replace(/```[\s\S]*?```/g,'').matchAll(/^\s*[-*+]\s+\[([ xX])\]/gm)];
-    p.taskProgress = tasks.length ? {done:tasks.filter(t=>t[1]!==' ').length,total:tasks.length} : null;
+    p.taskProgress = tasks.length && !p.sample ? {done:tasks.filter(t=>t[1]!==' ').length,total:tasks.length} : null;
     p.progress = p.taskProgress ? Math.round(100*p.taskProgress.done/p.taskProgress.total) : null;
   }
   const all = [...daily, ...weekly.filter(w => !w.auto), ...projects, ...knowledge];

@@ -17,6 +17,18 @@ http.createServer(async(req,res)=>{try{
  let raw='';for await(const c of req){raw+=c;if(raw.length>100000)return json(res,413,{error:'Dữ liệu quá lớn'});}
  const v=JSON.parse(raw||'{}');
  if(u.pathname==='/api/rebuild')return json(res,200,refresh());
+ if(u.pathname==='/api/project'){
+ const {id,title,summary,status,deadline,tasks}=v;
+ if(typeof id!=='string'||!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)||typeof title!=='string'||!title.trim()||title.length>200||typeof summary!=='string'||summary.length>5000||!['active','planned','paused','done'].includes(status)||typeof deadline!=='string'||(deadline&&!isDate(deadline))||!Array.isArray(tasks)||tasks.length>200||tasks.some(t=>!t||typeof t.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(t.id)||typeof t.text!=='string'||!t.text.trim()||t.text.length>1000||typeof t.done!=='boolean')||new Set(tasks.map(t=>t.id)).size!==tasks.length)return json(res,400,{error:'Thông tin dự án không hợp lệ'});
+ const existing=refresh().projects.find(p=>p.id===id);
+ if(v.create&&existing)return json(res,409,{error:'Mã dự án đã tồn tại'});
+ if(!v.create&&!existing)return json(res,404,{error:'Không tìm thấy dự án'});
+ const file=path.join(ROOT,'_local','project-state.json');
+ const obj=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};
+ obj[id]={title:title.trim(),summary:summary.trim(),status,deadline,tasks:tasks.map(t=>({id:t.id,text:t.text.trim(),done:t.done}))};
+ fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.tmp',JSON.stringify(obj,null,2));fs.renameSync(file+'.tmp',file);
+ return json(res,200,refresh());
+ }
  if(u.pathname==='/api/backlog'){
  const item=refresh().backlog.find(b=>b.id===v.id);if(!item)return json(res,404,{error:'Không tìm thấy tồn đọng'});
  if(!['open','done'].includes(v.status)||!['high','normal','low'].includes(v.priority)||(v.deadline&&!isDate(v.deadline)))return json(res,400,{error:'Thông tin không hợp lệ'});

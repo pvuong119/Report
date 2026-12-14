@@ -228,7 +228,7 @@
         `${[0,4,8].includes(idx)?'<div class="sb-sec">'+({0:'Không gian làm việc',4:'Báo cáo',8:'Tài nguyên'}[idx])+'</div>':''}<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
       ${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}<div class="sb-sec">Dự án</div>
       <nav class="pnav" aria-label="Dự án">${WJ.projects.map(p => `<a href="#/projects/${esc(p.id)}" data-pn="${esc(p.id)}"><i class="dot ${esc(p.status)}"></i><span>${esc(p.title)}</span></a>`).join('')}</nav>
-      <div class="sb-foot"><button type="button" class="btn ghost" data-act="theme" title="Đổi giao diện sáng/tối">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}<span>Giao diện</span></button>
+      <div class="sb-foot"><button type="button" class="btn ghost neo-motion-toggle" data-act="neo-motion" aria-pressed="${document.documentElement.dataset.neoMotion!=="off"}"><span aria-hidden="true">✧</span><span>${document.documentElement.dataset.neoMotion==="off"?"Bật hiệu ứng":"Tắt hiệu ứng"}</span></button><button type="button" class="btn ghost" data-act="theme" title="Đổi giao diện sáng/tối">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}<span>Giao diện</span></button>
         <small>${WJ.publicMode ? 'Bản công khai · ' : ''}Cập nhật ${esc(new Date(WJ.generated).toLocaleString('vi-VN'))}</small></div>`;
   }
   function setActive(nav, pid) {
@@ -464,7 +464,7 @@
       '<div class="neo-today-layout"><div class="neo-mission-stack">'+group('Đến hạn / quá hạn','01 / ƯU TIÊN',due,'urgent')+group('Chuyển tiếp từ tuần trước','02 / TIẾP TỤC',carry,'carry')+group('Công việc đang mở khác','03 / NHIỆM VỤ',rest,'normal')+group('Đã hoàn thành hôm nay','04 / HOÀN THÀNH',done,'complete')+'</div>'+
       '<aside class="neo-today-side"><section class="card neo-sidecard"><h2>Tóm tắt hôm nay</h2><p class="muted sm">Tổng hợp công việc đang mở và hoàn thành hôm nay. Không thay thế báo cáo ngày đã lưu.</p><button class="btn neo-primary" id="today-copy">Sao chép bản tóm tắt</button></section><section class="card neo-sidecard"><h2>Hành trình dự án</h2>'+WJ.projects.filter(p=>p.status==='active').map(p=>`<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b><small>${(p.tasks||[]).filter(t=>!t.done).length} việc chưa xong</small></div>${progress(p)}</a>`).join('')+'</section></aside></div>');
     $('#today-copy').onclick=()=>copyText(['# Công việc '+dmy(t),'## Hoàn thành',...done.map(b=>'- '+b.text),'## Đến hạn / quá hạn',...due.map(b=>'- '+b.text),'## Chuyển tiếp',...carry.map(b=>'- '+b.text),'## Đang mở khác',...rest.map(b=>'- '+b.text)].join('\n'),'Đã sao chép tóm tắt');
-    $('#view').onchange=async e=>{const el=e.target;if(!el.hasAttribute('data-finish'))return;if(backlogBusy||backlogDraft.size){el.checked=!el.checked;toast('Lưu bản nháp trong Quản lý công việc trước');return;}backlogBusy=true;el.disabled=true;try{await commitTasks([{id:el.dataset.finish,phase:el.checked?'done':'todo'}]);todayPage();toast('Đã tự lưu');}catch(err){el.checked=!el.checked;el.disabled=false;toast('Chưa lưu: '+err.message);}finally{backlogBusy=false;}};
+    $('#view').onchange=async e=>{const el=e.target;if(!el.hasAttribute('data-finish'))return;if(backlogBusy||backlogDraft.size){el.checked=!el.checked;toast('Lưu bản nháp trong Quản lý công việc trước');return;}backlogBusy=true;el.disabled=true;try{await commitTasks([{id:el.dataset.finish,phase:el.checked?'done':'todo'}]);todayPage();if(el.checked)neoCelebrate();else toast('Đã tự lưu');}catch(err){el.checked=!el.checked;el.disabled=false;toast('Chưa lưu: '+err.message);}finally{backlogBusy=false;}};
   }
   let backlogBusy=false;
   function backlogRow(b) {
@@ -514,7 +514,7 @@
       $('#bl-list').onclick=e=>{if(e.target.id==='bl-select-all'){$$('.bl-pick').forEach(c=>c.checked=e.target.checked);return;}if(e.target.id==='bl-mark'){$$('.bl-pick:checked').forEach(c=>{const row=c.closest('[data-task]');patch(row.dataset.task,'phase','done');$('[data-done]',row).checked=true;$('[data-key="phase"]',row).value='done';$('.wj-bl-phase',row).textContent=PHASE.done;});return;}const btn=e.target.closest('[data-archive]');if(!btn)return;const id=btn.closest('[data-task]').dataset.task;const item=merged().find(b=>b.id===id);if(item.create){backlogDraft.delete(id);persistDraft();}else{patch(id,'archived',!item.archived);}draw();};
       $('#bl-add').onclick=()=>{const id='manual-'+crypto.randomUUID();backlogDraft.set(id,{id,create:true,text:'',project:'',phase:'todo',priority:'normal',deadline:'',note:'',firstSeen:today(),archived:false});persistDraft();board=false;scope='all';task=id;q=project=phase=priority='';$('#bl-q').value=$('#bl-project').value=$('#bl-phase').value=$('#bl-priority').value='';draw();$('[data-key="text"]').focus();};
       $('#bl-discard').onclick=()=>{if(confirm('Bỏ toàn bộ thay đổi chưa lưu?')){backlogDraft.clear();persistDraft();draw();}};
-      $('#bl-save').onclick=async()=>{if(backlogBusy||!backlogDraft.size)return;backlogBusy=true;updateBar();const changes=[...backlogDraft.values()].map(x=>({...x}));const controls=$$('#view input,#view textarea,#view select,#view button');controls.forEach(el=>el.disabled=true);try{const res=await fetch('/api/backlog/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({changes})});const data=await res.json();if(!res.ok)throw Error(data.error);WJ=window.WJ=data;backlogDraft.clear();persistDraft();prepare();buildSidebar();task='';draw();toast('Đã lưu '+changes.length+' công việc');}catch(e){toast('Chưa lưu: '+e.message);}finally{backlogBusy=false;controls.forEach(el=>el.disabled=false);updateBar();}};
+      $('#bl-save').onclick=async()=>{if(backlogBusy||!backlogDraft.size)return;backlogBusy=true;updateBar();const changes=[...backlogDraft.values()].map(x=>({...x}));const controls=$$('#view input,#view textarea,#view select,#view button');controls.forEach(el=>el.disabled=true);try{const res=await fetch('/api/backlog/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({changes})});const data=await res.json();if(!res.ok)throw Error(data.error);WJ=window.WJ=data;backlogDraft.clear();persistDraft();prepare();buildSidebar();task='';draw();if(changes.some(x=>x.phase==='done'))neoCelebrate();else toast('Đã lưu '+changes.length+' công việc');}catch(e){toast('Chưa lưu: '+e.message);}finally{backlogBusy=false;controls.forEach(el=>el.disabled=false);updateBar();}};
     }
     $('#bl-project').value=project;
     draw();
@@ -662,6 +662,12 @@
   }
 
   // ---------- Hành động ----------
+  function neoCelebrate(){
+    toast('✦ Đã hoàn thành nhiệm vụ');
+    if(document.documentElement.dataset.neoMotion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const old=document.querySelector('.neo-reward');if(old)old.remove();
+    const e=document.createElement('div');e.className='neo-reward';e.setAttribute('aria-hidden','true');e.innerHTML='<div class="neo-reward-ring"></div><div class="neo-reward-icon">✓</div><strong>HOÀN THÀNH NHIỆM VỤ</strong><small>Tiến độ đã được lưu</small>'+Array.from({length:12},(_,i)=>'<i style="--angle:'+i*30+'deg"></i>').join('');document.body.append(e);setTimeout(()=>e.remove(),1700);
+  }
   function toast(msg) {
     const t = $('#toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800);
@@ -696,6 +702,7 @@
         if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
         const d = t.closest('details'); if (d) d.open = false;
       } else if (t.id === 'scrim') closeMenu();
+      else if (t.dataset.act === 'neo-motion') {const off=document.documentElement.dataset.neoMotion!=='off';document.documentElement.dataset.neoMotion=off?'off':'on';try{localStorage.setItem('neo-motion',off?'off':'on');}catch(e){}t.setAttribute('aria-pressed',String(!off));t.lastElementChild.textContent=off?'Bật hiệu ứng':'Tắt hiệu ứng';}
       else if (t.dataset.act === 'theme') setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
       else if (t.dataset.act === 'menu') openMenu();
       else if (t.dataset.act === 'print') {
@@ -728,6 +735,9 @@
   }
 
   function start() {
+    try{document.documentElement.dataset.neoMotion=localStorage.getItem('neo-motion')||'on';}catch(e){}
+    const layer=document.createElement('div');layer.className='neo-atmosphere';layer.setAttribute('aria-hidden','true');
+    layer.innerHTML='<div class="neo-aurora"></div><div class="neo-stars">'+Array.from({length:24},(_,i)=>'<i style="--x:'+((i*37+9)%100)+'%;--y:'+((i*61+3)%100)+'%;--delay:-'+(i%9)+'s;--dur:'+(3+i%6)+'s"></i>').join('')+'</div>';document.body.prepend(layer);
     prepare();
     buildSidebar();
     bindGlobal();

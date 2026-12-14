@@ -1,6 +1,29 @@
 /* Private snapshot is decrypted in memory only; no password or plaintext is persisted. */
 (function(){
 'use strict';
+if(location.origin==='http://127.0.0.1:8765'){
+ const wrap=document.createElement('div');wrap.className='wj-sync-control';
+ const status=document.createElement('span');status.className='wj-sync-status';status.setAttribute('role','status');status.textContent='Kiểm tra đồng bộ…';
+ const button=document.createElement('button');button.type='button';button.className='btn wj-sync-button';button.textContent='Đồng bộ Online';
+ wrap.append(status,button);document.querySelector('.topbar')?.append(wrap);
+ let requesting=false;
+ async function check(start=false){
+  if(requesting)return;requesting=true;
+  if(start)button.disabled=true;
+  try{
+   const r=await fetch('/api/sync/'+(start?'start':'status'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   const s=await r.json();if(!r.ok)throw Error(s.error||'Lỗi đồng bộ');
+   wrap.dataset.state=s.busy?'busy':s.error?'error':s.pending?'pending':'ok';
+   button.disabled=s.busy;button.textContent=s.busy?'Đang đồng bộ…':s.error?'Thử lại':'Đồng bộ Online';
+   status.textContent=s.busy?'Đang gửi bản mã hóa':s.error?'Đồng bộ thất bại':s.pending?'Có dữ liệu chưa đồng bộ':'Đã gửi GitHub';
+   status.title=[s.error,s.lastSync?'Lần gửi gần nhất: '+new Date(s.lastSync).toLocaleString('vi-VN'):'Chưa ghi nhận lần đồng bộ'].filter(Boolean).join(' · ');
+   if(s.lastSync&&!s.busy&&!s.error&&!s.pending)status.textContent+=' · '+new Date(s.lastSync).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+  }catch(e){wrap.dataset.state='error';status.textContent='Không kết nối được API';status.title=e.message;button.disabled=false;button.textContent='Thử lại';}
+  finally{requesting=false;}
+ }
+ button.onclick=()=>check(true);check();setInterval(()=>check(),10000);
+ return;
+}
 if(location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='file:')return;
 if(!crypto.subtle)return;
 const button=document.createElement('button');button.type='button';button.className='btn';button.textContent='Mở báo cáo nội bộ';button.style.marginLeft='auto';

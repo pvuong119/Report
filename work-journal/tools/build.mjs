@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {exportDailyHtml} from './daily-html.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   parseFrontMatter, toArray, norm, stripMd, shorten, isDate, dmy, dm,
@@ -463,6 +464,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     projects, knowledge, changelog: changelog.sort((a, b) => b.date.localeCompare(a.date)),
     backlog, archivedBacklog,
   };
+  if(!publicMode) exportDailyHtml(catalog,ROOT);
   const json = JSON.stringify(catalog);
   fs.mkdirSync(path.join(ROOT, 'data'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'data', 'index.json'), JSON.stringify(catalog, null, 1));

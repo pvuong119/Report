@@ -215,8 +215,8 @@
 
   // ---------- Điều hướng & khung ----------
   const NAV = [
-    ['', 'dashboard', 'Dashboard'], ['daily', 'daily', 'Daily Report'], ['weekly', 'weekly', 'Weekly Report'],
-    ['projects', 'projects', 'Projects'], ['backlog', 'backlog', 'Backlog'], ['kb', 'kb', 'Knowledge Base'], ['changelog', 'changelog', 'Changelog'], ['editor', 'daily', 'Soạn báo cáo'], ['builder', 'projects', 'Visual Builder'],
+    ['today','daily','Today'], ['', 'dashboard', 'Dashboard'], ['daily', 'daily', 'Daily Report'], ['weekly', 'weekly', 'Weekly Report'],
+    ['projects', 'projects', 'Projects'], ['backlog', 'backlog', 'Task Manager'], ['kb', 'kb', 'Knowledge Base'], ['changelog', 'changelog', 'Changelog'], ['editor', 'daily', 'Soạn báo cáo'], ['builder', 'projects', 'Visual Builder'],
   ];
   function buildSidebar() {
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
@@ -225,7 +225,7 @@
       <a class="brand" href="#/"><span class="logo">${icon('kb')}</span><span><b>${esc(cfg.title || 'Work Journal')}</b><small>${esc(cfg.subtitle || '')}</small></span></a>
       <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label]) =>
         `<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
-      <div class="sb-sec">Dự án</div>
+      ${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}<div class="sb-sec">Dự án</div>
       <nav class="pnav" aria-label="Dự án">${WJ.projects.map(p => `<a href="#/projects/${esc(p.id)}" data-pn="${esc(p.id)}"><i class="dot ${esc(p.status)}"></i><span>${esc(p.title)}</span></a>`).join('')}</nav>
       <div class="sb-foot"><button type="button" class="btn ghost" data-act="theme" title="Đổi giao diện sáng/tối">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}<span>Giao diện</span></button>
         <small>${WJ.publicMode ? 'Bản public · ' : ''}Cập nhật ${esc(new Date(WJ.generated).toLocaleString('vi-VN'))}</small></div>`;
@@ -234,7 +234,7 @@
     $$('#sb [data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
     $$('#sb [data-pn]').forEach(a => a.classList.toggle('on', a.dataset.pn === pid));
   }
-  const view = html => { $('#view').innerHTML = html; };
+  const view = html => { $('#view').onchange=null; $('#view').innerHTML = html; };
   const crumbs = list => `<nav class="crumbs">${list.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join('<i>/</i>')}</nav>`;
 
   // ---------- Trang: Dashboard ----------
@@ -409,7 +409,7 @@
     const bl = WJ.backlog.filter(b => b.project === id).sort((a, b) => (a.status === b.status ? a.firstSeen.localeCompare(b.firstSeen) : a.status === 'open' ? -1 : 1));
     const cl = WJ.changelog.filter(c => c.project === id);
     const extra = `<section class="review"><h2>Báo cáo liên quan <em class="cnt">${rep.length}</em></h2>${rep.length ? rep.map(r => reportRow(r)).join('') : empty('Chưa có báo cáo nào gắn dự án này. Thêm <code>projects: [' + esc(id) + ']</code> vào front matter.')}</section>
-      <section class="review"><h2>Tồn đọng <em class="cnt">${bl.length}</em></h2>${bl.length ? bl.map(backlogRow).join('') : empty('Dự án chưa có tồn đọng.')}</section>
+      <section class="review"><h2>Công việc liên kết <em class="cnt">${bl.length}</em></h2><a class="btn" href="#/backlog?project=${esc(id)}">Quản lý công việc</a>${bl.length ? bl.map(backlogRow).join('') : empty('Dự án chưa có tồn đọng.')}</section>
       ${cl.length ? `<section class="review"><h2>Changelog</h2>${changelogHtml(cl)}</section>` : ''}`;
     docPage({
       item: p, crumbs: [['#/projects', 'Projects'], ['', p.title]],
@@ -438,6 +438,30 @@
   window.WJLocalRefresh=async()=>{if(!localEdit)return false;const r=await fetch('/api/rebuild',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('Không cập nhật được danh mục');WJ=window.WJ=await r.json();prepare();buildSidebar();return true;};
   const PHASE={todo:'Chưa làm',doing:'Đang làm',blocked:'Bị chặn',done:'Hoàn thành'};
   const backlogDraft=new Map();
+  const draftKey='wj-backlog-draft-v2';
+  if(localEdit){try{for(const x of JSON.parse(localStorage.getItem(draftKey)||'[]'))if(x&&typeof x.id==='string')backlogDraft.set(x.id,x);}catch(e){console.warn('Draft recovery',e);}}
+  function persistDraft(){try{localStorage.setItem(draftKey,JSON.stringify([...backlogDraft.values()]));}catch(e){console.warn('Draft storage',e);}}
+  async function commitTasks(changes){
+    const res=await fetch('/api/backlog/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({changes})});
+    const data=await res.json();if(!res.ok)throw Error(data.error||'Không lưu được');WJ=window.WJ=data;prepare();buildSidebar();
+  }
+  function todayPage(){
+    setActive('today');
+    const t=today(),start=weekRange(weekKey(t)).start;
+    const open=WJ.backlog.filter(b=>b.status==='open');
+    const due=open.filter(b=>b.deadline&&b.deadline<=t);
+    const carry=open.filter(b=>b.firstSeen<start&&!due.includes(b));
+    const rest=open.filter(b=>!due.includes(b)&&!carry.includes(b));
+    const done=WJ.backlog.filter(b=>b.status==='done'&&b.resolved===t);
+    const stat=(l,n)=>'<div class="stat"><span>'+l+'</span><b>'+n+'</b></div>';
+    const rows=(list)=>list.length?list.map(b=>`<div class="wj-today-row"><div>${localEdit?`<input type="checkbox" data-finish="${esc(b.id)}" aria-label="Hoàn thành" ${b.status==='done'?'checked':''}>`:''} <a href="#/backlog?task=${esc(b.id)}"><b>${esc(b.text)}</b></a><small class="muted">${esc(pName(b.project||'')||'Chưa gán dự án')} · ${esc(PHASE[b.phase]||BSTATUS[b.status])}${b.deadline?' · Hạn '+esc(dmy(b.deadline)):''}</small></div></div>`).join(''):empty('Không có công việc.');
+    view(pageHead('Today Workspace',wd(t)+', '+dmy(t)+' · '+weekKey(t),'<a class="btn" href="#/backlog?new=1">+ Thêm việc</a>')+
+      '<section class="stats">'+stat('Đến hạn / quá hạn',due.length)+stat('Chuyển tiếp',carry.length)+stat('Đang mở',open.length)+stat('Xong hôm nay',done.length)+'</section>'+
+      (backlogDraft.size?'<p><a href="#/backlog">Có '+backlogDraft.size+' bản nháp chưa lưu · Mở Task Manager</a></p>':'')+
+      '<section class="card"><h2>Đến hạn / quá hạn</h2>'+rows(due)+'</section><section class="card"><h2>Chuyển tiếp từ tuần trước</h2>'+rows(carry)+'</section><section class="card"><h2>Công việc đang mở khác</h2>'+rows(rest)+'</section><section class="card"><h2>Đã hoàn thành hôm nay</h2>'+rows(done)+'</section>'+
+      '<section class="card"><h2>Checklist dự án</h2>'+WJ.projects.filter(p=>p.status==='active').map(p=>`<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b><small>${(p.tasks||[]).filter(t=>!t.done).length} checklist chưa xong</small></div>${progress(p)}</a>`).join('')+'</section>');
+    $('#view').onchange=async e=>{const el=e.target;if(!el.hasAttribute('data-finish'))return;if(backlogBusy||backlogDraft.size){el.checked=!el.checked;toast('Lưu bản nháp trong Task Manager trước');return;}backlogBusy=true;el.disabled=true;try{await commitTasks([{id:el.dataset.finish,phase:el.checked?'done':'todo'}]);todayPage();toast('Đã tự lưu');}catch(err){el.checked=!el.checked;el.disabled=false;toast('Chưa lưu: '+err.message);}finally{backlogBusy=false;}};
+  }
   let backlogBusy=false;
   function backlogRow(b) {
     const src=b.source?`<a href="#/daily/${esc(b.source)}">Báo cáo ${esc(dm(b.source))}</a>`:'Nhập tay';
@@ -447,7 +471,7 @@
     const params=new URLSearchParams(location.hash.split('?')[1]||'');
     const start=weekRange(weekKey(today())).start;
     setActive('backlog');
-    let scope=params.get('carry')==='1'?'carry':'open', task=params.get('task')||'', q='', project='', phase='', priority='';
+    let scope=params.get('carry')==='1'?'carry':'open', task=params.get('task')||'', q='', project=params.get('project')||'', phase='', priority='', board=false;
     const merged=()=>[...WJ.backlog,...(WJ.archivedBacklog||[])].map(b=>({...b,...backlogDraft.get(b.id)})).concat([...backlogDraft.values()].filter(x=>x.create));
     const opt=(arr,val)=>arr.map(([k,v])=>`<option value="${esc(k)}" ${k===val?'selected':''}>${esc(v)}</option>`).join('');
     const projects=()=>[['','Chưa gán dự án'],...WJ.projects.map(p=>[p.id,p.title])];
@@ -455,10 +479,10 @@
       '<div id="bl-stats" class="stats"></div><div class="card wj-bl-filters"><div class="wj-bl-tabs" id="bl-tabs"></div><div class="wj-bl-filter-grid"><label class="vjb-field">Tìm công việc<input id="bl-q" type="search" placeholder="Nhập từ khóa"></label><label class="vjb-field">Dự án<select id="bl-project">'+opt([['','Tất cả dự án'],...projects().slice(1)],'')+'</select></label><label class="vjb-field">Trạng thái<select id="bl-phase">'+opt([['','Tất cả'],...Object.entries(PHASE)],'')+'</select></label><label class="vjb-field">Ưu tiên<select id="bl-priority">'+opt([['','Tất cả'],['high','Cao'],['normal','Bình thường'],['low','Thấp']],'')+'</select></label></div></div><div id="bl-focus"></div><div id="bl-list"></div>'+(localEdit?'<div class="wj-bl-savebar" id="bl-savebar"><span id="bl-dirty" role="status"></span><div class="vjb-actions"><button class="btn ghost" id="bl-discard">Hủy thay đổi</button><button class="btn" id="bl-save">Lưu tất cả thay đổi</button></div></div>':''));
     const ph=b=>b.phase||(b.status==='done'?'done':'todo');
     const isOpen=b=>!b.archived&&ph(b)!=='done';
-    const current=()=>merged().filter(b=>{if(task&&b.id!==task)return false;if(scope==='archived')return b.archived&&matches(b);if(b.archived)return false;return (scope==='all'||scope==='open'&&isOpen(b)||scope==='carry'&&isOpen(b)&&b.firstSeen<start||scope==='late'&&isOpen(b)&&b.deadline&&b.deadline<today()||scope==='done'&&ph(b)==='done')&&matches(b);});
+    const current=()=>merged().filter(b=>{if(task)return b.id===task;if(scope==='archived')return b.archived&&matches(b);if(b.archived)return false;return (scope==='all'||scope==='open'&&isOpen(b)||scope==='carry'&&isOpen(b)&&b.firstSeen<start||scope==='late'&&isOpen(b)&&b.deadline&&b.deadline<today()||scope==='done'&&ph(b)==='done')&&matches(b);});
     const matches=b=>(!project||b.project===project)&&(!phase||ph(b)===phase)&&(!priority||(b.priority||'normal')===priority)&&(!q||fold([b.text,b.note||'',pName(b.project||'')].join(' ')).includes(fold(q)));
     function updateBar(){if(!localEdit)return;const n=backlogDraft.size;$('#bl-dirty').textContent=backlogBusy?'Đang lưu…':n?n+' công việc có thay đổi chưa lưu':'Tất cả thay đổi đã lưu';$('#bl-save').disabled=!n||backlogBusy;$('#bl-discard').disabled=!n||backlogBusy;}
-    function patch(id,key,value){const old=backlogDraft.get(id)||{id};backlogDraft.set(id,{...old,[key]:value});updateBar();const el=$('[data-task="'+id+'"]');if(el)el.classList.add('wj-bl-dirty');}
+    function patch(id,key,value){const old=backlogDraft.get(id)||{id};backlogDraft.set(id,{...old,[key]:value});persistDraft();updateBar();const el=$('[data-task="'+id+'"]');if(el)el.classList.add('wj-bl-dirty');}
     const stat=(l,n,sub)=>`<div class="stat"><span>${l}</span><b>${n}</b><small>${sub}</small></div>`;
     function draw(){
       const all=merged(), active=all.filter(isOpen), carry=active.filter(b=>b.firstSeen<start), late=active.filter(b=>b.deadline&&b.deadline<today());
@@ -473,12 +497,14 @@
     $('#bl-focus').onclick=e=>{if(e.target.id==='bl-unfocus'){task='';draw();}};
     if(localEdit){
       $('#bl-list').oninput=e=>{const row=e.target.closest('[data-task]');if(!row)return;const id=row.dataset.task;if(e.target.dataset.key){patch(id,e.target.dataset.key,e.target.value);if(e.target.dataset.key==='phase'){ $('[data-done]',row).checked=e.target.value==='done';$('.wj-bl-phase',row).textContent=PHASE[e.target.value];}}else if(e.target.hasAttribute('data-done')){const next=e.target.checked?'done':'todo';patch(id,'phase',next);$('[data-key="phase"]',row).value=next;$('.wj-bl-phase',row).textContent=PHASE[next];}};
-      $('#bl-list').onclick=e=>{if(e.target.id==='bl-select-all'){$$('.bl-pick').forEach(c=>c.checked=e.target.checked);return;}if(e.target.id==='bl-mark'){$$('.bl-pick:checked').forEach(c=>{const row=c.closest('[data-task]');patch(row.dataset.task,'phase','done');$('[data-done]',row).checked=true;$('[data-key="phase"]',row).value='done';$('.wj-bl-phase',row).textContent=PHASE.done;});return;}const btn=e.target.closest('[data-archive]');if(!btn)return;const id=btn.closest('[data-task]').dataset.task;const item=merged().find(b=>b.id===id);if(item.create){backlogDraft.delete(id);}else{patch(id,'archived',!item.archived);}draw();};
-      $('#bl-add').onclick=()=>{const id='manual-'+crypto.randomUUID();backlogDraft.set(id,{id,create:true,text:'',project:'',phase:'todo',priority:'normal',deadline:'',note:'',firstSeen:today(),archived:false});scope='all';task=id;q=project=phase=priority='';$('#bl-q').value=$('#bl-project').value=$('#bl-phase').value=$('#bl-priority').value='';draw();$('[data-key="text"]').focus();};
-      $('#bl-discard').onclick=()=>{if(confirm('Bỏ toàn bộ thay đổi chưa lưu?')){backlogDraft.clear();draw();}};
-      $('#bl-save').onclick=async()=>{if(backlogBusy||!backlogDraft.size)return;backlogBusy=true;updateBar();const changes=[...backlogDraft.values()].map(x=>({...x}));const controls=$$('#view input,#view textarea,#view select,#view button');controls.forEach(el=>el.disabled=true);try{const res=await fetch('/api/backlog/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({changes})});const data=await res.json();if(!res.ok)throw Error(data.error);WJ=window.WJ=data;backlogDraft.clear();prepare();buildSidebar();task='';draw();toast('Đã lưu '+changes.length+' công việc');}catch(e){toast('Chưa lưu: '+e.message);}finally{backlogBusy=false;controls.forEach(el=>el.disabled=false);updateBar();}};
+      $('#bl-list').onclick=e=>{if(e.target.id==='bl-select-all'){$$('.bl-pick').forEach(c=>c.checked=e.target.checked);return;}if(e.target.id==='bl-mark'){$$('.bl-pick:checked').forEach(c=>{const row=c.closest('[data-task]');patch(row.dataset.task,'phase','done');$('[data-done]',row).checked=true;$('[data-key="phase"]',row).value='done';$('.wj-bl-phase',row).textContent=PHASE.done;});return;}const btn=e.target.closest('[data-archive]');if(!btn)return;const id=btn.closest('[data-task]').dataset.task;const item=merged().find(b=>b.id===id);if(item.create){backlogDraft.delete(id);persistDraft();}else{patch(id,'archived',!item.archived);}draw();};
+      $('#bl-add').onclick=()=>{const id='manual-'+crypto.randomUUID();backlogDraft.set(id,{id,create:true,text:'',project:'',phase:'todo',priority:'normal',deadline:'',note:'',firstSeen:today(),archived:false});persistDraft();scope='all';task=id;q=project=phase=priority='';$('#bl-q').value=$('#bl-project').value=$('#bl-phase').value=$('#bl-priority').value='';draw();$('[data-key="text"]').focus();};
+      $('#bl-discard').onclick=()=>{if(confirm('Bỏ toàn bộ thay đổi chưa lưu?')){backlogDraft.clear();persistDraft();draw();}};
+      $('#bl-save').onclick=async()=>{if(backlogBusy||!backlogDraft.size)return;backlogBusy=true;updateBar();const changes=[...backlogDraft.values()].map(x=>({...x}));const controls=$$('#view input,#view textarea,#view select,#view button');controls.forEach(el=>el.disabled=true);try{const res=await fetch('/api/backlog/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({changes})});const data=await res.json();if(!res.ok)throw Error(data.error);WJ=window.WJ=data;backlogDraft.clear();persistDraft();prepare();buildSidebar();task='';draw();toast('Đã lưu '+changes.length+' công việc');}catch(e){toast('Chưa lưu: '+e.message);}finally{backlogBusy=false;controls.forEach(el=>el.disabled=false);updateBar();}};
     }
+    $('#bl-project').value=project;
     draw();
+    if(localEdit&&params.get('new')==='1'){$('#bl-add').click();history.replaceState(null,'','#/backlog');lastRoute=location.hash;}
   }
 
   // ---------- Knowledge Base ----------
@@ -584,7 +610,7 @@
   let lastRoute='';
   function route() {
     if(backlogBusy&&lastRoute&&location.hash!==lastRoute){location.hash=lastRoute;return;}
-    if(backlogDraft.size&&lastRoute.startsWith('#/backlog')&&!location.hash.startsWith('#/backlog')){if(!confirm('Backlog còn thay đổi chưa lưu. Rời trang? Bản nháp vẫn giữ trong phiên này.')){location.hash=lastRoute;return;}}
+    if(backlogDraft.size&&lastRoute.startsWith('#/backlog')&&!location.hash.startsWith('#/backlog')){if(!confirm('Backlog còn thay đổi chưa lưu. Rời trang? Bản nháp được giữ trên trình duyệt này.')){location.hash=lastRoute;return;}}
     lastRoute=location.hash;
     document.body.classList.remove('wj-html-view');
     setPresentation(false);
@@ -600,6 +626,7 @@
     try {
       switch (seg[0]) {
         case undefined: dashboard(); break;
+        case 'today': todayPage(); break;
         case 'daily': seg[1] ? dailyDoc(seg[1], q) : reportList('daily'); break;
         case 'weekly': seg[1] ? weeklyDoc(seg[1], q) : reportList('weekly'); break;
         case 'projects': seg[1]==='new' ? projectEditor() : seg[1]==='edit'&&seg[2] ? projectEditor(seg[2]) : seg[1] ? projectDoc(seg[1]) : projectList(); break;

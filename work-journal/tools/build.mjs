@@ -204,7 +204,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
         if (old) { old.status = 'done'; old.resolved = r.date; }
         else items.set(key, mk(key, it.text, r, 'done', r.date));
       } else if (!old) items.set(key, mk(key, it.text, r, 'open', ''));
-      else { old.lastSeen = r.date; if (old.status === 'done') { old.status = 'open'; old.resolved = ''; } }
+      else { old.lastSeen = r.date > old.lastSeen ? r.date : old.lastSeen; if (old.status === 'done' && (!old.resolved || r.date > old.resolved)) { old.status = 'open'; old.resolved = ''; } }
     }
     for (const needle of r.resolved) resolveBy(needle, r.date);
   }

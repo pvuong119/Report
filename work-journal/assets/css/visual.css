@@ -88,3 +88,36 @@ a.stat:hover{border-color:var(--ac);text-decoration:none;transform:translateY(-2
 @media(max-width:600px){.page-h{flex-wrap:wrap}.page-h .acts{justify-content:flex-start}.wj-bl-task{padding:12px}.wj-bl-savebar{bottom:4px;padding:12px}.stats{gap:8px}.wj-bl-tabs .btn{font-size:12px;padding:6px 8px}}
 @media(prefers-reduced-motion:reduce){.wj-enter{animation:none}}
 }
+
+/* NEO — anime RPG inspired workspace. Pure CSS scenery, no external assets. */
+@media screen{
+:root{--bg:#f1f3fa;--panel:#fcfcff;--side:#e9ecf7;--bd:#d9ddec;--bd2:#e9ebf4;--tx:#20263e;--mut:#606a84;--ac:#6355d8;--ac-t:#5141b8;--ac-s:#ece9ff;--neo-glow:#83e7ff;--neo-hero:#191d42}
+[data-theme="dark"]{--bg:#101427;--panel:#1a2036;--side:#14192e;--bd:#343d57;--bd2:#29314a;--tx:#f0f1ff;--mut:#a9b2ce;--ac:#a8a0ff;--ac-t:#c4bdff;--ac-s:#302c55}
+#sb{background:linear-gradient(160deg,var(--side),var(--bg));border-right:1px solid var(--bd)}
+#sb .brand b{font-size:15px;letter-spacing:-.04em}#sb .brand b i{font-style:normal;color:var(--ac)}
+.neo-logo{background:linear-gradient(145deg,#a38dff,#5045b9 55%,#222650);font-size:23px;font-weight:900;font-style:italic;letter-spacing:-.12em;transform:skew(-5deg);box-shadow:0 4px 12px #584ad84a}
+#sb nav a.on:before{background:var(--ac);width:3px;transform:skew(-10deg)}
+.wj-quick-add .btn{background:#6355d8;border-color:#6355d8}
+.neo-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:245px;padding:30px 34px;margin-bottom:24px;background:linear-gradient(112deg,#191d42 4%,#31376e 58%,#56518b);color:#fff;border-radius:20px 4px 20px 4px;border:1px solid #9995d96b;box-shadow:0 12px 30px #29254b23}
+.neo-hero-art{position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 82% 36%,#9baffb77,transparent 33%),linear-gradient(159deg,transparent 70%,#b5c8ff24 70.3%,transparent 71%),repeating-linear-gradient(115deg,transparent 0 67px,#b9c4ff09 68px 69px,transparent 70px 100px)}
+.neo-hero-art:before{content:"";position:absolute;width:300px;height:300px;border:1px solid #c6e9ff66;border-radius:50%;right:8%;top:-45px;box-shadow:0 0 0 18px #bce2ff0e,0 0 0 38px #d4baff0c,inset 0 0 50px #b5d9ff16}
+.neo-hero-art:after{content:"";position:absolute;right:0;bottom:0;width:65%;height:70%;background:linear-gradient(135deg,#a3c4ff40,#8c79b629);clip-path:polygon(0 100%,29% 53%,41% 73%,64% 10%,79% 48%,92% 20%,100% 31%,100% 100%);}
+.neo-command{background:linear-gradient(120deg,#17273f,#264966 65%,#426f89)}
+.neo-board{min-height:180px;background:linear-gradient(120deg,#322347,#63436c 65%,#9b6e87)}
+.neo-hero-content,.neo-hero-progress{position:relative;min-width:0}.neo-kicker{font-size:11px;font-weight:700;letter-spacing:.16em;color:#c7d7ff}
+.neo-hero h1{font-size:clamp(27px,3.5vw,46px);letter-spacing:-.045em;line-height:1.18;margin:12px 0 8px;color:white}.neo-hero p{margin:0 0 20px;color:#e0e4ff;font-size:14px}.neo-hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.neo-primary,.neo-hero .neo-primary{background:#a5edff;color:#172641;border:1px solid #a5edff;font-weight:750;box-shadow:none}.neo-primary:hover:not(:disabled),.neo-hero .neo-primary:hover{background:#d0f5ff;color:#172641;border-color:#d0f5ff}
+.neo-hero .neo-secondary{background:#ffffff14;color:#fff;border-color:#ffffff55}.neo-hero .neo-secondary:hover{background:#ffffff28;color:white;border-color:#fff}
+.neo-hero-progress{width:220px;flex:none;padding:17px 19px;background:#111a3959;border:1px solid #d0d8ff55;border-radius:12px 2px 12px 2px;backdrop-filter:blur(8px)}
+.neo-hero-progress small{display:block;color:#c9d9ff;font-size:10px;letter-spacing:.12em;font-weight:650}.neo-hero-progress b{font-size:48px;display:block;line-height:1.2;color:#c8f3ff;font-variant-numeric:tabular-nums}.neo-hero-progress sup{font-size:20px}.neo-hero-progress span{display:block;color:#e3e8ff;font-size:12px;margin-top:8px}.neo-meter{height:6px;background:#ffffff24;border-radius:10px;overflow:hidden}.neo-meter i{display:block;height:100%;background:linear-gradient(90deg,#a79cff,#9df3ff);transition:width .3s ease}
+.neo-stats .stat{border-radius:12px 3px 12px 3px;border-top:3px solid #9282dc}.neo-stats .stat:nth-child(1){border-top-color:#d89769}.neo-stats .stat:nth-child(2){border-top-color:#bb9ae9}.neo-stats .stat:nth-child(4){border-top-color:#65baa7}
+.neo-today-layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(235px,1fr);gap:20px;align-items:start}
+.neo-mission{padding:18px 20px;border-radius:15px 4px 15px 4px;box-shadow:none}.neo-mission header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--bd2)}.neo-mission header small{font-size:10px;letter-spacing:.13em;color:var(--ac-t);font-weight:750}.neo-mission header h2{margin:4px 0 0;font-size:18px}.neo-mission header>strong{font-size:25px;color:var(--ac-t);font-variant-numeric:tabular-nums}.neo-mission.urgent{border-left:3px solid #d89769}.neo-mission.carry{border-left:3px solid #ad95e6}.neo-mission.complete{border-left:3px solid #65baa7}
+.neo-quest{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:10px;align-items:start;padding:15px 0;border-bottom:1px solid var(--bd2)}.neo-quest:last-child{border-bottom:0;padding-bottom:4px}.neo-check{padding-top:2px}.neo-check input{width:17px;height:17px;margin:0;accent-color:var(--ac);cursor:pointer}.neo-quest-body{min-width:0}.neo-quest-text{display:block;color:var(--tx);font-weight:600;font-size:14px;line-height:1.6;overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}.neo-quest-text:hover{color:var(--ac-t);text-decoration:none}.neo-meta{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:11.5px;color:var(--mut)}.neo-phase,.neo-priority{padding:2px 7px;background:var(--ac-s);color:var(--ac-t);border-radius:4px}.neo-phase.done{background:var(--ok-s);color:var(--ok)}.neo-phase.blocked,.neo-priority{background:var(--wa-s);color:var(--wa)}.neo-quest-link{font-size:17px;text-align:center;color:var(--ac);opacity:.8}.neo-quest-done .neo-quest-text{color:var(--mut);text-decoration:line-through}
+.neo-sidecard{border-radius:15px 4px 15px 4px}.neo-today-side .prow{min-width:0}.neo-today-side .prow>div{min-width:0;overflow-wrap:anywhere}.neo-today-side .neo-primary{font-size:12px;white-space:normal}
+[data-neo-page=backlog] .wj-bl-task{border-radius:14px 4px 14px 4px;position:relative}[data-neo-page=backlog] .wj-kanban-col{border-radius:12px 3px 12px 3px}[data-neo-page=backlog] .wj-bl-tabs .wj-bl-active{color:var(--ac-t);background:var(--ac-s)}
+[data-neo-page=dashboard] .stat{border-radius:14px 4px 14px 4px}
+@media(max-width:1100px){.neo-today-layout{grid-template-columns:1fr}.neo-today-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media(max-width:600px){.neo-hero{padding:22px 18px;display:block;min-height:0}.neo-hero-progress{width:100%;margin-top:18px}.neo-hero-progress b{font-size:36px}.neo-today-side{grid-template-columns:1fr}.neo-mission{padding:14px}.neo-quest{grid-template-columns:20px minmax(0,1fr) 18px;gap:7px}.neo-quest-text{font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){.neo-meter i{transition:none}}
+}

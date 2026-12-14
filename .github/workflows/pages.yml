@@ -32,6 +32,7 @@ jobs:
           cp work-journal/index.html dist/work-journal/
           cp -r work-journal/assets/css work-journal/assets/js dist/work-journal/assets/
           cp work-journal/data/index.js dist/work-journal/data/
+          if [ -f work-journal/data/online.enc.json ]; then cp work-journal/data/online.enc.json dist/work-journal/data/; fi
           printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=work-journal/"><a href="work-journal/">Work Journal</a>' > dist/index.html
           touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3

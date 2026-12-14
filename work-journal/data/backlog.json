@@ -5,7 +5,8 @@
     "date": "2026-12-12",
     "private": true,
     "status": "done",
-    "resolved": "2026-12-14"
+    "resolved": "2026-12-14",
+    "url": "https://texasglassdoor.com/"
   },
   {
     "text": "TGD: Thiết lập Script Property TGD_V5_TURNSTILE_FORMS cho Apps Script",
@@ -13,13 +14,15 @@
     "date": "2026-12-12",
     "private": true,
     "status": "done",
-    "resolved": "2026-12-14"
+    "resolved": "2026-12-14",
+    "url": "https://script.google.com/home"
   },
   {
     "text": "TGD: Validate fix lỗi 404 trên Google Search Console",
     "project": "texas-glass-door",
     "date": "2026-12-14",
-    "private": true
+    "private": true,
+    "url": "https://search.google.com/search-console"
   },
   {
     "text": "TGD: Thiết kế giao diện Giáng sinh trang chủ, preview desktop và mobile",
@@ -28,7 +31,8 @@
     "private": true,
     "status": "done",
     "resolved": "2026-12-14",
-    "result": "Đã triển khai giao diện, có ảnh desktop và kết quả PageSpeed mobile."
+    "result": "Đã triển khai giao diện, có ảnh desktop và kết quả PageSpeed mobile.",
+    "url": "https://texasglassdoor.com/"
   },
   {
     "text": "TGD: Rà soát và cập nhật thông số Gauge trên sản phẩm và bài blog theo thông số đã xác nhận",
@@ -36,25 +40,29 @@
     "date": "2026-12-14",
     "private": true,
     "status": "done",
-    "resolved": "2026-12-14"
+    "resolved": "2026-12-14",
+    "url": "https://admin.shopify.com/"
   },
   {
     "text": "TGD: Thiết kế giao diện bài test tiếng Anh và kiểm tra mobile, hiệu năng",
     "project": "texas-glass-door",
     "date": "2026-12-14",
-    "private": true
+    "private": true,
+    "url": "https://texasglassdoor.com/"
   },
   {
     "text": "UCO: Thiết kế giao diện bài test tiếng Anh và kiểm tra mobile, hiệu năng",
     "project": "usa-cabinets-outlet",
     "date": "2026-12-14",
-    "private": true
+    "private": true,
+    "url": "https://usacabinetsoutlet.com/"
   },
   {
     "text": "TGD: Xác nhận nhận email Google Workspace",
     "project": "texas-glass-door",
     "date": "2026-12-14",
-    "private": true
+    "private": true,
+    "url": "https://admin.google.com/"
   },
   {
     "text": "TGD: Rà soát và sao lưu Shopify Theme",
@@ -63,7 +71,8 @@
     "private": true,
     "status": "done",
     "resolved": "2026-12-14",
-    "result": "Đã xác nhận tạo bản sao theme trước tối ưu."
+    "result": "Đã xác nhận tạo bản sao theme trước tối ưu.",
+    "url": "https://admin.shopify.com/"
   },
   {
     "text": "TGD: Câu \"among the thickest and heaviest in the industry\" cạnh thông số 12-gauge ở trang Door Specifications nên xem lại vì có thể bị khách bắt bẻ. Cần sếp hoặc người duyệt nội dung quyết định.",

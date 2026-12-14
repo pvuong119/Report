@@ -31,7 +31,9 @@
     "text": "TGD: Rà soát và cập nhật thông số Gauge trên sản phẩm và bài blog theo thông số đã xác nhận",
     "project": "texas-glass-door",
     "date": "2026-12-14",
-    "private": true
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-14"
   },
   {
     "text": "TGD: Thiết kế giao diện bài test tiếng Anh và kiểm tra mobile, hiệu năng",

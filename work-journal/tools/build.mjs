@@ -216,9 +216,24 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
   }
   const overridesPath = path.join(ROOT, '_local', 'backlog-state.json');
   const overrides = !publicMode && fs.existsSync(overridesPath) ? JSON.parse(read(overridesPath)) : {};
-  for (const b of items.values()) { const v = overrides[b.id]; if (!v) continue; if (['open','done'].includes(v.status)) { b.status=v.status; b.resolved=v.status==='done' ? v.resolved || '' : ''; } b.priority=['high','normal','low'].includes(v.priority)?v.priority:'normal'; b.deadline=isDate(v.deadline||'')?v.deadline:''; }
-  const backlog = [...items.values()].map(({ key, ...rest }) => rest)
-    .sort((a, b) => a.firstSeen.localeCompare(b.firstSeen) || a.text.localeCompare(b.text));
+  for (const [id,v] of Object.entries(overrides)) {
+    if (v.created && ![...items.values()].some(b=>b.id===id)) items.set('manual:'+id,{id,text:v.text,project:v.project||'',firstSeen:v.created,lastSeen:v.created,status:'open',resolved:'',source:''});
+  }
+  for (const b of items.values()) {
+    const v=overrides[b.id]||{};
+    if (['open','done'].includes(v.status)) { b.status=v.status; b.resolved=v.status==='done' ? v.resolved||'' : ''; }
+    b.phase=b.status==='done'?'done':['todo','doing','blocked'].includes(v.phase)?v.phase:'todo';
+    b.priority=['high','normal','low'].includes(v.priority)?v.priority:'normal';
+    b.deadline=isDate(v.deadline||'')?v.deadline:'';
+    if(typeof v.text==='string'&&v.text.trim())b.text=v.text;
+    if(typeof v.project==='string')b.project=v.project;
+    b.note=typeof v.note==='string'?v.note:'';
+    b.archived=v.archived===true;
+    b.updated=v.updated||'';
+  }
+  const backlog = [...items.values()].filter(b=>!b.archived).map(({ key, ...rest }) => rest)
+    .sort((a,b)=>a.firstSeen.localeCompare(b.firstSeen)||a.text.localeCompare(b.text));
+  const archivedBacklog = [...items.values()].filter(b=>b.archived).map(({key,...rest})=>rest);
 
   // ---------- Báo cáo tuần ----------
   const weekly = [];
@@ -375,7 +390,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     generated: new Date().toISOString(), publicMode, config,
     reports: [...daily, ...weekly].sort((a, b) => b.date.localeCompare(a.date)),
     projects, knowledge, changelog: changelog.sort((a, b) => b.date.localeCompare(a.date)),
-    backlog,
+    backlog, archivedBacklog,
   };
   const json = JSON.stringify(catalog);
   fs.mkdirSync(path.join(ROOT, 'data'), { recursive: true });

@@ -391,3 +391,23 @@ body[data-neo-page=dashboard] .wj-chart-summary small,body[data-neo-page=dashboa
 @media(max-width:1000px){body[data-neo-page=dashboard] .neo-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wj-sync-status{max-width:150px}}
 @media(max-width:760px){body[data-neo-page=dashboard] .wj-dashboard-columns{grid-template-columns:1fr}body[data-neo-page=dashboard] .wj-dashboard-column:last-child{grid-column:auto;display:flex}.wj-sync-status{display:none}.wj-sync-control{gap:4px}.wj-sync-button{font-size:11px}}
 }
+
+/* KPI groups: separate period data from current state */
+@media screen {
+body[data-neo-page=dashboard] #neo-metrics{display:grid;grid-template-columns:1fr;gap:18px;margin:18px 0 24px}
+.wj-kpi-group{min-width:0}
+.wj-kpi-group h2{font:700 16px/1.5 system-ui,sans-serif;color:var(--tx);margin:0 0 9px}
+.wj-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+body[data-neo-page=dashboard] .wj-kpi-grid .neo-metric{min-height:126px;display:flex;gap:8px;padding:16px;background:var(--panel)!important;border-radius:12px}
+.wj-kpi-label{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.wj-kpi-label>span:first-child{font-size:16px;line-height:1.4;color:var(--ac-t)}
+.wj-kpi-label>span:last-child{margin-left:auto;color:var(--mut);font-size:13px}
+body[data-neo-page=dashboard] .wj-kpi-label small{flex:1;padding:0;font:650 13px/1.45 system-ui,sans-serif}
+body[data-neo-page=dashboard] .wj-kpi-grid .neo-metric b{font:750 34px/1.15 system-ui,sans-serif;letter-spacing:-.04em}
+body[data-neo-page=dashboard] .wj-kpi-sub{font-size:12px!important;line-height:1.45;color:var(--mut)!important}
+.wj-kpi-group:first-child .neo-metric:nth-child(2) b,.wj-kpi-group:first-child .neo-metric:nth-child(4) b{color:var(--ok)!important}
+.wj-kpi-group:nth-child(2) .neo-metric:first-child b{color:var(--wa)!important}
+body[data-neo-page=dashboard] .neo-dash-panel:before,body[data-neo-page=dashboard] .neo-dash-panel:after{display:none!important}
+@media(max-width:1150px){.wj-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.wj-kpi-grid{gap:7px}body[data-neo-page=dashboard] .wj-kpi-grid .neo-metric{padding:11px;min-height:130px}.wj-kpi-label>span:first-child{display:none}}
+}

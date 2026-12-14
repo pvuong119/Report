@@ -25,7 +25,13 @@ http.createServer(async(req,res)=>{try{
  if(!v.create&&!existing)return json(res,404,{error:'Không tìm thấy dự án'});
  const file=path.join(ROOT,'_local','project-state.json');
  const obj=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};
- obj[id]={title:title.trim(),summary:summary.trim(),status,deadline,tasks:tasks.map(t=>({id:t.id,text:t.text.trim(),done:t.done}))};
+ const oldTasks=new Map((existing?.tasks||[]).map(t=>[t.id,t]));
+ const journal={...(obj[id]?.journal||{})};
+ const today=ymd(new Date());
+ const day={...(journal[today]||{})};
+ for(const t of tasks){const old=oldTasks.get(t.id);if(!old||old.done!==t.done){day[t.id]={text:t.text.trim(),project:id,phase:t.done?'done':'todo'};}}
+ if(Object.keys(day).length)journal[today]=day;
+ obj[id]={title:title.trim(),summary:summary.trim(),status,deadline,tasks:tasks.map(t=>({id:t.id,text:t.text.trim(),done:t.done})),journal};
  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.tmp',JSON.stringify(obj,null,2));fs.renameSync(file+'.tmp',file);
  return json(res,200,refresh());
  }
@@ -45,7 +51,9 @@ http.createServer(async(req,res)=>{try{
  const priority=x.priority??item?.priority??'normal', deadline=x.deadline??item?.deadline??'';
  const archived=x.archived??item?.archived??false;
  if(typeof text!=='string'||!text.trim()||text.length>4000||typeof note!=='string'||note.length>8000||typeof project!=='string'||(project&&!catalog.projects.some(p=>p.id===project))||!['todo','doing','blocked','done'].includes(phase)||!['high','normal','low'].includes(priority)||typeof deadline!=='string'||(deadline&&!isDate(deadline))||typeof archived!=='boolean')return json(res,400,{error:'Kiểm tra nội dung, dự án, trạng thái và deadline'});
- obj[x.id]={...obj[x.id],text:text.trim(),project,note,phase,priority,deadline,archived,status:phase==='done'?'done':'open',resolved:phase==='done'?(item?.resolved||now):'',updated:now,...(creating?{created:now}:{})};
+ const journal={...(obj[x.id]?.journal||{})};
+ if(!archived&&(creating||phase!==item?.phase||text.trim()!==item?.text||project!==item?.project||note!==item?.note))journal[now]={text:text.trim(),project,phase,note};
+ obj[x.id]={...obj[x.id],text:text.trim(),project,note,phase,priority,deadline,archived,status:phase==='done'?'done':'open',resolved:phase==='done'?(item?.resolved||now):'',updated:now,...(creating?{created:now}:{}),journal};
  }
  fs.mkdirSync(path.dirname(state),{recursive:true});fs.writeFileSync(state+'.tmp',JSON.stringify(obj,null,2));fs.renameSync(state+'.tmp',state);
  return json(res,200,refresh());
@@ -55,6 +63,7 @@ http.createServer(async(req,res)=>{try{
  if(req.method!=='GET'&&req.method!=='HEAD')return json(res,405,{error:'Method'});
  const rel=decodeURIComponent(u.pathname).replace(/^\/+/, '')||'index.html';
  if(!/^(?:index\.html$|data\/index\.(?:js|json)$|assets\/)/.test(rel)||rel.split('/').some(x=>x==='..'||x.startsWith('.'))||rel.includes('\\'))return json(res,403,{error:'Không cho phép'});
+ if(req.method==='GET'&&['data/index.js','data/index.json'].includes(rel))refresh();
  const file=path.resolve(ROOT,rel);
  if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()||!fs.realpathSync(file).startsWith(fs.realpathSync(ROOT)+path.sep))return json(res,404,{error:'Không tìm thấy'});
  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});if(req.method==='HEAD')res.end();else fs.createReadStream(file).pipe(res);

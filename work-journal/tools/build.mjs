@@ -259,13 +259,32 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     }
     for(const [project,v] of Object.entries(projectState)) for(const [date,events] of Object.entries(v.journal||{}))
       for(const [id,event] of Object.entries(events||{})) add(date,'project:'+project+':'+id,event);
+    // Final persisted status wins over a stale same-day creation/journal event.
+    for(const b of items.values())if(b.status==='done'&&isDate(b.resolved||''))add(b.resolved,b.id,{...b,phase:'done'});
     const names={done:'Công việc đã hoàn thành',doing:'Công việc đang xử lý',issues:'Vấn đề tồn đọng'};
     const aliases={done:DONE,doing:DOING,issues:ISSUES};
-    const keyOf=t=>norm(stripMd(t)).replace(/^(tgd|uco|texas glass door|usa cabinets outlet) /,'');
+    const keyOf=t=>norm(stripMd(t)).replace(/^(them cap nhat cong viec|bi chan) /,'').replace(/^texas glass door /,'tgd ').replace(/^usa cabinets outlet /,'uco ');
     const safe=t=>String(t).replace(/[\r\n]+/g,' ').replace(/</g,'&lt;').replace(/>/g,'&gt;').trim();
     for(const [date,events] of activity){
       let report=daily.find(d=>d.date===date);
-      const raw=report?.body||'';
+      let raw=report?.body||'';
+      // Move exact matching completed tasks out of stale issue/doing sections, without changing the source Markdown or past dates.
+      const completed=new Map([...events.values()].filter(v=>v.phase==='done').map(v=>[keyOf(v.text),v]));
+      if(raw&&completed.size){
+        let section='',fence=false,skip=false;const kept=[];
+        for(const line of raw.split(/\r?\n/)){
+          if(/^\s*```/.test(line)){fence=!fence;skip=false;kept.push(line);continue;}
+          const heading=!fence&&line.match(/^##\s+(.+)/);
+          if(heading){section=norm(heading[1]);skip=false;kept.push(line);continue;}
+          const bullet=!fence&&line.match(/^(?:[-*+]|\d+[.)])\s+(.*)$/);
+          if(bullet){skip=[...DOING,...ISSUES].some(p=>section.startsWith(p))&&completed.has(keyOf(bullet[1].replace(/^\[[ xX]\]\s*/,'')));if(skip)continue;}
+          else if(skip&&/^\s{2,}\S/.test(line))continue;
+          else if(line.trim())skip=false;
+          kept.push(line);
+        }
+        raw=kept.join('\n');
+        if(report){const corrected=sections(raw);report.counts={done:itemsOf(corrected,...DONE).length,doing:itemsOf(corrected,...DOING).length,issues:itemsOf(corrected,...ISSUES).filter(i=>!i.checked).length};report.body=raw;}
+      }
       const secs=sections(raw);
       const known=new Set(Object.values(aliases).flatMap(a=>itemsOf(secs,...a)).map(i=>keyOf(i.text)));
       const groups={done:[],doing:[],issues:[]};const prj=new Set(report?.projects||[]);
@@ -282,7 +301,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
         const detail=v.details||ref?.details||'', result=v.result||ref?.result||'';
         if(detail||result)groups[category][groups[category].length-1]+=' — '+[detail&&'Cần làm: '+safe(detail),result&&'Kết quả: '+safe(result)].filter(Boolean).join(' · ');
       }
-      if(!Object.values(groups).some(a=>a.length))continue;
+      if(!Object.values(groups).some(a=>a.length)){if(report)report.status=report.counts.doing||report.counts.issues?'doing':'done';continue;}
       if(!report){
         report={type:'daily',id:date,date,week:isoWeekKey(date),title:'Daily Report - '+dmy(date),projects:[],status:'doing',tags:[],summary:'',counts:{done:0,doing:0,issues:0},resolved:[],private:true,auto:true,body:'',path:''};
         daily.push(report);

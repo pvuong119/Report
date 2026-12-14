@@ -191,7 +191,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
       items.set(key, {
         id: 'bl-' + crypto.createHash('sha1').update(key).digest('hex').slice(0, 8), key,
         text: m.text, project: m.project || '', firstSeen: m.date, lastSeen: m.date,
-        status: m.status === 'done' ? 'done' : 'open', resolved: m.resolved || '', source: '', url:m.url||'', targetText:m.targetText||'', details:m.details||'', result:m.result||'',
+        status: m.status === 'done' ? 'done' : 'open', resolved: m.resolved || '', source: '', url:m.url||'', targetText:m.targetText||'', details:m.details||'', result:m.result||'', priority:m.priority||'normal', deadline:m.deadline||'', planned:m.planned===true,
       });
     }
   }
@@ -224,8 +224,8 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     const v=overrides[b.id]||{};
     if (['open','done'].includes(v.status)) { b.status=v.status; b.resolved=v.status==='done' ? v.resolved||'' : ''; }
     b.phase=b.status==='done'?'done':['todo','doing','blocked'].includes(v.phase)?v.phase:'todo';
-    b.priority=['high','normal','low'].includes(v.priority)?v.priority:'normal';
-    b.deadline=isDate(v.deadline||'')?v.deadline:'';
+    b.priority=['high','normal','low'].includes(v.priority)?v.priority:['high','normal','low'].includes(b.priority)?b.priority:'normal';
+    b.deadline=typeof v.deadline==='string'?(isDate(v.deadline)?v.deadline:''):(isDate(b.deadline||'')?b.deadline:'');
     if(typeof v.text==='string'&&v.text.trim())b.text=v.text;
     if(typeof v.project==='string')b.project=v.project;
     b.note=typeof v.note==='string'?v.note:'';
@@ -249,7 +249,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     if (fs.existsSync(manualPath)) for (const m of JSON.parse(read(manualPath))) {
       if (!m.text || !isDate(m.date||'')) continue;
       const id='bl-'+crypto.createHash('sha1').update(norm(stripMd(m.text))).digest('hex').slice(0,8);
-      add(m.date,id,{text:m.text,project:m.project,phase:'todo'});
+      if(!m.planned) add(m.date,id,{text:m.text,project:m.project,phase:'todo'});
       if(m.status==='done' && isDate(m.resolved||'')) add(m.resolved,id,{text:m.text,project:m.project,phase:'done'});
     }
     for(const [id,v] of Object.entries(overrides)){

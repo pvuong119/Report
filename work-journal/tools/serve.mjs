@@ -1,6 +1,8 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import {spawn} from 'node:child_process';
 import {build,ROOT} from './build.mjs';
 import {ymd,isDate} from './lib.mjs';
 const port=8765, origin='http://127.0.0.1:'+port;
@@ -8,6 +10,28 @@ const state=path.join(ROOT,'_local','backlog-state.json');
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.gif':'image/gif','.mp4':'video/mp4','.woff2':'font/woff2'};
 const json=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 const refresh=()=>build({quiet:true}).catalog;
+const syncFile=path.join(ROOT,'_local','sync-status.json');
+let sync={lastSync:null,hash:null,error:null}, busy=false,timer=null;
+try{sync={...sync,...JSON.parse(fs.readFileSync(syncFile,'utf8'))};}catch{}
+function hash(c){const {generated,...rest}=c;return crypto.createHash('sha256').update(JSON.stringify(rest)).digest('hex');}
+function saveSync(){fs.mkdirSync(path.dirname(syncFile),{recursive:true});fs.writeFileSync(syncFile+'.tmp',JSON.stringify(sync));fs.renameSync(syncFile+'.tmp',syncFile);}
+function syncStatus(){return {lastSync:sync.lastSync,error:sync.error,busy,pending:hash(refresh())!==sync.hash};}
+function queueSync(){clearTimeout(timer);timer=setTimeout(()=>startSync(),15000);}
+function startSync(){
+ if(busy){queueSync();return;}
+ clearTimeout(timer);
+ let h;try{h=hash(refresh());}catch(e){sync.error='Không thể tạo báo cáo.';return;}
+ busy=true;sync.error=null;
+ const child=spawn(process.execPath,[path.join(ROOT,'tools','sync-online.mjs')],{cwd:path.dirname(ROOT),windowsHide:true,stdio:'ignore',env:{...process.env,GIT_TERMINAL_PROMPT:'0'}});
+ let finished=false;
+ const timeout=setTimeout(()=>child.kill(),120000);
+ function finish(ok){if(finished)return;finished=true;clearTimeout(timeout);busy=false;
+ if(ok){sync.lastSync=new Date().toISOString();sync.hash=h;sync.error=null;}else sync.error='Đồng bộ thất bại. Kiểm tra mạng, Git và nhánh v2-development rồi thử lại.';
+ try{saveSync();}catch{sync.error='Không thể lưu trạng thái đồng bộ.';}
+ if(ok){try{if(hash(refresh())!==h)queueSync();}catch{}}
+ }
+ child.on('error',()=>finish(false));child.on('close',code=>finish(code===0));
+}
 refresh();
 http.createServer(async(req,res)=>{try{
  if(req.headers.host!=='127.0.0.1:'+port)return json(res,403,{error:'Host không hợp lệ'});
@@ -16,7 +40,9 @@ http.createServer(async(req,res)=>{try{
  if(req.method!=='POST'||req.headers.origin!==origin||!String(req.headers['content-type']).startsWith('application/json'))return json(res,403,{error:'Chỉ cho phép thao tác từ Work Journal local'});
  let raw='';for await(const c of req){raw+=c;if(raw.length>2000000)return json(res,413,{error:'Dữ liệu quá lớn'});}
  const v=JSON.parse(raw||'{}');
- if(u.pathname==='/api/rebuild')return json(res,200,refresh());
+ if(u.pathname==='/api/sync/status')return json(res,200,syncStatus());
+ if(u.pathname==='/api/sync/start'){startSync();return json(res,200,syncStatus());}
+ if(u.pathname==='/api/rebuild'){const c=refresh();queueSync();return json(res,200,c);}
  if(u.pathname==='/api/project'){
  const {id,title,summary,status,deadline,tasks}=v;
  if(typeof id!=='string'||!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)||typeof title!=='string'||!title.trim()||title.length>200||typeof summary!=='string'||summary.length>5000||!['active','planned','paused','done'].includes(status)||typeof deadline!=='string'||(deadline&&!isDate(deadline))||!Array.isArray(tasks)||tasks.length>200||tasks.some(t=>!t||typeof t.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(t.id)||typeof t.text!=='string'||!t.text.trim()||t.text.length>1000||typeof t.done!=='boolean')||new Set(tasks.map(t=>t.id)).size!==tasks.length)return json(res,400,{error:'Thông tin dự án không hợp lệ'});
@@ -33,7 +59,7 @@ http.createServer(async(req,res)=>{try{
  if(Object.keys(day).length)journal[today]=day;
  obj[id]={title:title.trim(),summary:summary.trim(),status,deadline,tasks:tasks.map(t=>({id:t.id,text:t.text.trim(),done:t.done})),journal};
  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.tmp',JSON.stringify(obj,null,2));fs.renameSync(file+'.tmp',file);
- return json(res,200,refresh());
+ queueSync();return json(res,200,refresh());
  }
  if(u.pathname==='/api/backlog'||u.pathname==='/api/backlog/bulk'){
  const catalog=refresh(), all=[...catalog.backlog,...(catalog.archivedBacklog||[])];
@@ -63,7 +89,7 @@ http.createServer(async(req,res)=>{try{
  obj[x.id]={...obj[x.id],...refs,text:text.trim(),project,note,phase,priority,deadline,archived,status:phase==='done'?'done':'open',resolved:phase==='done'?(item?.resolved||now):'',updated:now,...(creating?{created:now}:{}),journal};
  }
  fs.mkdirSync(path.dirname(state),{recursive:true});fs.writeFileSync(state+'.tmp',JSON.stringify(obj,null,2));fs.renameSync(state+'.tmp',state);
- return json(res,200,refresh());
+ queueSync();return json(res,200,refresh());
  }
  return json(res,404,{error:'Không có API'});
  }

@@ -358,3 +358,36 @@ body[data-neo-page=dashboard] .neo-period{margin-bottom:12px}
 .wj-task-reference-preview p{white-space:pre-wrap;margin:6px 0;font-size:13px}
 .neo-quest-body .wj-task-source{display:table}
 @media(max-width:720px){.wj-task-detail-grid{grid-template-columns:1fr}}
+
+/* Work Journal dashboard refresh: readable, quiet, responsive */
+@media screen {
+.wj-sync-control{margin-left:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.wj-sync-status{font-size:12px;color:var(--tx);font-weight:550}
+.wj-sync-control[data-state=error] .wj-sync-status{color:var(--er)}
+.wj-sync-control[data-state=pending] .wj-sync-status{color:var(--wa)}
+.wj-sync-control[data-state=ok] .wj-sync-status{color:var(--ok)}
+.wj-sync-button{white-space:nowrap;font-weight:650}
+body[data-neo-page=dashboard] .neo-fantasy-hero{background:#24354f!important;color:#fff!important;border:1px solid #394b65;border-radius:16px;min-height:138px;box-shadow:none}
+body[data-neo-page=dashboard] .neo-hero-art{display:none!important}
+body[data-neo-page=dashboard] .neo-fantasy-hero h1,body[data-neo-page=dashboard] .neo-fantasy-hero p,body[data-neo-page=dashboard] .neo-fantasy-hero .neo-kicker{color:#fff!important;text-shadow:none}
+body[data-neo-page=dashboard] .neo-hero-progress{background:#ffffff12!important;border:1px solid #ffffff38;color:#fff!important;border-radius:12px}
+body[data-neo-page=dashboard] .neo-hero-progress *{color:#fff!important}
+body[data-neo-page=dashboard] .neo-primary{background:#fff!important;color:#24354f!important}
+body[data-neo-page=dashboard] .neo-secondary{background:transparent!important;color:#fff!important;border:1px solid #ffffff65}
+body[data-neo-page=dashboard] .neo-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+body[data-neo-page=dashboard] .neo-metric{background:var(--panel)!important;border:1px solid var(--bd)!important;border-radius:12px;box-shadow:none;min-height:100px;padding:14px 17px;color:var(--tx)!important}
+body[data-neo-page=dashboard] .neo-metric b{color:var(--tx)!important;font-size:32px}
+body[data-neo-page=dashboard] .neo-metric small{color:var(--tx)!important;font-size:13px}
+body[data-neo-page=dashboard] .neo-metric:before,body[data-neo-page=dashboard] .neo-metric:after{display:none!important}
+body[data-neo-page=dashboard] .wj-dashboard-columns{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+body[data-neo-page=dashboard] .wj-dashboard-column{gap:18px}
+body[data-neo-page=dashboard] .wj-dashboard-column:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+body[data-neo-page=dashboard] .neo-dash-panel{border-radius:12px;background:var(--panel)!important;border:1px solid var(--bd)!important;box-shadow:none;padding:18px!important}
+body[data-neo-page=dashboard] .neo-dash-panel>header h2{font-size:16px!important;color:var(--tx)!important;font-weight:700}
+body[data-neo-page=dashboard] .neo-dash-row{font-size:14px;line-height:1.65;padding:12px 0}
+body[data-neo-page=dashboard] .neo-dash-row small{font-size:12px;color:var(--mut)}
+body[data-neo-page=dashboard] .wj-dash-preview{-webkit-line-clamp:3}
+body[data-neo-page=dashboard] .wj-chart-summary small,body[data-neo-page=dashboard] .wj-status-breakdown>div{font-size:13px}
+@media(max-width:1000px){body[data-neo-page=dashboard] .neo-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wj-sync-status{max-width:150px}}
+@media(max-width:760px){body[data-neo-page=dashboard] .wj-dashboard-columns{grid-template-columns:1fr}body[data-neo-page=dashboard] .wj-dashboard-column:last-child{grid-column:auto;display:flex}.wj-sync-status{display:none}.wj-sync-control{gap:4px}.wj-sync-button{font-size:11px}}
+}

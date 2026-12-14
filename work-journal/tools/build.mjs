@@ -269,7 +269,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
       const secs=sections(raw);
       const known=new Set(Object.values(aliases).flatMap(a=>itemsOf(secs,...a)).map(i=>keyOf(i.text)));
       const groups={done:[],doing:[],issues:[]};const prj=new Set(report?.projects||[]);
-      for(const v of events.values()){
+      for(const [id,v] of events.entries()){
         if(v.project && projectIds.has(v.project))prj.add(v.project);
         const k=keyOf(v.text);if(known.has(k))continue;known.add(k);
         const category=v.phase==='done'?'done':v.phase==='doing'?'doing':'issues';

@@ -121,3 +121,42 @@ a.stat:hover{border-color:var(--ac);text-decoration:none;transform:translateY(-2
 @media(max-width:600px){.neo-hero{padding:22px 18px;display:block;min-height:0}.neo-hero-progress{width:100%;margin-top:18px}.neo-hero-progress b{font-size:36px}.neo-today-side{grid-template-columns:1fr}.neo-mission{padding:14px}.neo-quest{grid-template-columns:20px minmax(0,1fr) 18px;gap:7px}.neo-quest-text{font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){.neo-meter i{transition:none}}
 }
+
+/* NEO Live — ambient motion, no network, no canvas render loop. */
+@media screen{
+.neo-atmosphere{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.app{position:relative;z-index:1}
+.neo-aurora{position:absolute;inset:-25%;opacity:.36;background:radial-gradient(ellipse at 78% 12%,#9684fa55,transparent 37%),radial-gradient(ellipse at 25% 65%,#62cfe84a,transparent 36%),radial-gradient(ellipse at 90% 90%,#f3a2cf44,transparent 35%);animation:neo-aurora-drift 19s ease-in-out infinite alternate}
+[data-theme=dark] .neo-aurora{opacity:.85}
+.neo-stars{position:absolute;inset:0}.neo-stars i{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#8b8bf5;box-shadow:0 0 9px #bba5ff;animation:neo-twinkle var(--dur) var(--delay) ease-in-out infinite}
+[data-theme=dark] .neo-stars i{background:#bce8ff;box-shadow:0 0 10px #a5d6ff}
+.neo-hero{background:linear-gradient(115deg,#141e3b,#3f3572 62%,#7462a8);box-shadow:0 12px 32px #201b5233;min-height:265px}
+.neo-command{background:linear-gradient(115deg,#10233d,#244f6b 62%,#558c96)}.neo-board{min-height:205px;background:linear-gradient(115deg,#291a43,#573b70 62%,#a06c95)}
+.neo-hero-art{background:radial-gradient(ellipse at 82% 40%,#a5bcff55,transparent 32%),repeating-linear-gradient(115deg,transparent 0 67px,#b9c4ff14 68px 69px,transparent 70px 100px)}
+.neo-hero-art:before{width:310px;height:310px;border:1px dashed #c6e9ff9c;box-shadow:0 0 0 18px #bce2ff15,0 0 0 38px #d4baff14,inset 0 0 50px #b5d9ff25;animation:neo-orbit 38s linear infinite}
+.neo-hero-art:after{width:70%;height:95%;right:-6%;bottom:-20%;background:linear-gradient(135deg,#a3c4ff55,#d0a5ff15);animation:neo-landscape 9s ease-in-out infinite alternate}
+.neo-hero:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(108deg,transparent 35%,#e4efff18 48%,transparent 61%);transform:translateX(-105%);animation:neo-scan 9s ease-in-out infinite}
+.neo-logo{position:relative;overflow:hidden}.neo-logo:after{content:"";position:absolute;inset:-30%;background:linear-gradient(120deg,transparent 36%,#fff9 49%,transparent 61%);animation:neo-logo-shine 5s ease-in-out infinite;pointer-events:none}
+.neo-hero-progress{box-shadow:inset 0 0 18px #b9c6ff11,0 0 18px #d9c8ff15}.neo-meter i{position:relative;overflow:hidden;box-shadow:0 0 12px #a5edff80}.neo-meter i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff8,transparent);animation:neo-scan 2.8s linear infinite}
+.neo-quest{transition:background .2s,transform .2s,border-color .2s;border-radius:8px}.neo-quest:hover{background:var(--ac-s);transform:translateX(3px)}.neo-quest-link{transition:transform .2s}.neo-quest:hover .neo-quest-link{transform:translate(2px,-2px)}
+.neo-quest-text{overflow-wrap:break-word;word-break:normal;text-wrap:wrap}
+.neo-motion-toggle span:first-child{color:var(--ac);font-size:19px;line-height:1}
+.neo-reward{position:fixed;z-index:1000;top:18%;left:50%;width:min(360px,90vw);transform:translateX(-50%);pointer-events:none;color:#e8f8ff;background:linear-gradient(130deg,#19223f,#343661);border:1px solid #a5edff9c;box-shadow:0 0 36px #9fd9ff55,0 12px 60px #0004;border-radius:18px 4px 18px 4px;padding:22px;text-align:center;animation:neo-reward-in 1.7s ease both}
+.neo-reward-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 12px;border:1px solid #a5edff;border-radius:50%;color:#b8f9d9;font-size:31px;box-shadow:0 0 20px #a5edff66}
+.neo-reward strong,.neo-reward small{display:block}.neo-reward strong{letter-spacing:.08em;font-size:14px}.neo-reward small{color:#b6c4e7;margin-top:5px}
+.neo-reward-ring{position:absolute;left:50%;top:48px;width:52px;height:52px;border:1px solid #a5edff;border-radius:50%;animation:neo-ring 1.3s ease-out both}
+.neo-reward>i{position:absolute;top:48px;left:50%;width:4px;height:4px;background:#baf2ff;box-shadow:0 0 8px #a5edff;animation:neo-burst 1.2s ease-out both;transform:rotate(var(--angle)) translateX(25px)}
+@keyframes neo-aurora-drift{from{transform:translate3d(-3%,-2%,0) rotate(-4deg)}to{transform:translate3d(4%,3%,0) rotate(5deg)}}
+@keyframes neo-twinkle{0%,100%{opacity:.12;transform:translateY(0) scale(.7)}50%{opacity:.85;transform:translateY(-12px) scale(1.3)}}
+@keyframes neo-orbit{to{transform:rotate(360deg)}}@keyframes neo-landscape{from{transform:translateY(5px)}to{transform:translateY(-15px)}}
+@keyframes neo-scan{0%,25%{transform:translateX(-110%)}75%,100%{transform:translateX(110%)}}
+@keyframes neo-logo-shine{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+@keyframes neo-reward-in{0%{opacity:0;transform:translate(-50%,-12px) scale(.94)}12%,78%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-8px) scale(.98)}}
+@keyframes neo-ring{from{transform:translate(-50%,-50%) scale(1);opacity:.9}to{transform:translate(-50%,-50%) scale(3);opacity:0}}
+@keyframes neo-burst{from{transform:rotate(var(--angle)) translateX(24px);opacity:1}to{transform:rotate(var(--angle)) translateX(100px);opacity:0}}
+[data-neo-motion=off] .neo-atmosphere{display:none}[data-neo-motion=off] .neo-hero-art:before,[data-neo-motion=off] .neo-hero-art:after,[data-neo-motion=off] .neo-hero:after,[data-neo-motion=off] .neo-logo:after,[data-neo-motion=off] .neo-meter i:after,[data-neo-motion=off] .wj-enter{animation:none!important}
+body.vj-presenting .neo-atmosphere,body.wj-html-view .neo-atmosphere{display:none}
+@media(prefers-reduced-motion:reduce){.neo-atmosphere{display:none}.neo-hero-art:before,.neo-hero-art:after,.neo-hero:after,.neo-logo:after,.neo-meter i:after{animation:none!important}.neo-quest:hover{transform:none}}
+@media(max-width:600px){.neo-hero{min-height:0}.neo-hero-art:before{right:-110px;opacity:.5}.neo-stars i:nth-child(n+13){display:none}}
+}
+@media print{.neo-atmosphere,.neo-reward,.neo-motion-toggle{display:none!important}}

@@ -772,6 +772,8 @@
     route();
   }
 
+  window.WJOpenSnapshot = function(catalog) { if(localEdit) return; WJ=window.WJ=catalog; prepare(); buildSidebar(); route(); };
+
   // ---------- Khởi động ----------
   if (WJ) start();
   else {

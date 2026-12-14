@@ -436,35 +436,48 @@
   // ---------- Backlog ----------
   const localEdit=location.origin==='http://127.0.0.1:8765';
   window.WJLocalRefresh=async()=>{if(!localEdit)return false;const r=await fetch('/api/rebuild',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('Không cập nhật được danh mục');WJ=window.WJ=await r.json();prepare();buildSidebar();return true;};
+  const PHASE={todo:'Chưa làm',doing:'Đang làm',blocked:'Bị chặn',done:'Hoàn thành'};
+  const backlogDraft=new Map();
+  let backlogBusy=false;
   function backlogRow(b) {
-    const src = b.source ? `<a href="#/daily/${esc(b.source)}">${esc(dm(b.source))}</a>` : '<span class="muted">Nhập tay</span>';
-    return `<div class="brow ${b.status}"><span class="bs">${pill('b-' + b.status, BSTATUS[b.status])}</span>
-      <div class="bt">${MD.inline(b.text)}</div><div class="bp">${b.project ? chips([b.project]) : '<span class="muted sm">Chưa gán dự án</span>'}</div>
-      <div class="bd muted sm">Từ ${esc(dm(b.firstSeen))}</div><div class="ba">${esc(ageText(b))}</div><div class="bsrc sm">${src}</div>${localEdit?`<div class="wj-backlog-controls" data-id="${esc(b.id)}"><label>Ưu tiên <select class="wj-priority"><option value="high"${b.priority==="high"?" selected":""}>Cao</option><option value="normal"${!b.priority||b.priority==="normal"?" selected":""}>Bình thường</option><option value="low"${b.priority==="low"?" selected":""}>Thấp</option></select></label><label>Deadline <input type="date" class="wj-deadline" value="${esc(b.deadline||"")}"></label><label><input type="checkbox" class="wj-done"${b.status==="done"?" checked":""}> Đã xong</label><button class="btn wj-save-task">Lưu</button></div>`:""}</div>`;
+    const src=b.source?`<a href="#/daily/${esc(b.source)}">Báo cáo ${esc(dm(b.source))}</a>`:'Nhập tay';
+    return `<div class="wj-task-read"><b>${esc(b.text)}</b><small class="muted">${esc(PHASE[b.phase]||BSTATUS[b.status])} · ${b.project?esc(pName(b.project)):'Chưa gán dự án'} · ${src}</small>${b.note?`<p>${esc(b.note)}</p>`:''}</div>`;
   }
   function backlogPage() {
     const params=new URLSearchParams(location.hash.split('?')[1]||'');
-    const carry=params.get('carry')==='1', task=params.get('task')||'';
     const start=weekRange(weekKey(today())).start;
-    if(carry){Object.assign(F.backlog,{time:'all',status:'open',project:'',q:''});}
     setActive('backlog');
-    const open = WJ.backlog.filter(b => b.status === 'open');
-    const avg = open.length ? Math.round(open.reduce((s, b) => s + Math.max(0, daysBetween(b.firstSeen, today())), 0) / open.length) : 0;
-    view(pageHead('Backlog', carry?'Việc chuyển tiếp từ trước '+dmy(start):'Vấn đề chưa giải quyết, tự gom từ mục “Vấn đề tồn đọng” của báo cáo ngày.',carry?'<a class="btn" href="#/backlog">Xem toàn bộ Backlog</a>':'') +
-      `<section class="stats s3"><div class="stat"><span>Đang mở</span><b>${open.length}</b><small>trên ${WJ.backlog.length} mục</small></div>
-       <div class="stat"><span>Tuổi trung bình</span><b>${avg}</b><small>ngày</small></div>
-       <div class="stat"><span>Chưa gán dự án</span><b>${open.filter(b => !b.project).length}</b><small>thêm tiền tố “TGD:” để tự gán</small></div></section>
-       <div id="fb"></div><div id="res"></div>`);
-    const f = F.backlog;
-    const draw = () => {
-      const ts = terms(f.q);
-      const list = WJ.backlog.filter(b => (!carry || (b.firstSeen<start&&b.status==='open')) && (!task || b.id===task) && timeOk(b.firstSeen, f) && (!f.project || b.project === f.project) && (!f.status || b.status === f.status) &&
-        (!ts.length || ts.every(t => fold(b.text.normalize('NFC')).includes(t))))
-        .sort((a, b) => (a.status === b.status ? (a.status === 'open' ? a.firstSeen.localeCompare(b.firstSeen) : (b.resolved || '').localeCompare(a.resolved || '')) : a.status === 'open' ? -1 : 1));
-      $('#res').innerHTML = `<p class="count muted sm">${list.length} mục</p>` + (list.length ? `<div class="btable">${list.map(backlogRow).join('')}</div>` : empty('Không có mục khớp bộ lọc.'));
-    };
-    $('#res').addEventListener('click',async e=>{const btn=e.target.closest('.wj-save-task');if(!btn)return;const row=btn.closest('.wj-backlog-controls');btn.disabled=true;try{const r=await fetch('/api/backlog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.dataset.id,priority:$('.wj-priority',row).value,deadline:$('.wj-deadline',row).value,status:$('.wj-done',row).checked?'done':'open'})});const data=await r.json();if(!r.ok)throw Error(data.error);WJ=window.WJ=data;prepare();buildSidebar();if(task&&$('.wj-done',row).checked){location.hash='#/backlog?carry=1';}else backlogPage();toast('Đã lưu tồn đọng');}catch(err){toast(err.message);btn.disabled=false;}});
-    mountFilters($('#fb'), 'backlog', ['q', 'time', 'project', 'status:backlog'], draw);
+    let scope=params.get('carry')==='1'?'carry':'open', task=params.get('task')||'', q='', project='', phase='', priority='';
+    const merged=()=>[...WJ.backlog,...(WJ.archivedBacklog||[])].map(b=>({...b,...backlogDraft.get(b.id)})).concat([...backlogDraft.values()].filter(x=>x.create));
+    const opt=(arr,val)=>arr.map(([k,v])=>`<option value="${esc(k)}" ${k===val?'selected':''}>${esc(v)}</option>`).join('');
+    const projects=()=>[['','Chưa gán dự án'],...WJ.projects.map(p=>[p.id,p.title])];
+    view(pageHead('Backlog','Quản lý công việc, tồn đọng và việc chuyển tiếp giữa các tuần.',localEdit?'<button class="btn" id="bl-add">+ Thêm công việc</button>':'')+
+      '<div id="bl-stats" class="stats"></div><div class="card wj-bl-filters"><div class="wj-bl-tabs" id="bl-tabs"></div><div class="wj-bl-filter-grid"><label class="vjb-field">Tìm công việc<input id="bl-q" type="search" placeholder="Nhập từ khóa"></label><label class="vjb-field">Dự án<select id="bl-project">'+opt([['','Tất cả dự án'],...projects().slice(1)],'')+'</select></label><label class="vjb-field">Trạng thái<select id="bl-phase">'+opt([['','Tất cả'],...Object.entries(PHASE)],'')+'</select></label><label class="vjb-field">Ưu tiên<select id="bl-priority">'+opt([['','Tất cả'],['high','Cao'],['normal','Bình thường'],['low','Thấp']],'')+'</select></label></div></div><div id="bl-focus"></div><div id="bl-list"></div>'+(localEdit?'<div class="wj-bl-savebar" id="bl-savebar"><span id="bl-dirty" role="status"></span><div class="vjb-actions"><button class="btn ghost" id="bl-discard">Hủy thay đổi</button><button class="btn" id="bl-save">Lưu tất cả thay đổi</button></div></div>':''));
+    const ph=b=>b.phase||(b.status==='done'?'done':'todo');
+    const isOpen=b=>!b.archived&&ph(b)!=='done';
+    const current=()=>merged().filter(b=>{if(task&&b.id!==task)return false;if(scope==='archived')return b.archived&&matches(b);if(b.archived)return false;return (scope==='all'||scope==='open'&&isOpen(b)||scope==='carry'&&isOpen(b)&&b.firstSeen<start||scope==='late'&&isOpen(b)&&b.deadline&&b.deadline<today()||scope==='done'&&ph(b)==='done')&&matches(b);});
+    const matches=b=>(!project||b.project===project)&&(!phase||ph(b)===phase)&&(!priority||(b.priority||'normal')===priority)&&(!q||fold([b.text,b.note||'',pName(b.project||'')].join(' ')).includes(fold(q)));
+    function updateBar(){if(!localEdit)return;const n=backlogDraft.size;$('#bl-dirty').textContent=backlogBusy?'Đang lưu…':n?n+' công việc có thay đổi chưa lưu':'Tất cả thay đổi đã lưu';$('#bl-save').disabled=!n||backlogBusy;$('#bl-discard').disabled=!n||backlogBusy;}
+    function patch(id,key,value){const old=backlogDraft.get(id)||{id};backlogDraft.set(id,{...old,[key]:value});updateBar();const el=$('[data-task="'+id+'"]');if(el)el.classList.add('wj-bl-dirty');}
+    const stat=(l,n,sub)=>`<div class="stat"><span>${l}</span><b>${n}</b><small>${sub}</small></div>`;
+    function draw(){
+      const all=merged(), active=all.filter(isOpen), carry=active.filter(b=>b.firstSeen<start), late=active.filter(b=>b.deadline&&b.deadline<today());
+      $('#bl-stats').innerHTML=stat('Đang mở',active.length,'Chưa hoàn thành')+stat('Chuyển tiếp',carry.length,'Từ các tuần trước')+stat('Quá hạn',late.length,'Cần xử lý')+stat('Đã xong',all.filter(b=>!b.archived&&ph(b)==='done').length,'Công việc hoàn thành');
+      $('#bl-tabs').innerHTML=[['open','Đang mở'],['carry','Chuyển tiếp'],['late','Quá hạn'],['done','Đã xong'],['all','Tất cả'],['archived','Lưu trữ']].map(([k,l])=>`<button class="btn ${scope===k?'wj-bl-active':''}" data-scope="${k}">${l}</button>`).join('');
+      $('#bl-focus').innerHTML=task?'<p><button class="btn" id="bl-unfocus">← Xem toàn bộ danh sách</button></p>':'';
+      const list=current().sort((a,b)=>(a.deadline&&a.deadline<today()?0:a.priority==='high'?1:2)-(b.deadline&&b.deadline<today()?0:b.priority==='high'?1:2)||(a.deadline||'9999').localeCompare(b.deadline||'9999')||a.firstSeen.localeCompare(b.firstSeen));
+      $('#bl-list').innerHTML=`<p class="muted sm">${list.length} công việc${backlogDraft.size?' · Bản xem trước gồm thay đổi chưa lưu':''}</p>`+(localEdit&&list.length?'<div class="wj-bl-bulk"><label><input type="checkbox" id="bl-select-all"> Chọn tất cả đang hiện</label><button class="btn" id="bl-mark">Đánh dấu đã xong</button></div>':'')+(list.length?list.map(b=>localEdit?`<article class="card wj-bl-task ${backlogDraft.has(b.id)?'wj-bl-dirty':''}" data-task="${esc(b.id)}"><div class="wj-bl-title"><input type="checkbox" class="bl-pick" aria-label="Chọn công việc"><div><span class="wj-bl-phase">${esc(PHASE[ph(b)])}</span><small class="muted"> · Từ ${esc(dmy(b.firstSeen))}${b.firstSeen<start?' · Chuyển tiếp':''}</small></div><button class="btn ghost" data-archive>${b.archived?'Khôi phục':'Lưu trữ'}</button></div><label class="vjb-field">Nội dung<textarea rows="2" data-key="text" maxlength="4000">${esc(b.text)}</textarea></label><div class="wj-bl-fields"><label class="vjb-field">Trạng thái<select data-key="phase">${opt(Object.entries(PHASE),ph(b))}</select></label><label class="vjb-field">Ưu tiên<select data-key="priority">${opt([['high','Cao'],['normal','Bình thường'],['low','Thấp']],b.priority||'normal')}</select></label><label class="vjb-field">Deadline<input type="date" data-key="deadline" value="${esc(b.deadline||'')}"></label><label class="vjb-field">Dự án<select data-key="project">${opt(projects(),b.project||'')}</select></label></div><details ${b.note?'open':''}><summary>Ghi chú tiến độ</summary><textarea data-key="note" rows="3" maxlength="8000" placeholder="Đã xử lý đến đâu, cần làm gì tiếp?">${esc(b.note||'')}</textarea></details><div class="wj-bl-bottom"><label><input type="checkbox" data-done ${ph(b)==='done'?'checked':''}> Đã xong</label>${b.source?`<a href="#/daily/${esc(b.source)}">Báo cáo gốc</a>`:'<small class="muted">Công việc nhập tay</small>'}</div></article>`:backlogRow(b)).join(''):empty('Không có công việc phù hợp.'));updateBar();
+    }
+    $('#bl-tabs').onclick=e=>{const btn=e.target.closest('[data-scope]');if(!btn)return;scope=btn.dataset.scope;task='';draw();};
+    $('#bl-q').oninput=e=>{q=e.target.value;draw();};$('#bl-project').onchange=e=>{project=e.target.value;draw();};$('#bl-phase').onchange=e=>{phase=e.target.value;draw();};$('#bl-priority').onchange=e=>{priority=e.target.value;draw();};
+    $('#bl-focus').onclick=e=>{if(e.target.id==='bl-unfocus'){task='';draw();}};
+    if(localEdit){
+      $('#bl-list').oninput=e=>{const row=e.target.closest('[data-task]');if(!row)return;const id=row.dataset.task;if(e.target.dataset.key){patch(id,e.target.dataset.key,e.target.value);if(e.target.dataset.key==='phase'){ $('[data-done]',row).checked=e.target.value==='done';$('.wj-bl-phase',row).textContent=PHASE[e.target.value];}}else if(e.target.hasAttribute('data-done')){const next=e.target.checked?'done':'todo';patch(id,'phase',next);$('[data-key="phase"]',row).value=next;$('.wj-bl-phase',row).textContent=PHASE[next];}};
+      $('#bl-list').onclick=e=>{if(e.target.id==='bl-select-all'){$$('.bl-pick').forEach(c=>c.checked=e.target.checked);return;}if(e.target.id==='bl-mark'){$$('.bl-pick:checked').forEach(c=>{const row=c.closest('[data-task]');patch(row.dataset.task,'phase','done');$('[data-done]',row).checked=true;$('[data-key="phase"]',row).value='done';$('.wj-bl-phase',row).textContent=PHASE.done;});return;}const btn=e.target.closest('[data-archive]');if(!btn)return;const id=btn.closest('[data-task]').dataset.task;const item=merged().find(b=>b.id===id);if(item.create){backlogDraft.delete(id);}else{patch(id,'archived',!item.archived);}draw();};
+      $('#bl-add').onclick=()=>{const id='manual-'+crypto.randomUUID();backlogDraft.set(id,{id,create:true,text:'',project:'',phase:'todo',priority:'normal',deadline:'',note:'',firstSeen:today(),archived:false});scope='all';task=id;q=project=phase=priority='';$('#bl-q').value=$('#bl-project').value=$('#bl-phase').value=$('#bl-priority').value='';draw();$('[data-key="text"]').focus();};
+      $('#bl-discard').onclick=()=>{if(confirm('Bỏ toàn bộ thay đổi chưa lưu?')){backlogDraft.clear();draw();}};
+      $('#bl-save').onclick=async()=>{if(backlogBusy||!backlogDraft.size)return;backlogBusy=true;updateBar();const changes=[...backlogDraft.values()].map(x=>({...x}));const controls=$$('#view input,#view textarea,#view select,#view button');controls.forEach(el=>el.disabled=true);try{const res=await fetch('/api/backlog/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({changes})});const data=await res.json();if(!res.ok)throw Error(data.error);WJ=window.WJ=data;backlogDraft.clear();prepare();buildSidebar();task='';draw();toast('Đã lưu '+changes.length+' công việc');}catch(e){toast('Chưa lưu: '+e.message);}finally{backlogBusy=false;controls.forEach(el=>el.disabled=false);updateBar();}};
+    }
     draw();
   }
 
@@ -568,7 +581,11 @@
   }
 
   // ---------- Router ----------
+  let lastRoute='';
   function route() {
+    if(backlogBusy&&lastRoute&&location.hash!==lastRoute){location.hash=lastRoute;return;}
+    if(backlogDraft.size&&lastRoute.startsWith('#/backlog')&&!location.hash.startsWith('#/backlog')){if(!confirm('Backlog còn thay đổi chưa lưu. Rời trang? Bản nháp vẫn giữ trong phiên này.')){location.hash=lastRoute;return;}}
+    lastRoute=location.hash;
     document.body.classList.remove('wj-html-view');
     setPresentation(false);
     const raw = location.hash.replace(/^#\/?/, '');
@@ -665,6 +682,7 @@
       else if (e.key === 'Escape') { if (document.body.classList.contains('vj-presenting')) { setPresentation(false); return; } closeMenu(); if (document.activeElement === $('#q')) $('#q').blur(); }
     });
     window.addEventListener('hashchange', route);
+    window.addEventListener('beforeunload',e=>{if(backlogDraft.size||backlogBusy){e.preventDefault();e.returnValue='';}});
   }
 
   function start() {

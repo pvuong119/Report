@@ -58,5 +58,15 @@
     "project": "texas-glass-door",
     "date": "2026-12-14",
     "private": true
+  },
+  {
+    "text": "TGD: Câu \"among the thickest and heaviest in the industry\" cạnh thông số 12-gauge ở trang Door Specifications nên xem lại vì có thể bị khách bắt bẻ. Cần sếp hoặc người duyệt nội dung quyết định.",
+    "project": "texas-glass-door",
+    "date": "2026-12-14",
+    "private": true,
+    "url": "https://texasglassdoor.com/pages/about-us-1",
+    "targetText": "among the thickest and heaviest in the industry",
+    "details": "Mục Galvanized Steel Construction: kiểm tra câu so sánh với ngành, trình người duyệt quyết định giữ hoặc thay bằng mô tả kỹ thuật có căn cứ. Không thay đổi nội dung live khi chưa được duyệt.",
+    "result": ""
   }
 ]

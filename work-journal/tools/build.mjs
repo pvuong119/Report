@@ -191,7 +191,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
       items.set(key, {
         id: 'bl-' + crypto.createHash('sha1').update(key).digest('hex').slice(0, 8), key,
         text: m.text, project: m.project || '', firstSeen: m.date, lastSeen: m.date,
-        status: m.status === 'done' ? 'done' : 'open', resolved: m.resolved || '', source: '',
+        status: m.status === 'done' ? 'done' : 'open', resolved: m.resolved || '', source: '', url:m.url||'', targetText:m.targetText||'', details:m.details||'', result:m.result||'',
       });
     }
   }
@@ -229,6 +229,7 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     if(typeof v.text==='string'&&v.text.trim())b.text=v.text;
     if(typeof v.project==='string')b.project=v.project;
     b.note=typeof v.note==='string'?v.note:'';
+    for(const k of ['url','targetText','details','result'])b[k]=typeof v[k]==='string'?v[k]:typeof b[k]==='string'?b[k]:'';
     b.archived=v.archived===true;
     b.updated=v.updated||'';
   }
@@ -273,7 +274,13 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
         const k=keyOf(v.text);if(known.has(k))continue;known.add(k);
         const category=v.phase==='done'?'done':v.phase==='doing'?'doing':'issues';
         const label=category==='issues'?(v.phase==='blocked'?'Bị chặn: ':'Thêm / cập nhật công việc: '):'';
-        groups[category].push(label+safe(v.text));
+        const ref=[...items.values()].find(b=>b.id===id);
+        const target=v.url||ref?.url||'', quote=v.targetText||ref?.targetText||'';
+        let link='';
+        try{const u=new URL(target);if(['http:','https:'].includes(u.protocol)){if(quote)u.hash=':~:text='+encodeURIComponent(quote).replace(/-/g,'%2D');link=' · [Mở vị trí]('+u.href.replace(/\)/g,'%29').replace(/\(/g,'%28')+')';}}catch{}
+        groups[category].push(label+safe(v.text)+link);
+        const detail=v.details||ref?.details||'', result=v.result||ref?.result||'';
+        if(detail||result)groups[category][groups[category].length-1]+=' — '+[detail&&'Cần làm: '+safe(detail),result&&'Kết quả: '+safe(result)].filter(Boolean).join(' · ');
       }
       if(!Object.values(groups).some(a=>a.length))continue;
       if(!report){

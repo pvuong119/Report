@@ -411,3 +411,22 @@ body[data-neo-page=dashboard] .neo-dash-panel:before,body[data-neo-page=dashboar
 @media(max-width:1150px){.wj-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.wj-kpi-grid{gap:7px}body[data-neo-page=dashboard] .wj-kpi-grid .neo-metric{padding:11px;min-height:130px}.wj-kpi-label>span:first-child{display:none}}
 }
+
+/* Explicit dashboard navigation and period status */
+@media screen {
+body[data-neo-page=dashboard] .wj-hero-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:none;width:min(400px,100%);padding:12px!important}
+.wj-hero-summary>a{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px;background:#ffffff0b;border:1px solid #ffffff30;border-radius:8px;text-decoration:none}
+.wj-hero-summary>a:hover{background:#ffffff20;text-decoration:none}
+.wj-hero-summary>a small{font:600 12px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.wj-hero-summary>a b{font:750 30px/1.15 system-ui,sans-serif}
+.wj-hero-summary>a span{font-size:12px}
+.wj-period-caption{display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center}
+.wj-period-caption small{font-size:12px;color:var(--mut);font-weight:500}
+#neo-now:disabled{opacity:.55;cursor:default}
+.neo-chart-day.wj-chart-link{display:flex;flex-direction:column;color:var(--tx);text-decoration:none;cursor:pointer;border:1px solid transparent;border-radius:8px;min-width:0;position:relative;z-index:2}
+.neo-chart-day.wj-chart-link:hover,.neo-chart-day.wj-chart-link:focus-visible{background:var(--ac-s);border-color:var(--ac);outline:none;text-decoration:none}
+.neo-chart-day.wj-chart-link small{color:var(--ac-t);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.neo-chart-day.wj-chart-link .neo-chart-bars{pointer-events:none}
+.neo-chart-day.wj-chart-no-report{opacity:.65}
+@media(max-width:760px){body[data-neo-page=dashboard] .wj-hero-summary{width:100%;margin-top:10px}.wj-period-caption small{font-size:11px}}
+}

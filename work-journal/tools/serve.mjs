@@ -47,13 +47,20 @@ http.createServer(async(req,res)=>{try{
  const item=all.find(b=>b.id===x.id), creating=x.create===true;
  if(creating?!!item||!x.id.startsWith('manual-'):!item)return json(res,409,{error:'Công việc đã thay đổi hoặc không tồn tại'});
  const text=x.text??item?.text, project=x.project??item?.project??'', note=x.note??item?.note??'';
+ const refs={};
+ for(const [k,limit] of Object.entries({url:2048,targetText:500,details:8000,result:8000})){
+   const value=x[k]??item?.[k]??'';
+   if(typeof value!=='string'||value.length>limit)return json(res,400,{error:'Thông tin tham chiếu không hợp lệ: '+k});
+   refs[k]=value.trim();
+ }
+ if(refs.url){try{const u=new URL(refs.url);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error();}catch{return json(res,400,{error:'URL phải bắt đầu bằng https:// hoặc http://'});}}
  const phase=x.phase??(x.status==='done'?'done':x.status==='open'?'todo':item?.phase||'todo');
  const priority=x.priority??item?.priority??'normal', deadline=x.deadline??item?.deadline??'';
  const archived=x.archived??item?.archived??false;
  if(typeof text!=='string'||!text.trim()||text.length>4000||typeof note!=='string'||note.length>8000||typeof project!=='string'||(project&&!catalog.projects.some(p=>p.id===project))||!['todo','doing','blocked','done'].includes(phase)||!['high','normal','low'].includes(priority)||typeof deadline!=='string'||(deadline&&!isDate(deadline))||typeof archived!=='boolean')return json(res,400,{error:'Kiểm tra nội dung, dự án, trạng thái và deadline'});
  const journal={...(obj[x.id]?.journal||{})};
- if(!archived&&(creating||phase!==item?.phase||text.trim()!==item?.text||project!==item?.project||note!==item?.note))journal[now]={text:text.trim(),project,phase,note};
- obj[x.id]={...obj[x.id],text:text.trim(),project,note,phase,priority,deadline,archived,status:phase==='done'?'done':'open',resolved:phase==='done'?(item?.resolved||now):'',updated:now,...(creating?{created:now}:{}),journal};
+ if(!archived&&(creating||phase!==item?.phase||text.trim()!==item?.text||project!==item?.project||note!==item?.note||Object.keys(refs).some(k=>refs[k]!==item?.[k])))journal[now]={text:text.trim(),project,phase,note,...refs};
+ obj[x.id]={...obj[x.id],...refs,text:text.trim(),project,note,phase,priority,deadline,archived,status:phase==='done'?'done':'open',resolved:phase==='done'?(item?.resolved||now):'',updated:now,...(creating?{created:now}:{}),journal};
  }
  fs.mkdirSync(path.dirname(state),{recursive:true});fs.writeFileSync(state+'.tmp',JSON.stringify(obj,null,2));fs.renameSync(state+'.tmp',state);
  return json(res,200,refresh());

@@ -235,6 +235,73 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     .sort((a,b)=>a.firstSeen.localeCompare(b.firstSeen)||a.text.localeCompare(b.text));
   const archivedBacklog = [...items.values()].filter(b=>b.archived).map(({key,...rest})=>rest);
 
+  // ---------- Nhật ký tự động: chỉ tổng hợp local, không sửa Markdown gốc ----------
+  if (!publicMode) {
+    const activity = new Map();
+    const add = (date, id, v) => {
+      if (!isDate(date) || !v || !v.text || !['done','doing','todo','blocked'].includes(v.phase)) return;
+      if (!activity.has(date)) activity.set(date,new Map());
+      activity.get(date).set(id,v);
+    };
+    // Explicit dates in the tracked backlog are legitimate creation/completion events.
+    if (fs.existsSync(manualPath)) for (const m of JSON.parse(read(manualPath))) {
+      if (!m.text || !isDate(m.date||'')) continue;
+      const id='bl-'+crypto.createHash('sha1').update(norm(stripMd(m.text))).digest('hex').slice(0,8);
+      add(m.date,id,{text:m.text,project:m.project,phase:'todo'});
+      if(m.status==='done' && isDate(m.resolved||'')) add(m.resolved,id,{text:m.text,project:m.project,phase:'done'});
+    }
+    for(const [id,v] of Object.entries(overrides)){
+      if(v.created) add(v.created,id,{text:v.text,project:v.project,phase:'todo'});
+      if(v.resolved && v.status==='done') add(v.resolved,id,{text:v.text,project:v.project,phase:'done'});
+      for(const [date,event] of Object.entries(v.journal||{})) add(date,id,event);
+    }
+    for(const [project,v] of Object.entries(projectState)) for(const [date,events] of Object.entries(v.journal||{}))
+      for(const [id,event] of Object.entries(events||{})) add(date,'project:'+project+':'+id,event);
+    const names={done:'Công việc đã hoàn thành',doing:'Công việc đang xử lý',issues:'Vấn đề tồn đọng'};
+    const aliases={done:DONE,doing:DOING,issues:ISSUES};
+    const keyOf=t=>norm(stripMd(t)).replace(/^(tgd|uco|texas glass door|usa cabinets outlet) /,'');
+    const safe=t=>String(t).replace(/[\r\n]+/g,' ').replace(/</g,'&lt;').replace(/>/g,'&gt;').trim();
+    for(const [date,events] of activity){
+      let report=daily.find(d=>d.date===date);
+      const raw=report?.body||'';
+      const secs=sections(raw);
+      const known=new Set(Object.values(aliases).flatMap(a=>itemsOf(secs,...a)).map(i=>keyOf(i.text)));
+      const groups={done:[],doing:[],issues:[]};const prj=new Set(report?.projects||[]);
+      for(const v of events.values()){
+        if(v.project && projectIds.has(v.project))prj.add(v.project);
+        const k=keyOf(v.text);if(known.has(k))continue;known.add(k);
+        const category=v.phase==='done'?'done':v.phase==='doing'?'doing':'issues';
+        const label=category==='issues'?(v.phase==='blocked'?'Bị chặn: ':'Thêm / cập nhật công việc: '):'';
+        groups[category].push(label+safe(v.text));
+      }
+      if(!Object.values(groups).some(a=>a.length))continue;
+      if(!report){
+        report={type:'daily',id:date,date,week:isoWeekKey(date),title:'Daily Report - '+dmy(date),projects:[],status:'doing',tags:[],summary:'',counts:{done:0,doing:0,issues:0},resolved:[],private:true,auto:true,body:'',path:''};
+        daily.push(report);
+      }
+      let body=raw;
+      if(!body)body='# Daily Report - '+dmy(date)+'\n\n> Tự tổng hợp từ các công việc đã lưu trong Work Journal.\n';
+      for(const [category,lines] of Object.entries(groups)){
+        if(!lines.length)continue;
+        const bullets=lines.map(t=>'- '+t).join('\n')+'\n';
+        const section=findSection(sections(body),...aliases[category]);
+        if(section){
+          const src=body.split(/\r?\n/);
+          const start=src.findIndex(line=>line.match(/^##\s+/)&&norm(line.replace(/^##\s+/,''))===section.key);
+          let end=src.findIndex((line,i)=>i>start&&/^##\s+/.test(line));
+          if(end<0)end=src.length;
+          src.splice(end,0,'',bullets.trimEnd(),'');
+          body=src.join('\n');
+        }else body=body.trimEnd()+'\n\n## '+names[category]+'\n'+bullets;
+        report.counts[category]+=lines.length;
+      }
+      report.body=body;report.projects=[...prj];report.autoActivity=groups;
+      report.status=report.counts.doing||report.counts.issues?'doing':'done';
+      if(!report.summary)report.summary=shorten(stripMd((groups.done[0]||groups.doing[0]||groups.issues[0]||'')));
+    }
+    daily.sort((a,b)=>a.date.localeCompare(b.date));
+  }
+
   // ---------- Báo cáo tuần ----------
   const weekly = [];
   for (const file of walk(path.join(ROOT, 'reports', 'weekly'))) {
@@ -283,6 +350,10 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     w.weekStats = {days:eligible.length,cutoff,opened:opened.length,solved:solved.length,carried:carried.length};
     w.status = w.counts.doing || w.counts.issues ? 'doing' : eligible.length ? 'done' : 'doing';
     w.projects = [...new Set([...w.projects,...eligible.flatMap(d=>d.projects)])];
+    if(!w.auto&&!publicMode){
+      const entries=eligible.filter(d=>d.autoActivity).flatMap(d=>Object.entries(d.autoActivity).flatMap(([kind,lines])=>lines.map(t=>'- **'+dm(d.date)+'** · '+({done:'Hoàn thành',doing:'Đang xử lý',issues:'Tồn đọng'}[kind])+': '+t)));
+      if(entries.length)w.body=w.body.trimEnd()+'\n\n## Hoạt động tự động trong tuần\n'+entries.join('\n')+'\n';
+    }
   }
 
 

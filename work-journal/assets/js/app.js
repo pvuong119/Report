@@ -198,7 +198,7 @@
       : `<b>${esc(r.date.slice(8))}</b><span>${esc(WD_SHORT[parse(r.date).getDay()])} · Th${esc(String(+r.date.slice(5, 7)))}</span>`;
     return `<a class="row" href="#/${r.type}/${esc(r.id)}">
       <div class="row-d">${left}</div>
-      <div class="row-m"><div class="row-t">${highlight(r.title, ts)}${r.auto ? ' ' + pill('s-auto', 'Tự gom') : ''} ${privBadge(r)}</div>
+      <div class="row-m"><div class="row-t">${highlight(r.title, ts)}${r.auto ? ' ' + pill('s-auto', 'Tự tổng hợp') : ''} ${privBadge(r)}</div>
         <div class="row-s">${highlight(r.summary || '', ts)}</div>
         <div class="chips">${chips(r.projects, true)}</div></div>
       <div class="row-r">${statusPill(r.status)}<span class="muted sm">${esc(counts(r.counts))}</span></div></a>`;
@@ -302,11 +302,14 @@
   }
 
   // ---------- Trang: danh sách báo cáo ----------
+  function collectionHero(title,description,eyebrow,theme,stats,action=''){
+    return `<header class="wj-collection-hero wj-collection-${theme}"><div class="wj-collection-art" aria-hidden="true"></div><div class="wj-collection-copy"><span class="wj-collection-kicker">${esc(eyebrow)}</span><h1>${esc(title)}</h1><p>${esc(description)}</p>${action}</div><div class="wj-collection-stats">${stats.map(([label,value])=>`<div><b>${esc(String(value))}</b><small>${esc(label)}</small></div>`).join('')}</div></header>`;
+  }
   function reportList(kind) {
     setActive(kind);
     const all = kind === 'daily' ? daily : weekly;
     const isD = kind === 'daily';
-    view(pageHead(isD ? 'Báo cáo ngày' : 'Báo cáo tuần', isD ? 'Nhật ký công việc theo ngày.' : 'Tổng kết, rà soát và giải quyết tồn đọng theo tuần.') + '<div id="fb"></div><div id="res"></div>');
+    view(collectionHero(isD?'Báo cáo ngày':'Báo cáo tuần',isD?'Theo dõi kết quả và nội dung công việc từng ngày.':'Tổng hợp kết quả, tiến độ và kế hoạch theo tuần.','NHẬT KÝ CÔNG VIỆC',isD?'daily':'weekly', [['Báo cáo',all.length],['Dự án liên quan',new Set(all.flatMap(r=>r.projects||[])).size]],localEdit?'<a class="btn wj-collection-action" href="#/editor?kind='+kind+'">＋ Soạn báo cáo</a>':'')+'<div id="fb"></div><div id="res" class="wj-report-collection"></div>');
     const f = F[kind];
     const draw = () => {
       const ts = terms(f.q);
@@ -314,7 +317,7 @@
         (!f.status || r.status === f.status) && hasAll(r, ts));
       $('#res').innerHTML = `<p class="count muted sm">${list.length} / ${all.length} báo cáo</p>` + (list.length
         ? grouped(list, r => r.date.slice(0, 7), k => 'Tháng ' + k.slice(5) + '/' + k.slice(0, 4), r => reportRow(r, f.q))
-        : empty(all.length ? 'Không có báo cáo khớp bộ lọc.' : `Chưa có báo cáo. Chạy <code>node tools/new.mjs ${isD ? 'daily' : 'weekly'}</code> rồi <code>node tools/build.mjs</code>.`));
+        : empty(all.length ? 'Không có báo cáo khớp bộ lọc.' : 'Chưa có báo cáo. Mở mục Soạn báo cáo để bắt đầu.'));
     };
     mountFilters($('#fb'), kind, isD ? ['q', 'time', 'project', 'status:daily'] : ['q', 'time', 'project'], draw);
     draw();
@@ -423,13 +426,17 @@
   }
 
   // ---------- Dự án ----------
-  function projectList() {
+  function projectList(){
     setActive('projects');
-    view(pageHead('Dự án', 'Tiến độ và kết quả triển khai từng dự án.',localEdit?'<a class="btn" href="#/projects/new">+ Tạo dự án</a>':'') + `<div class="cards">${WJ.projects.map(p => {
-      const rep = daily.filter(d => d.projects.includes(p.id)), ob = WJ.backlog.filter(b => b.project === p.id && b.status === 'open').length;
-      return `<a class="card pcard" href="#/projects/${esc(p.id)}"><div class="pc-h"><b>${esc(p.title)}</b>${pill('p-' + p.status, PSTATUS[p.status] || p.status)}${p.sample ? pill('s-auto', 'Mẫu') : ''}</div>
-        <p>${esc(p.summary)}</p>${p.deadline?`<p class="muted sm">Hạn: ${esc(dmy(p.deadline))}</p>`:''}${progress(p)}<div class="pc-f muted sm"><span>${rep.length} báo cáo ngày</span><span>${ob} tồn đọng</span><span>${rep[0] ? 'Gần nhất ' + dm(rep[0].date) : 'Chưa có báo cáo'}</span></div></a>`;
-    }).join('')}</div>`);
+    const all=WJ.projects, open=WJ.backlog.filter(b=>b.status==='open');
+    view(collectionHero('Dự án','Theo dõi tiến độ, báo cáo và công việc của từng dự án.','QUẢN LÝ DỰ ÁN','projects',[['Tổng dự án',all.length],['Đang triển khai',all.filter(p=>p.status==='active').length],['Hoàn tất',all.filter(p=>p.status==='done').length]],localEdit?'<a class="btn wj-collection-action" href="#/projects/new">＋ Tạo dự án</a>':'')+
+      '<div class="wj-collection-tools"><label>Tìm dự án<input type="search" id="pj-find" placeholder="Tên dự án…"></label><label>Trạng thái<select id="pj-filter"><option value="">Tất cả</option>'+Object.entries(PSTATUS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')+'</select></label></div><div id="pj-cards" class="wj-project-gallery"></div>');
+    const draw=()=>{const q=terms($('#pj-find').value),status=$('#pj-filter').value;
+      $('#pj-cards').innerHTML=all.filter(p=>(!status||p.status===status)&&(!q.length||hasAll(p,q))).map((p,i)=>{
+        const rep=daily.filter(d=>d.projects.includes(p.id)), ob=open.filter(b=>b.project===p.id).length;
+        return `<a class="wj-project-tile" data-palette="${i%4}" href="#/projects/${esc(p.id)}"><div class="wj-project-cover"><div class="wj-project-emblem" aria-hidden="true">${icon('projects')}</div><div>${pill('p-'+p.status,PSTATUS[p.status]||p.status)}${p.sample?pill('s-auto','Mẫu'):''}</div><h2>${esc(p.title)}</h2></div><div class="wj-project-info"><p>${esc(p.summary||'Chưa có mô tả.')}</p>${progress(p)}<div class="wj-project-numbers"><div><b>${rep.length}</b><small>Báo cáo</small></div><div><b>${ob}</b><small>Việc đang mở</small></div><div><b>${p.taskProgress?esc(String(p.taskProgress.done)+'/'+String(p.taskProgress.total)):'—'}</b><small>Tiến độ danh sách</small></div></div><footer><span>${p.deadline?'Hạn '+esc(dmy(p.deadline)):'Chưa đặt hạn'}</span><span>Xem dự án ↗</span></footer></div></a>`;
+      }).join('')||empty('Không có dự án phù hợp.');};
+    $('#pj-find').oninput=draw;$('#pj-filter').onchange=draw;draw();
   }
   function projectDoc(id) {
     const p = PROJ[id];
@@ -551,26 +558,21 @@
   }
 
   // ---------- Kho kiến thức ----------
-  function kbPage(cat) {
+  function kbPage(cat){
     setActive('kb');
-    if (cat && !CAT[cat] && !WJ.knowledge.some(k => k.category === cat)) return notFound('Không có chuyên mục ' + cat);
-    F.kb.category = cat || '';
-    const catsAll = [...new Set(Object.keys(CAT).concat(WJ.knowledge.map(k => k.category)))];
-    const cards = catsAll.map(c => { const n = WJ.knowledge.filter(k => k.category === c).length;
-      return `<a class="card ccard${F.kb.category === c ? ' on' : ''}" href="#/kb/${esc(c)}"><b>${esc(catName(c))}</b><small>${n ? n + ' tài liệu' : 'Chưa có tài liệu'}</small></a>`; }).join('');
-    view(pageHead('Kho kiến thức', cat ? 'Chuyên mục: ' + esc(catName(cat)) : 'Kiến thức, giải pháp, quy trình và tài liệu kỹ thuật.') +
-      `<div class="cards cats">${cards}</div><div id="fb"></div><div id="res"></div>`);
-    const f = F.kb;
-    const draw = () => {
-      const ts = terms(f.q);
-      const list = WJ.knowledge.filter(k => (!f.category || k.category === f.category) && (!f.tag || k.tags.includes(f.tag)) && hasAll(k, ts));
-      $('#res').innerHTML = `<p class="count muted sm">${list.length} tài liệu</p>` + (list.length ? list.map(k => `<a class="row kb" href="#/kb/${esc(k.id)}">
-        <div class="row-m"><div class="row-t">${highlight(k.title, ts)} ${privBadge(k)}</div><div class="row-s">${highlight(k.summary || '', ts)}</div>
-        <div class="chips"><span class="chip cat">${esc(catName(k.category))}</span>${tagChips(k.tags)}</div></div>
-        <div class="row-r muted sm">Cập nhật ${esc(dmy(k.updated))}</div></a>`).join('') : empty('Chưa có tài liệu khớp. Tạo mới: <code>node tools/new.mjs kb &lt;chuyên-mục&gt; &lt;tên-file&gt; "Tiêu đề"</code>.'));
+    if(cat&&!CAT[cat]&&!WJ.knowledge.some(k=>k.category===cat))return notFound('Không có chuyên mục '+cat);
+    F.kb.category=cat||'';
+    const catsAll=[...new Set(Object.keys(CAT).concat(WJ.knowledge.map(k=>k.category)))];
+    const glyph=['⌘','◇','▤','↔','⚙','↗','▧'];
+    const categories=[['','Tất cả tài liệu',WJ.knowledge.length],...catsAll.map(c=>[c,catName(c),WJ.knowledge.filter(k=>k.category===c).length])];
+    const cards=categories.map(([c,label,n],i)=>`<a class="wj-library-category ${(cat||'')===c?'on':''}" data-palette="${i%4}" href="#/kb${c?'/'+esc(c):''}"><span class="wj-library-symbol" aria-hidden="true">${glyph[i%glyph.length]}</span><span><b>${esc(label)}</b><small>${n} tài liệu</small></span></a>`).join('');
+    view(collectionHero('Kho kiến thức','Kiến thức, giải pháp, quy trình và tài liệu kỹ thuật.','THƯ VIỆN TÀI LIỆU','library',[['Tài liệu',WJ.knowledge.length],['Chuyên mục',catsAll.length]])+
+      '<div class="wj-library-layout"><aside class="wj-library-nav"><h2>Chuyên mục</h2>'+cards+'</aside><div class="wj-library-main"><div id="fb"></div><div id="res"></div></div></div>');
+    const f=F.kb;
+    const draw=()=>{const ts=terms(f.q);const list=WJ.knowledge.filter(k=>(!f.category||k.category===f.category)&&(!f.tag||k.tags.includes(f.tag))&&hasAll(k,ts));
+      $('#res').innerHTML=`<div class="wj-collection-result"><h2>${esc(f.category?catName(f.category):'Tất cả tài liệu')}</h2><span>${list.length} tài liệu</span></div>`+(list.length?'<div class="wj-library-gallery">'+list.map((k,i)=>`<a class="wj-library-book" data-palette="${catsAll.indexOf(k.category)%4}" href="#/kb/${esc(k.id)}"><div class="wj-book-cover"><span aria-hidden="true">${icon('kb')}</span><small>${esc(catName(k.category))}</small></div><div class="wj-book-body"><div class="wj-book-heading">${highlight(k.title,ts)} ${privBadge(k)}</div><p>${highlight(k.summary||'Chưa có mô tả.',ts)}</p><div class="chips">${tagChips(k.tags)}</div><footer><span>${k.updated?'Cập nhật '+esc(dmy(k.updated)):''}</span><span>Đọc tài liệu ↗</span></footer></div></a>`).join('')+'</div>':empty('Không có tài liệu phù hợp.'));
     };
-    mountFilters($('#fb'), 'kb', cat ? ['q', 'tag'] : ['q', 'category', 'tag'], draw);
-    draw();
+    mountFilters($('#fb'),'kb',['q','tag'],draw);draw();
   }
   function kbDoc(cat, slug, q) {
     setActive('kb');
@@ -587,27 +589,17 @@
   }
 
   // ---------- Lịch sử cập nhật ----------
-  function changelogHtml(list) {
-    const byDate = {};
-    list.forEach(c => { (byDate[c.date + '|' + c.version] = byDate[c.date + '|' + c.version] || []).push(c); });
-    return Object.keys(byDate).sort().reverse().map(k => {
-      const [d, v] = k.split('|');
-      return `<section class="cl"><h2 class="grp">${esc(dmy(d))}${v ? ' ' + pill('s-auto', v) : ''}</h2><ul class="clist">${byDate[k].map(c =>
-        `<li>${pill('t-' + c.type, CTYPE[c.type])}<span>${MD.inline(c.text)}${c.project ? ' ' + chips([c.project]) : ''}</span></li>`).join('')}</ul></section>`;
-    }).join('');
+  function changelogHtml(list){
+    const byDate={};list.forEach(c=>(byDate[c.date+'|'+(c.version||'')]=byDate[c.date+'|'+(c.version||'')]||[]).push(c));
+    return '<div class="wj-release-timeline">'+Object.keys(byDate).sort().reverse().map(k=>{const [date,version]=k.split('|');return `<section class="wj-release-group"><header><span class="wj-release-dot"></span><div><h2>${esc(dmy(date))}</h2><small>${byDate[k].length} thay đổi</small></div>${version?pill('s-auto',version):''}</header><div class="wj-release-entries">${byDate[k].map(c=>`<article class="wj-release-entry" data-type="${esc(c.type)}"><div class="wj-release-type">${pill('t-'+c.type,CTYPE[c.type]||'Khác')}</div><div class="wj-release-copy"><div>${MD.inline(c.text)}</div>${c.project?'<div class="chips">'+chips([c.project])+'</div>':''}</div></article>`).join('')}</div></section>`;}).join('')+'</div>';
   }
-  function changelogPage() {
+  function changelogPage(){
     setActive('changelog');
-    view(pageHead('Lịch sử cập nhật', 'Lịch sử thay đổi, sửa lỗi và nâng cấp. Thêm bằng <code>node tools/new.mjs log "[fixed @dự-án] nội dung"</code>.') + '<div id="fb"></div><div id="res"></div>');
-    const f = F.changelog;
-    const draw = () => {
-      const ts = terms(f.q);
-      const list = WJ.changelog.filter(c => timeOk(c.date, f) && (!f.project || c.project === f.project) && (!f.type || c.type === f.type) &&
-        (!ts.length || ts.every(t => fold(c.text.normalize('NFC')).includes(t))));
-      $('#res').innerHTML = `<p class="count muted sm">${list.length} mục</p>` + (list.length ? changelogHtml(list) : empty('Không có mục khớp bộ lọc.'));
-    };
-    mountFilters($('#fb'), 'changelog', ['q', 'time', 'project', 'type'], draw);
-    draw();
+    const all=WJ.changelog;
+    view(collectionHero('Lịch sử cập nhật','Theo dõi các thay đổi, bản sửa lỗi và cải tiến theo thời gian.','NHẬT KÝ THAY ĐỔI','history',[['Thay đổi',all.length],['Thêm mới',all.filter(c=>c.type==='added').length],['Sửa lỗi',all.filter(c=>c.type==='fixed').length],['Nâng cấp',all.filter(c=>c.type==='improved').length]])+'<div id="fb"></div><div id="res"></div>');
+    const f=F.changelog;const draw=()=>{const ts=terms(f.q);const list=all.filter(c=>timeOk(c.date,f)&&(!f.project||c.project===f.project)&&(!f.type||c.type===f.type)&&(!ts.length||ts.every(t=>fold(c.text.normalize('NFC')).includes(t))));
+      $('#res').innerHTML='<div class="wj-collection-result"><h2>Dòng thời gian</h2><span>'+list.length+' thay đổi</span></div>'+(list.length?changelogHtml(list):empty('Không có thay đổi phù hợp.'));
+    };mountFilters($('#fb'),'changelog',['q','time','project','type'],draw);draw();
   }
 
   // ---------- Tìm kiếm ----------

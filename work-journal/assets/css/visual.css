@@ -193,3 +193,77 @@ body[data-neo-page=dashboard]:not(.vj-presenting) #view{max-width:1600px;padding
 @media(prefers-reduced-motion:reduce){.neo-illustration{animation:none!important}}
 @media(max-width:760px){.neo-illustration{left:10%;opacity:.45}.neo-fantasy-hero .neo-hero-content{max-width:none}.neo-fantasy-hero{padding-bottom:50px}.neo-fantasy-hero .neo-hero-progress{max-width:260px}.neo-art-controls{bottom:12px}}
 }
+
+/* Work Journal — Vietnamese typography and professional interface labels.
+   Keep existing illustration preferences and motion settings. */
+@media screen {
+  :root {
+    --font: "Segoe UI", system-ui, Arial, sans-serif;
+    --wj-heading-font: "Segoe UI", system-ui, Arial, sans-serif;
+  }
+  .brand b, .page-h h1, .neo-hero h1, .neo-fantasy-hero h1,
+  .neo-dash-panel > header h2, .neo-mission header h2, .neo-metric b,
+  .neo-hero-progress b, .stat b, .doc-h h1 {
+    font-family: var(--wj-heading-font) !important;
+    letter-spacing: normal !important;
+    font-kerning: normal;
+    font-variant-ligatures: none;
+    font-feature-settings: normal;
+    word-spacing: normal;
+  }
+  .neo-fantasy-hero h1, .neo-hero h1 {
+    font-size: clamp(27px, 3vw, 42px);
+    font-weight: 650;
+    line-height: 1.32;
+    padding-block: 3px;
+    overflow-wrap: break-word;
+    word-break: normal;
+    text-wrap: wrap;
+  }
+  .neo-fantasy-hero .neo-hero-content { text-shadow: none; }
+  .neo-fantasy-hero h1, .neo-fantasy-hero p, .neo-fantasy-hero .neo-kicker {
+    text-shadow: 0 1px 4px #101021aa;
+  }
+  .neo-hero .btn, .neo-hero .btn * {
+    text-shadow: none !important;
+    filter: none;
+    font-family: var(--font);
+    letter-spacing: normal;
+  }
+  .neo-kicker, .neo-hero-progress small, .neo-mission header small,
+  #sb .sb-sec, .neo-reward strong, .stat span {
+    letter-spacing: .025em;
+    line-height: 1.55;
+  }
+  .neo-metric b, .neo-hero-progress b, .stat b {
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+  }
+  .neo-dash-panel > header h2, .neo-mission header h2 {
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.5;
+  }
+  .neo-quest-text, .neo-dash-row b, .neo-project-row b {
+    font-family: var(--font);
+    line-height: 1.6;
+    letter-spacing: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  #sb .brand b { font-size: 16px; font-weight: 700; }
+  #sb .brand small { font-size: 11px; white-space: normal; line-height: 1.5; }
+  .wj-brand-logo {
+    background: linear-gradient(145deg,#8478ce,#51428c);
+    border: 1px solid #b7a9ed77;
+    border-radius: 10px;
+    color: white;
+  }
+  .neo-hero { min-height: 210px; padding-block: 24px; }
+  .neo-board { min-height: 160px; }
+  .neo-fantasy-hero { min-height: 220px; }
+  @media(max-width:600px) {
+    .neo-hero { min-height: 0; padding-block: 22px; }
+    .neo-fantasy-hero { padding-bottom: 50px; }
+  }
+}

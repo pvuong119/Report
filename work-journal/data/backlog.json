@@ -1,4 +1,60 @@
 [
-  { "text": "TGD: Test submit thật form Trade sau khi bỏ trường License/EIN", "project": "texas-glass-door", "date": "2026-12-12", "private": true },
-  { "text": "TGD: Thiết lập Script Property TGD_V5_TURNSTILE_FORMS cho Apps Script", "project": "texas-glass-door", "date": "2026-12-12", "private": true }
+  {
+    "text": "TGD: Test submit thật form Trade sau khi bỏ trường License/EIN",
+    "project": "texas-glass-door",
+    "date": "2026-12-12",
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-14"
+  },
+  {
+    "text": "TGD: Thiết lập Script Property TGD_V5_TURNSTILE_FORMS cho Apps Script",
+    "project": "texas-glass-door",
+    "date": "2026-12-12",
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-14"
+  },
+  {
+    "text": "TGD: Validate fix lỗi 404 trên Google Search Console",
+    "project": "texas-glass-door",
+    "date": "2026-12-14",
+    "private": true
+  },
+  {
+    "text": "TGD: Thiết kế giao diện Giáng sinh trang chủ, preview desktop và mobile",
+    "project": "texas-glass-door",
+    "date": "2026-12-14",
+    "private": true
+  },
+  {
+    "text": "TGD: Rà soát và cập nhật thông số Gauge trên sản phẩm và bài blog theo thông số đã xác nhận",
+    "project": "texas-glass-door",
+    "date": "2026-12-14",
+    "private": true
+  },
+  {
+    "text": "TGD: Thiết kế giao diện bài test tiếng Anh và kiểm tra mobile, hiệu năng",
+    "project": "texas-glass-door",
+    "date": "2026-12-14",
+    "private": true
+  },
+  {
+    "text": "UCO: Thiết kế giao diện bài test tiếng Anh và kiểm tra mobile, hiệu năng",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-14",
+    "private": true
+  },
+  {
+    "text": "TGD: Xác nhận nhận email Google Workspace",
+    "project": "texas-glass-door",
+    "date": "2026-12-14",
+    "private": true
+  },
+  {
+    "text": "TGD: Rà soát và sao lưu Shopify Theme",
+    "project": "texas-glass-door",
+    "date": "2026-12-14",
+    "private": true
+  }
 ]

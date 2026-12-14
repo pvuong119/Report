@@ -14,7 +14,7 @@ http.createServer(async(req,res)=>{try{
  const u=new URL(req.url,origin);
  if(u.pathname.startsWith('/api/')){
  if(req.method!=='POST'||req.headers.origin!==origin||!String(req.headers['content-type']).startsWith('application/json'))return json(res,403,{error:'Chỉ cho phép thao tác từ Work Journal local'});
- let raw='';for await(const c of req){raw+=c;if(raw.length>100000)return json(res,413,{error:'Dữ liệu quá lớn'});}
+ let raw='';for await(const c of req){raw+=c;if(raw.length>2000000)return json(res,413,{error:'Dữ liệu quá lớn'});}
  const v=JSON.parse(raw||'{}');
  if(u.pathname==='/api/rebuild')return json(res,200,refresh());
  if(u.pathname==='/api/project'){
@@ -29,11 +29,24 @@ http.createServer(async(req,res)=>{try{
  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.tmp',JSON.stringify(obj,null,2));fs.renameSync(file+'.tmp',file);
  return json(res,200,refresh());
  }
- if(u.pathname==='/api/backlog'){
- const item=refresh().backlog.find(b=>b.id===v.id);if(!item)return json(res,404,{error:'Không tìm thấy tồn đọng'});
- if(!['open','done'].includes(v.status)||!['high','normal','low'].includes(v.priority)||(v.deadline&&!isDate(v.deadline)))return json(res,400,{error:'Thông tin không hợp lệ'});
+ if(u.pathname==='/api/backlog'||u.pathname==='/api/backlog/bulk'){
+ const catalog=refresh(), all=[...catalog.backlog,...(catalog.archivedBacklog||[])];
+ const changes=u.pathname.endsWith('/bulk')?v.changes:[v];
+ if(!Array.isArray(changes)||!changes.length||changes.length>500)return json(res,400,{error:'Danh sách thay đổi không hợp lệ'});
  const obj=fs.existsSync(state)?JSON.parse(fs.readFileSync(state,'utf8')):{};
- obj[item.id]={status:v.status,priority:v.priority,deadline:v.deadline||'',resolved:v.status==='done'?(item.resolved||ymd(new Date())):''};
+ const seen=new Set(), now=ymd(new Date());
+ for(const x of changes){
+ if(!x||typeof x.id!=='string'||! /^(?:bl-[a-f0-9]{8}|manual-[a-f0-9-]{36})$/.test(x.id)||seen.has(x.id))return json(res,400,{error:'Mã công việc không hợp lệ'});
+ seen.add(x.id);
+ const item=all.find(b=>b.id===x.id), creating=x.create===true;
+ if(creating?!!item||!x.id.startsWith('manual-'):!item)return json(res,409,{error:'Công việc đã thay đổi hoặc không tồn tại'});
+ const text=x.text??item?.text, project=x.project??item?.project??'', note=x.note??item?.note??'';
+ const phase=x.phase??(x.status==='done'?'done':x.status==='open'?'todo':item?.phase||'todo');
+ const priority=x.priority??item?.priority??'normal', deadline=x.deadline??item?.deadline??'';
+ const archived=x.archived??item?.archived??false;
+ if(typeof text!=='string'||!text.trim()||text.length>4000||typeof note!=='string'||note.length>8000||typeof project!=='string'||(project&&!catalog.projects.some(p=>p.id===project))||!['todo','doing','blocked','done'].includes(phase)||!['high','normal','low'].includes(priority)||typeof deadline!=='string'||(deadline&&!isDate(deadline))||typeof archived!=='boolean')return json(res,400,{error:'Kiểm tra nội dung, dự án, trạng thái và deadline'});
+ obj[x.id]={...obj[x.id],text:text.trim(),project,note,phase,priority,deadline,archived,status:phase==='done'?'done':'open',resolved:phase==='done'?(item?.resolved||now):'',updated:now,...(creating?{created:now}:{})};
+ }
  fs.mkdirSync(path.dirname(state),{recursive:true});fs.writeFileSync(state+'.tmp',JSON.stringify(obj,null,2));fs.renameSync(state+'.tmp',state);
  return json(res,200,refresh());
  }

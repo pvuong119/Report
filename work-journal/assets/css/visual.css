@@ -322,3 +322,28 @@ body[data-neo-page=dashboard] .neo-period{margin-bottom:12px}
 @media(max-width:1200px){.wj-dashboard-columns{grid-template-columns:repeat(2,minmax(0,1fr))}.wj-dashboard-column:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
 @media(max-width:760px){.wj-dashboard-columns{grid-template-columns:1fr}.wj-dashboard-column:last-child{grid-column:auto;display:flex}.wj-chart-summary>div{padding:6px}.wj-chart-summary small{font-size:10px}.wj-dashboard-column .neo-dash-panel{padding:12px}}
 }
+
+/* Shared dropdown — Work Journal */
+@media screen {
+.wj-select-shell{position:relative;display:block;min-width:0;width:100%;max-width:100%}
+.wj-select-shell select.wj-select-native{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;pointer-events:none!important;overflow:hidden!important;clip-path:inset(50%)}
+.wj-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;min-height:42px;padding:9px 12px;background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:11px;font:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer;box-shadow:0 2px 6px #24203908;transition:border-color .18s,background .18s,box-shadow .18s}
+.wj-select-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wj-select-arrow{width:9px;height:9px;flex:none;border-bottom:1.6px solid var(--mut);border-right:1.6px solid var(--mut);transform:translateY(-2px) rotate(45deg);margin-right:3px;transition:transform .18s}
+.wj-select-trigger:hover:not(:disabled){border-color:var(--ac);background:color-mix(in srgb,var(--panel) 85%,var(--ac-s))}
+.wj-select-trigger:focus-visible,.wj-select-trigger[aria-expanded=true]{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 17%,transparent)}
+.wj-select-trigger[aria-expanded=true] .wj-select-arrow{transform:translateY(2px) rotate(225deg);border-color:var(--ac)}
+.wj-select-trigger:disabled{opacity:.5;cursor:not-allowed}
+.wj-select-popup{position:fixed;z-index:3000;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:5px;background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:13px;box-shadow:0 12px 36px #17132c35,0 3px 9px #17132c15;animation:wj-select-appear .14s ease-out;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+.wj-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:8px 11px;border-radius:8px;font-size:13px;line-height:1.5;cursor:pointer;user-select:none;color:var(--tx)}
+.wj-select-option>span:first-child{min-width:0;overflow-wrap:anywhere}
+.wj-select-option[aria-selected=true]{background:var(--ac-s);color:var(--ac-t);font-weight:650}
+.wj-select-option:hover,.wj-select-option.wj-option-focus{background:color-mix(in srgb,var(--ac-s) 75%,var(--panel));outline:1px solid color-mix(in srgb,var(--ac) 24%,transparent);outline-offset:-1px}
+.wj-select-check{flex:none;opacity:0;font-size:15px;color:var(--ac-t)}
+.wj-select-option[aria-selected=true] .wj-select-check{opacity:1}
+.fbar .fld,.wj-bl-fields .vjb-field,.wj-bl-filter-grid .vjb-field{min-width:0}
+.wj-kanban-task .wj-select-trigger{min-height:32px;font-size:12px;padding:6px 9px}
+@keyframes wj-select-appear{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+[data-neo-motion=off] .wj-select-popup{animation:none}
+@media(prefers-reduced-motion:reduce){.wj-select-popup{animation:none}.wj-select-trigger,.wj-select-arrow{transition:none}}
+}

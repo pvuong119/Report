@@ -1,4 +1,4 @@
-// Work Journal & Knowledge Base — giao diện chung, đọc dữ liệu từ data/index.js
+// Work Journal & Kho kiến thức — giao diện chung, đọc dữ liệu từ data/index.js
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
@@ -215,29 +215,30 @@
 
   // ---------- Điều hướng & khung ----------
   const NAV = [
-    ['today','daily','Today'], ['', 'dashboard', 'Dashboard'], ['daily', 'daily', 'Daily Report'], ['weekly', 'weekly', 'Weekly Report'],
-    ['projects', 'projects', 'Projects'], ['backlog', 'backlog', 'Task Manager'], ['kb', 'kb', 'Knowledge Base'], ['changelog', 'changelog', 'Changelog'], ['editor', 'daily', 'Soạn báo cáo'], ['builder', 'projects', 'Visual Builder'],
+    ['today','daily','Công việc hôm nay'], ['', 'dashboard', 'Tổng quan'], ['backlog','backlog','Quản lý công việc'], ['projects','projects','Dự án'],
+    ['daily','daily','Báo cáo ngày'], ['weekly','weekly','Báo cáo tuần'], ['editor','daily','Soạn báo cáo'], ['builder','projects','Tạo báo cáo trực quan'],
+    ['kb','kb','Kho kiến thức'], ['changelog','changelog','Lịch sử cập nhật']
   ];
   function buildSidebar() {
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
     const cfg = WJ.config || {};
     $('#sb').innerHTML = `
-      <a class="brand" href="#/"><span class="logo">${icon('kb')}</span><span><b>${esc(cfg.title || 'Work Journal')}</b><small>${esc(cfg.subtitle || '')}</small></span></a>
-      <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label]) =>
-        `<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
+      <a class="brand" href="#/"><span class="logo">${icon('kb')}</span><span><b>${esc(cfg.title || 'Work Journal')}</b><small>${esc('Nhật ký & quản lý công việc')}</small></span></a>
+      <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label],idx) =>
+        `${[0,4,8].includes(idx)?'<div class="sb-sec">'+({0:'Không gian làm việc',4:'Báo cáo',8:'Tài nguyên'}[idx])+'</div>':''}<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
       ${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}<div class="sb-sec">Dự án</div>
       <nav class="pnav" aria-label="Dự án">${WJ.projects.map(p => `<a href="#/projects/${esc(p.id)}" data-pn="${esc(p.id)}"><i class="dot ${esc(p.status)}"></i><span>${esc(p.title)}</span></a>`).join('')}</nav>
       <div class="sb-foot"><button type="button" class="btn ghost" data-act="theme" title="Đổi giao diện sáng/tối">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}<span>Giao diện</span></button>
-        <small>${WJ.publicMode ? 'Bản public · ' : ''}Cập nhật ${esc(new Date(WJ.generated).toLocaleString('vi-VN'))}</small></div>`;
+        <small>${WJ.publicMode ? 'Bản công khai · ' : ''}Cập nhật ${esc(new Date(WJ.generated).toLocaleString('vi-VN'))}</small></div>`;
   }
   function setActive(nav, pid) {
     $$('#sb [data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
     $$('#sb [data-pn]').forEach(a => a.classList.toggle('on', a.dataset.pn === pid));
   }
-  const view = html => { $('#view').onchange=null; $('#view').innerHTML = html; };
+  const view = html => { const el=$('#view');el.onchange=null;el.innerHTML=html;el.classList.remove('wj-enter');void el.offsetWidth;el.classList.add('wj-enter'); };
   const crumbs = list => `<nav class="crumbs">${list.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join('<i>/</i>')}</nav>`;
 
-  // ---------- Trang: Dashboard ----------
+  // ---------- Trang: Tổng quan ----------
   function carryoverPanel(open, start, t) {
     const carry=open.filter(b=>b.firstSeen<start);
     const overdue=carry.filter(b=>b.deadline&&b.deadline<t);
@@ -246,7 +247,7 @@
     const rank=b=>b.deadline&&b.deadline<t?0:b.priority==='high'?1:b.deadline&&b.deadline<=addDays(start,6)?2:3;
     carry.sort((a,b)=>rank(a)-rank(b)||(a.deadline||'9999').localeCompare(b.deadline||'9999')||a.firstSeen.localeCompare(b.firstSeen));
     const rows=carry.map(b=>`<div class="wj-carry-row"><div class="wj-carry-copy"><b>${esc(MD.plain(b.text))}</b><small>${esc(b.project?pName(b.project):'Chưa gán dự án')} · Từ ${esc(dmy(b.firstSeen))} · ${esc(ageText(b))}</small><span class="wj-carry-tags">${b.deadline&&b.deadline<t?'<span class="wj-late">Quá hạn</span>':''}${b.priority==='high'?'<span>Ưu tiên cao</span>':''}${b.deadline?'<span>Hạn '+esc(dmy(b.deadline))+'</span>':'<span>Chưa đặt hạn</span>'}</span></div><div class="wj-carry-actions"><a class="btn" href="#/backlog?carry=1&task=${encodeURIComponent(b.id)}">Cập nhật</a>${b.source?`<a class="more" href="#/daily/${esc(b.source)}">Báo cáo gốc</a>`:''}</div></div>`);
-    return `<section class="card wj-carry"><div class="wj-section-head"><h2>Việc chuyển tiếp từ tuần trước</h2><a class="btn" href="#/backlog?carry=1">Xem tất cả / cập nhật</a></div><p class="muted sm">Các việc chưa hoàn thành từ trước ${esc(dmy(start))} tự động chuyển tiếp. Không cần nhập lại báo cáo.</p><div class="wj-carry-stats"><div><strong>${carry.length}</strong><span>Còn phải xử lý</span></div><div><strong>${overdue.length}</strong><span>Quá hạn</span></div><div><strong>${due.length}</strong><span>Đến hạn tuần này</span></div><div><strong>${unset.length}</strong><span>Chưa đặt hạn</span></div></div>${carry.length?`<p class="wj-carry-suggestion">${overdue.length?'Xử lý việc quá hạn trước. ':''}${unset.length?'Rà soát và đặt deadline cho '+unset.length+' việc chưa có hạn. ':''}Cập nhật trạng thái khi hoàn thành hoặc thay đổi kế hoạch.</p>${rows.slice(0,3).join('')}${rows.length>3?`<details class="wj-carry-more"><summary>Xem thêm ${rows.length-3} việc chuyển tiếp</summary>${rows.slice(3).join('')}</details>`:''}`:empty('Không còn việc tồn đọng từ các tuần trước.')}</section>`;
+    return `<section class="card wj-carry"><div class="wj-section-head"><h2>Việc chuyển tiếp từ tuần trước</h2><a class="btn" href="#/backlog?carry=1">Xem tất cả / cập nhật</a></div><p class="muted sm">Các việc chưa hoàn thành từ trước ${esc(dmy(start))} tự động chuyển tiếp. Không cần nhập lại báo cáo.</p><div class="wj-carry-stats"><div><strong>${carry.length}</strong><span>Còn phải xử lý</span></div><div><strong>${overdue.length}</strong><span>Quá hạn</span></div><div><strong>${due.length}</strong><span>Đến hạn tuần này</span></div><div><strong>${unset.length}</strong><span>Chưa đặt hạn</span></div></div>${carry.length?`<p class="wj-carry-suggestion">${overdue.length?'Xử lý việc quá hạn trước. ':''}${unset.length?'Rà soát và đặt hạn hoàn thành cho '+unset.length+' việc chưa có hạn. ':''}Cập nhật trạng thái khi hoàn thành hoặc thay đổi kế hoạch.</p>${rows.slice(0,3).join('')}${rows.length>3?`<details class="wj-carry-more"><summary>Xem thêm ${rows.length-3} việc chuyển tiếp</summary>${rows.slice(3).join('')}</details>`:''}`:empty('Không còn việc tồn đọng từ các tuần trước.')}</section>`;
   }
   function dashboard() {
     setActive('');
@@ -262,8 +263,8 @@
       <section class="stats">${stat('Việc đã hoàn thành',sum('done'),weekD.length+' ngày có báo cáo','#/daily')}${stat('Đang xử lý',sum('doing'),'Lượt công việc ghi trong tuần','#/daily')}${stat('Tồn đọng đang mở',open.length,open.filter(b=>b.deadline&&b.deadline<t).length+' quá hạn','#/backlog')}${stat('Dự án đang chạy',active.length,WJ.projects.length+' dự án','#/projects')}</section>
       ${carryoverPanel(open,r.start,t)}
       <section class="card"><h2>Công việc hoàn thành trong tuần</h2><div class="wj-week-chart">${data.map(({date,d})=>`<div class="wj-week-col"><span>${d?d.counts.done:'—'}</span><div class="wj-week-track"><i style="height:${d?100*d.counts.done/max:0}%"></i></div>${d?`<a href="#/daily/${esc(d.id)}">${dm(date)}</a>`:`<span>${dm(date)}</span>`}<small>${WD_SHORT[parse(date).getDay()]}</small></div>`).join('')}</div><p class="muted sm">Đếm dòng công việc đã hoàn thành trong báo cáo ngày; — là chưa có báo cáo, không phải 0.</p></section>
-      <div class="grid2"><section class="card"><h2>Tiến độ dự án</h2>${WJ.projects.map(p=>`<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b><small>${p.taskProgress?esc(p.taskProgress.done+' / '+p.taskProgress.total+' checklist'): 'Chưa có checklist'}</small></div>${progress(p)}</a>`).join('')}</section>
-      <section class="card"><h2>Cần ưu tiên</h2>${open.length?'<ul class="mini">'+open.slice(0,3).map(b=>`<li><span>${esc(MD.plain(b.text).slice(0,130))}</span><em>${b.priority==='high'?'Cao · ':''}${esc(b.deadline?dmy(b.deadline):ageText(b))}</em></li>`).join('')+'</ul><a class="more" href="#/backlog">Mở Backlog</a>':empty('Không còn tồn đọng.')}</section></div>
+      <div class="grid2"><section class="card"><h2>Tiến độ dự án</h2>${WJ.projects.map(p=>`<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b><small>${p.taskProgress?esc(p.taskProgress.done+' / '+p.taskProgress.total+' công việc'): 'Chưa có công việc'}</small></div>${progress(p)}</a>`).join('')}</section>
+      <section class="card"><h2>Cần ưu tiên</h2>${open.length?'<ul class="mini">'+open.slice(0,3).map(b=>`<li><span>${esc(MD.plain(b.text).slice(0,130))}</span><em>${b.priority==='high'?'Cao · ':''}${esc(b.deadline?dmy(b.deadline):ageText(b))}</em></li>`).join('')+'</ul><a class="more" href="#/backlog">Mở danh sách công việc</a>':empty('Không còn tồn đọng.')}</section></div>
       <section class="card"><h2>Điều hướng nhanh</h2><div class="vjb-actions"><a class="btn" href="#/daily">Báo cáo ngày</a><a class="btn" href="#/weekly">Báo cáo tuần</a><a class="btn" href="#/kb">Tài liệu kỹ thuật</a></div></section>`);
   }
   function progress(p) {
@@ -276,7 +277,7 @@
     setActive(kind);
     const all = kind === 'daily' ? daily : weekly;
     const isD = kind === 'daily';
-    view(pageHead(isD ? 'Daily Report' : 'Weekly Report', isD ? 'Nhật ký công việc theo ngày.' : 'Tổng kết, rà soát và giải quyết tồn đọng theo tuần.') + '<div id="fb"></div><div id="res"></div>');
+    view(pageHead(isD ? 'Báo cáo ngày' : 'Báo cáo tuần', isD ? 'Nhật ký công việc theo ngày.' : 'Tổng kết, rà soát và giải quyết tồn đọng theo tuần.') + '<div id="fb"></div><div id="res"></div>');
     const f = F[kind];
     const draw = () => {
       const ts = terms(f.q);
@@ -360,7 +361,7 @@
     if (i < 0) return notFound('Không có báo cáo ngày ' + id);
     const d = daily[i];
     docPage({
-      item: d, q, crumbs: [['#/daily', 'Daily Report'], ['', dmy(d.date)]],
+      item: d, q, crumbs: [['#/daily', 'Báo cáo ngày'], ['', dmy(d.date)]],
       meta: `<span>${esc(wd(d.date))}, ${dmy(d.date)}</span><a href="#/weekly/${esc(d.week)}">Tuần ${esc(d.week)}</a>${statusPill(d.status)}${privBadge(d)}<span class="muted">${esc(counts(d.counts))}</span>${chips(d.projects)}${tagChips(d.tags)}`,
       nav: prevNext(daily, i, x => '#/daily/' + x.id, x => dmy(x.date)),
     });
@@ -372,7 +373,7 @@
     const solved=bl.filter(b=>b.resolved&&b.resolved>=w.start&&b.resolved<=cutoff);
     const carried=bl.filter(b=>b.firstSeen<=cutoff&&(b.status==='open'||!b.resolved||b.resolved>cutoff));
     const group=(label,list,cls)=>`<details class="wj-review-group ${cls}" ${cls==='open'?'open':''}><summary><b>${label}</b><strong>${list.length}</strong></summary>${list.length?'<ul>'+list.map(b=>`<li><div>${MD.inline(b.text)}</div><small class="muted">${esc(b.project?pName(b.project):'Chưa gán dự án')} · ${esc(cls==='ok'?'Xong '+dm(b.resolved):'Từ '+dm(b.firstSeen))}${b.deadline?' · Hạn '+esc(dmy(b.deadline)):''}</small></li>`).join('')+'</ul>':'<p class="muted sm">Không có.</p>'}</details>`;
-    return `<section class="review wj-review"><div class="wj-section-head"><h2>Rà soát tồn đọng</h2><a class="btn no-print" href="#/backlog">Quản lý Backlog</a></div><p class="muted sm">Tính đến ${dmy(cutoff)}. Một mục có thể vừa phát sinh vừa còn mở; không cộng ba nhóm với nhau.</p>${group('Phát sinh trong tuần',opened,'new')}${group('Đã giải quyết trong tuần',solved,'ok')}${group('Còn tồn đọng đến ngày chốt',carried,'open')}</section>`;
+    return `<section class="review wj-review"><div class="wj-section-head"><h2>Rà soát tồn đọng</h2><a class="btn no-print" href="#/backlog">Quản lý công việc</a></div><p class="muted sm">Tính đến ${dmy(cutoff)}. Một mục có thể vừa phát sinh vừa còn mở; không cộng ba nhóm với nhau.</p>${group('Phát sinh trong tuần',opened,'new')}${group('Đã giải quyết trong tuần',solved,'ok')}${group('Còn tồn đọng đến ngày chốt',carried,'open')}</section>`;
   }
   function weeklyOverview(w, days) {
     const cutoff=w.weekStats?.cutoff||w.end, included=days.filter(d=>d.date<=cutoff);
@@ -380,7 +381,7 @@
     const max=Math.max(1,...included.map(d=>Math.max(d.counts.done,d.counts.doing)));
     const kpi=(label,value,sub,cls)=>`<div class="wj-week-kpi ${cls}"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
     return `<section class="wj-week-overview"><div class="wj-section-head"><h2>Tổng quan tuần</h2><span class="muted sm">Tự tổng hợp · đến ${dmy(cutoff)}</span></div>
-      <div class="wj-week-kpis">${kpi('Hoàn thành',w.counts.done,'Lượt ghi trong báo cáo ngày','done')}${kpi('Đang xử lý',w.counts.doing,'Lượt ghi trong báo cáo ngày','doing')}${kpi('Tồn đọng mở',w.counts.issues,'Mục Backlog tại ngày chốt','issues')}${kpi('Ngày có báo cáo',included.length+' / 7','Độ phủ dữ liệu','coverage')}</div>
+      <div class="wj-week-kpis">${kpi('Hoàn thành',w.counts.done,'Lượt ghi trong báo cáo ngày','done')}${kpi('Đang xử lý',w.counts.doing,'Lượt ghi trong báo cáo ngày','doing')}${kpi('Tồn đọng mở',w.counts.issues,'Công việc tồn đọng tại ngày chốt','issues')}${kpi('Ngày có báo cáo',included.length+' / 7','Độ phủ dữ liệu','coverage')}</div>
       <div class="wj-week-graph"><div class="wj-section-head"><h3>Hoạt động theo ngày</h3><span class="wj-legend"><i></i> Hoàn thành <i></i> Đang xử lý</span></div><div class="wj-week-chart">${series.map(({date,d})=>`<div class="wj-week-col"><span>${d?d.counts.done+' / '+d.counts.doing:'—'}</span><div class="wj-dual-bars"><div><i style="height:${d?100*d.counts.done/max:0}%"></i></div><div><i style="height:${d?100*d.counts.doing/max:0}%"></i></div></div>${d?`<a href="#/daily/${esc(d.id)}">${dm(date)}</a>`:`<span>${dm(date)}</span>`}<small>${WD_SHORT[parse(date).getDay()]}</small></div>`).join('')}</div><p class="muted sm">— = chưa có báo cáo. Công việc lặp lại nhiều ngày được tính theo lượt, không phải số nhiệm vụ duy nhất.</p></div></section>`;
   }
   function weeklyDoc(id, q) {
@@ -389,13 +390,13 @@
     if(i<0)return notFound('Không có báo cáo tuần '+id);
     const w=weekly[i], days=daily.filter(d=>d.date>=w.start&&d.date<=w.end).slice().reverse();
     const daysHtml=`<section class="review"><h2>Báo cáo ngày trong tuần · ${days.length}/7</h2>${days.length?days.map(d=>reportRow(d)).join(''):empty('Chưa có báo cáo ngày.')}</section>`;
-    docPage({item:w,q,crumbs:[['#/weekly','Weekly Report'],['',w.id]],meta:`<span>${dmy(w.start)} – ${dmy(w.end)}</span>${w.auto?pill('s-auto','Tự tổng hợp'):pill('s-auto','Nhận xét biên tập')}${privBadge(w)}${chips(w.projects)}${tagChips(w.tags)}`,overview:weeklyOverview(w,days),bodyLabel:w.auto?'Chi tiết tổng hợp':'Nhận xét và kế hoạch tuần',editLink:'#/editor?kind=weekly&date='+w.start,extra:weeklyReview(w)+daysHtml,nav:prevNext(weekly,i,x=>'#/weekly/'+x.id,x=>x.id)});
+    docPage({item:w,q,crumbs:[['#/weekly','Báo cáo tuần'],['',w.id]],meta:`<span>${dmy(w.start)} – ${dmy(w.end)}</span>${w.auto?pill('s-auto','Tự tổng hợp'):pill('s-auto','Nhận xét biên tập')}${privBadge(w)}${chips(w.projects)}${tagChips(w.tags)}`,overview:weeklyOverview(w,days),bodyLabel:w.auto?'Chi tiết tổng hợp':'Nhận xét và kế hoạch tuần',editLink:'#/editor?kind=weekly&date='+w.start,extra:weeklyReview(w)+daysHtml,nav:prevNext(weekly,i,x=>'#/weekly/'+x.id,x=>x.id)});
   }
 
   // ---------- Dự án ----------
   function projectList() {
     setActive('projects');
-    view(pageHead('Projects', 'Tiến độ và kết quả triển khai từng dự án.',localEdit?'<a class="btn" href="#/projects/new">+ Tạo dự án</a>':'') + `<div class="cards">${WJ.projects.map(p => {
+    view(pageHead('Dự án', 'Tiến độ và kết quả triển khai từng dự án.',localEdit?'<a class="btn" href="#/projects/new">+ Tạo dự án</a>':'') + `<div class="cards">${WJ.projects.map(p => {
       const rep = daily.filter(d => d.projects.includes(p.id)), ob = WJ.backlog.filter(b => b.project === p.id && b.status === 'open').length;
       return `<a class="card pcard" href="#/projects/${esc(p.id)}"><div class="pc-h"><b>${esc(p.title)}</b>${pill('p-' + p.status, PSTATUS[p.status] || p.status)}${p.sample ? pill('s-auto', 'Mẫu') : ''}</div>
         <p>${esc(p.summary)}</p>${p.deadline?`<p class="muted sm">Hạn: ${esc(dmy(p.deadline))}</p>`:''}${progress(p)}<div class="pc-f muted sm"><span>${rep.length} báo cáo ngày</span><span>${ob} tồn đọng</span><span>${rep[0] ? 'Gần nhất ' + dm(rep[0].date) : 'Chưa có báo cáo'}</span></div></a>`;
@@ -408,23 +409,23 @@
     const rep = WJ.reports.filter(r => r.projects.includes(id));
     const bl = WJ.backlog.filter(b => b.project === id).sort((a, b) => (a.status === b.status ? a.firstSeen.localeCompare(b.firstSeen) : a.status === 'open' ? -1 : 1));
     const cl = WJ.changelog.filter(c => c.project === id);
-    const extra = `<section class="review"><h2>Báo cáo liên quan <em class="cnt">${rep.length}</em></h2>${rep.length ? rep.map(r => reportRow(r)).join('') : empty('Chưa có báo cáo nào gắn dự án này. Thêm <code>projects: [' + esc(id) + ']</code> vào front matter.')}</section>
+    const extra = `<section class="review"><h2>Báo cáo liên quan <em class="cnt">${rep.length}</em></h2>${rep.length ? rep.map(r => reportRow(r)).join('') : empty('Chưa có báo cáo nào gắn dự án này. Thêm <code>projects: [' + esc(id) + ']</code> vào phần thông tin đầu báo cáo.')}</section>
       <section class="review"><h2>Công việc liên kết <em class="cnt">${bl.length}</em></h2><a class="btn" href="#/backlog?project=${esc(id)}">Quản lý công việc</a>${bl.length ? bl.map(backlogRow).join('') : empty('Dự án chưa có tồn đọng.')}</section>
-      ${cl.length ? `<section class="review"><h2>Changelog</h2>${changelogHtml(cl)}</section>` : ''}`;
+      ${cl.length ? `<section class="review"><h2>Lịch sử cập nhật</h2>${changelogHtml(cl)}</section>` : ''}`;
     docPage({
-      item: p, crumbs: [['#/projects', 'Projects'], ['', p.title]],
+      item: p, crumbs: [['#/projects', 'Dự án'], ['', p.title]],
       meta: `${pill('p-' + p.status, PSTATUS[p.status] || p.status)}${p.sample ? pill('s-auto', 'Mẫu') : ''}${privBadge(p)}${p.start ? `<span>Bắt đầu ${esc(dmy(p.start))}</span>` : ''}${tagChips(p.tags)}<div class="meta-prog">${progress(p)}</div>`,
-      overview: localEdit ? `<section class="wj-project-overview"><div class="wj-section-head"><h2>Quản lý dự án</h2><a class="btn" href="#/projects/edit/${esc(p.id)}">Chỉnh sửa / công việc</a></div><p class="muted sm">${p.deadline?'Deadline: '+esc(dmy(p.deadline)):'Chưa đặt deadline'} · ${p.tasks?.length||0} công việc</p>${progress(p)}${(p.tasks||[]).map(t=>`<div class="wj-project-task-read"><span>${t.done?'✓':'○'}</span><span>${esc(t.text)}</span></div>`).join('')}</section>` : '',
+      overview: localEdit ? `<section class="wj-project-overview"><div class="wj-section-head"><h2>Quản lý dự án</h2><a class="btn" href="#/projects/edit/${esc(p.id)}">Chỉnh sửa / công việc</a></div><p class="muted sm">${p.deadline?'Hạn hoàn thành: '+esc(dmy(p.deadline)):'Chưa đặt hạn hoàn thành'} · ${p.tasks?.length||0} công việc</p>${progress(p)}${(p.tasks||[]).map(t=>`<div class="wj-project-task-read"><span>${t.done?'✓':'○'}</span><span>${esc(t.text)}</span></div>`).join('')}</section>` : '',
       extra,
     });
   }
 
   function projectEditor(id) {
-    if(!localEdit)return notFound('Chỉ chỉnh sửa dự án trên bản local START.bat');
+    if(!localEdit)return notFound('Chỉ chỉnh sửa dự án trên bản nội bộ chạy bằng START.bat');
     const p=id?PROJ[id]:null;if(id&&!p)return notFound('Không tìm thấy dự án');
     setActive('projects',id);
     let tasks=(p?.tasks||[]).map(t=>({...t}));
-    view(pageHead(p?'Chỉnh sửa dự án':'Tạo dự án','Lưu nội bộ trên máy; Dashboard cập nhật ngay.')+`<section class="card wj-project-form"><div class="vjb-layout"><label class="vjb-field">Tên dự án<input id="pj-title" maxlength="200" value="${esc(p?.title||'')}"></label><label class="vjb-field">Mã dự án<input id="pj-id" maxlength="80" ${p?'readonly':''} value="${esc(p?.id||'')}" placeholder="vd: website-optimization"></label><label class="vjb-field">Trạng thái<select id="pj-status">${Object.entries(PSTATUS).map(([k,v])=>`<option value="${k}" ${(p?.status||'active')===k?'selected':''}>${esc(v)}</option>`).join('')}</select></label><label class="vjb-field">Deadline<input id="pj-deadline" type="date" value="${esc(p?.deadline||'')}"></label></div><label class="vjb-field">Mô tả<textarea id="pj-summary" rows="4" maxlength="5000">${esc(p?.summary||'')}</textarea></label><div class="wj-section-head"><h2>Danh sách công việc</h2><button class="btn" id="pj-add">+ Thêm công việc</button></div><div id="pj-progress"></div><div id="pj-tasks"></div><div class="vjb-actions"><button class="btn" id="pj-save">Lưu dự án</button><a class="btn ghost" href="#/projects${p?'/'+esc(p.id):''}">Quay lại</a></div><p id="pj-msg" role="status"></p></section>`);
+    view(pageHead(p?'Chỉnh sửa dự án':'Tạo dự án','Lưu nội bộ trên máy; Tổng quan cập nhật ngay.')+`<section class="card wj-project-form"><div class="vjb-layout"><label class="vjb-field">Tên dự án<input id="pj-title" maxlength="200" value="${esc(p?.title||'')}"></label><label class="vjb-field">Mã dự án<input id="pj-id" maxlength="80" ${p?'readonly':''} value="${esc(p?.id||'')}" placeholder="vd: website-optimization"></label><label class="vjb-field">Trạng thái<select id="pj-status">${Object.entries(PSTATUS).map(([k,v])=>`<option value="${k}" ${(p?.status||'active')===k?'selected':''}>${esc(v)}</option>`).join('')}</select></label><label class="vjb-field">Hạn hoàn thành<input id="pj-deadline" type="date" value="${esc(p?.deadline||'')}"></label></div><label class="vjb-field">Mô tả<textarea id="pj-summary" rows="4" maxlength="5000">${esc(p?.summary||'')}</textarea></label><div class="wj-section-head"><h2>Danh sách công việc</h2><button class="btn" id="pj-add">+ Thêm công việc</button></div><div id="pj-progress"></div><div id="pj-tasks"></div><div class="vjb-actions"><button class="btn" id="pj-save">Lưu dự án</button><a class="btn ghost" href="#/projects${p?'/'+esc(p.id):''}">Quay lại</a></div><p id="pj-msg" role="status"></p></section>`);
     const draw=()=>{const done=tasks.filter(t=>t.done).length;$('#pj-progress').innerHTML=progress({progress:tasks.length?Math.round(done/tasks.length*100):null})+'<p class="muted sm">'+done+' / '+tasks.length+' công việc hoàn thành</p>';$('#pj-tasks').innerHTML=tasks.map((t,i)=>`<div class="wj-project-task-edit" data-i="${i}"><input type="checkbox" aria-label="Hoàn thành" ${t.done?'checked':''}><input type="text" maxlength="1000" aria-label="Tên công việc" value="${esc(t.text)}"><button class="btn ghost" data-remove>Xóa</button></div>`).join('');};
     $('#pj-add').onclick=()=>{tasks.push({id:crypto.randomUUID(),text:'',done:false});draw();$('#pj-tasks').lastElementChild.querySelector('input[type=text]').focus();};
     $('#pj-tasks').oninput=e=>{const row=e.target.closest('[data-i]');if(!row)return;const t=tasks[+row.dataset.i];if(e.target.type==='checkbox'){t.done=e.target.checked;const n=tasks.filter(x=>x.done).length;$('#pj-progress').innerHTML=progress({progress:Math.round(n/tasks.length*100)})+'<p class="muted sm">'+n+' / '+tasks.length+' công việc hoàn thành</p>';}else t.text=e.target.value;};
@@ -433,7 +434,7 @@
     draw();
   }
 
-  // ---------- Backlog ----------
+  // ---------- Quản lý công việc ----------
   const localEdit=location.origin==='http://127.0.0.1:8765';
   window.WJLocalRefresh=async()=>{if(!localEdit)return false;const r=await fetch('/api/rebuild',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('Không cập nhật được danh mục');WJ=window.WJ=await r.json();prepare();buildSidebar();return true;};
   const PHASE={todo:'Chưa làm',doing:'Đang làm',blocked:'Bị chặn',done:'Hoàn thành'};
@@ -455,13 +456,13 @@
     const done=WJ.backlog.filter(b=>b.status==='done'&&b.resolved===t);
     const stat=(l,n)=>'<div class="stat"><span>'+l+'</span><b>'+n+'</b></div>';
     const rows=(list)=>list.length?list.map(b=>`<div class="wj-today-row"><div>${localEdit?`<input type="checkbox" data-finish="${esc(b.id)}" aria-label="Hoàn thành" ${b.status==='done'?'checked':''}>`:''} <a href="#/backlog?task=${esc(b.id)}"><b>${esc(b.text)}</b></a><small class="muted">${esc(pName(b.project||'')||'Chưa gán dự án')} · ${esc(PHASE[b.phase]||BSTATUS[b.status])}${b.deadline?' · Hạn '+esc(dmy(b.deadline)):''}</small></div></div>`).join(''):empty('Không có công việc.');
-    view(pageHead('Today Workspace',wd(t)+', '+dmy(t)+' · '+weekKey(t),'<a class="btn" href="#/backlog?new=1">+ Thêm việc</a>')+
+    view(pageHead('Công việc hôm nay',wd(t)+', '+dmy(t)+' · '+weekKey(t),'<a class="btn" href="#/backlog?new=1">+ Thêm việc</a>')+
       '<section class="stats">'+stat('Đến hạn / quá hạn',due.length)+stat('Chuyển tiếp',carry.length)+stat('Đang mở',open.length)+stat('Xong hôm nay',done.length)+'</section>'+
-      (backlogDraft.size?'<p><a href="#/backlog">Có '+backlogDraft.size+' bản nháp chưa lưu · Mở Task Manager</a></p>':'')+
+      (backlogDraft.size?'<p><a href="#/backlog">Có '+backlogDraft.size+' bản nháp chưa lưu · Mở Quản lý công việc</a></p>':'')+
       '<section class="card"><h2>Đến hạn / quá hạn</h2>'+rows(due)+'</section><section class="card"><h2>Chuyển tiếp từ tuần trước</h2>'+rows(carry)+'</section><section class="card"><h2>Công việc đang mở khác</h2>'+rows(rest)+'</section><section class="card"><h2>Đã hoàn thành hôm nay</h2>'+rows(done)+'</section>'+
-      '<section class="card"><h2>Tóm tắt công việc hôm nay</h2><p class="muted sm">Chỉ tổng hợp các công việc có ngày hoàn thành hoặc đang mở trong Task Manager; không thay thế báo cáo ngày đã lưu.</p><button class="btn" id="today-copy">Sao chép bản tóm tắt</button></section><section class="card"><h2>Checklist dự án</h2>'+WJ.projects.filter(p=>p.status==='active').map(p=>`<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b><small>${(p.tasks||[]).filter(t=>!t.done).length} checklist chưa xong</small></div>${progress(p)}</a>`).join('')+'</section>');
+      '<section class="card"><h2>Tóm tắt công việc hôm nay</h2><p class="muted sm">Chỉ tổng hợp các công việc có ngày hoàn thành hoặc đang mở trong Quản lý công việc; không thay thế báo cáo ngày đã lưu.</p><button class="btn" id="today-copy">Sao chép bản tóm tắt</button></section><section class="card"><h2>Danh sách công việc dự án</h2>'+WJ.projects.filter(p=>p.status==='active').map(p=>`<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b><small>${(p.tasks||[]).filter(t=>!t.done).length} việc chưa xong</small></div>${progress(p)}</a>`).join('')+'</section>');
     $('#today-copy').onclick=()=>copyText(['# Công việc '+dmy(t),'## Hoàn thành',...done.map(b=>'- '+b.text),'## Đến hạn / quá hạn',...due.map(b=>'- '+b.text),'## Chuyển tiếp',...carry.map(b=>'- '+b.text),'## Đang mở khác',...rest.map(b=>'- '+b.text)].join('\n'),'Đã sao chép tóm tắt');
-    $('#view').onchange=async e=>{const el=e.target;if(!el.hasAttribute('data-finish'))return;if(backlogBusy||backlogDraft.size){el.checked=!el.checked;toast('Lưu bản nháp trong Task Manager trước');return;}backlogBusy=true;el.disabled=true;try{await commitTasks([{id:el.dataset.finish,phase:el.checked?'done':'todo'}]);todayPage();toast('Đã tự lưu');}catch(err){el.checked=!el.checked;el.disabled=false;toast('Chưa lưu: '+err.message);}finally{backlogBusy=false;}};
+    $('#view').onchange=async e=>{const el=e.target;if(!el.hasAttribute('data-finish'))return;if(backlogBusy||backlogDraft.size){el.checked=!el.checked;toast('Lưu bản nháp trong Quản lý công việc trước');return;}backlogBusy=true;el.disabled=true;try{await commitTasks([{id:el.dataset.finish,phase:el.checked?'done':'todo'}]);todayPage();toast('Đã tự lưu');}catch(err){el.checked=!el.checked;el.disabled=false;toast('Chưa lưu: '+err.message);}finally{backlogBusy=false;}};
   }
   let backlogBusy=false;
   function backlogRow(b) {
@@ -476,7 +477,7 @@
     const merged=()=>[...WJ.backlog,...(WJ.archivedBacklog||[])].map(b=>({...b,...backlogDraft.get(b.id)})).concat([...backlogDraft.values()].filter(x=>x.create));
     const opt=(arr,val)=>arr.map(([k,v])=>`<option value="${esc(k)}" ${k===val?'selected':''}>${esc(v)}</option>`).join('');
     const projects=()=>[['','Chưa gán dự án'],...WJ.projects.map(p=>[p.id,p.title])];
-    view(pageHead('Backlog','Quản lý công việc, tồn đọng và việc chuyển tiếp giữa các tuần.',localEdit?'<button class="btn" id="bl-add">+ Thêm công việc</button>':'')+
+    view(pageHead('Quản lý công việc','Quản lý công việc, tồn đọng và việc chuyển tiếp giữa các tuần.',localEdit?'<button class="btn" id="bl-add">+ Thêm công việc</button>':'')+
       '<div id="bl-stats" class="stats"></div><div class="card wj-bl-filters"><div class="wj-bl-tabs" id="bl-tabs"></div><div class="wj-bl-filter-grid"><label class="vjb-field">Tìm công việc<input id="bl-q" type="search" placeholder="Nhập từ khóa"></label><label class="vjb-field">Dự án<select id="bl-project">'+opt([['','Tất cả dự án'],...projects().slice(1)],'')+'</select></label><label class="vjb-field">Trạng thái<select id="bl-phase">'+opt([['','Tất cả'],...Object.entries(PHASE)],'')+'</select></label><label class="vjb-field">Ưu tiên<select id="bl-priority">'+opt([['','Tất cả'],['high','Cao'],['normal','Bình thường'],['low','Thấp']],'')+'</select></label></div></div><div id="bl-focus"></div><div class="wj-bl-mode"><button class="btn" id="bl-mode">Xem Kanban</button></div><div id="bl-list"></div>'+(localEdit?'<div class="wj-bl-savebar" id="bl-savebar"><span id="bl-dirty" role="status"></span><div class="vjb-actions"><button class="btn ghost" id="bl-discard">Hủy thay đổi</button><button class="btn" id="bl-save">Lưu tất cả thay đổi</button></div></div>':''));
     const ph=b=>b.phase||(b.status==='done'?'done':'todo');
     const isOpen=b=>!b.archived&&ph(b)!=='done';
@@ -496,7 +497,7 @@
         $('#bl-list').innerHTML='<div class="wj-kanban">'+Object.entries(PHASE).map(([k,label])=>`<section class="card wj-kanban-col" data-column="${k}"><h3>${label} · ${list.filter(b=>ph(b)===k).length}</h3>${list.filter(b=>ph(b)===k).map(b=>`<div class="wj-kanban-task" draggable="${localEdit?'true':'false'}" data-drag="${esc(b.id)}"><a href="#/backlog?task=${esc(b.id)}"><b>${esc(b.text)}</b></a><small>${esc(pName(b.project||'')||'Chưa gán dự án')}${b.deadline?' · '+esc(dmy(b.deadline)):''}</small>${localEdit?`<select aria-label="Đổi trạng thái" data-move="${esc(b.id)}">${opt(Object.entries(PHASE),k)}</select>`:''}</div>`).join('')}</section>`).join('')+'</div>';
         updateBar();return;
       }
-      $('#bl-list').innerHTML=`<p class="muted sm">${list.length} công việc${backlogDraft.size?' · Bản xem trước gồm thay đổi chưa lưu':''}</p>`+(localEdit&&list.length?'<div class="wj-bl-bulk"><label><input type="checkbox" id="bl-select-all"> Chọn tất cả đang hiện</label><button class="btn" id="bl-mark">Đánh dấu đã xong</button></div>':'')+(list.length?list.map(b=>localEdit?`<article class="card wj-bl-task ${backlogDraft.has(b.id)?'wj-bl-dirty':''}" data-task="${esc(b.id)}"><div class="wj-bl-title"><input type="checkbox" class="bl-pick" aria-label="Chọn công việc"><div><span class="wj-bl-phase">${esc(PHASE[ph(b)])}</span><small class="muted"> · Từ ${esc(dmy(b.firstSeen))}${b.firstSeen<start?' · Chuyển tiếp':''}</small></div><button class="btn ghost" data-archive>${b.archived?'Khôi phục':'Lưu trữ'}</button></div><label class="vjb-field">Nội dung<textarea rows="2" data-key="text" maxlength="4000">${esc(b.text)}</textarea></label><div class="wj-bl-fields"><label class="vjb-field">Trạng thái<select data-key="phase">${opt(Object.entries(PHASE),ph(b))}</select></label><label class="vjb-field">Ưu tiên<select data-key="priority">${opt([['high','Cao'],['normal','Bình thường'],['low','Thấp']],b.priority||'normal')}</select></label><label class="vjb-field">Deadline<input type="date" data-key="deadline" value="${esc(b.deadline||'')}"></label><label class="vjb-field">Dự án<select data-key="project">${opt(projects(),b.project||'')}</select></label></div><details ${b.note?'open':''}><summary>Ghi chú tiến độ</summary><textarea data-key="note" rows="3" maxlength="8000" placeholder="Đã xử lý đến đâu, cần làm gì tiếp?">${esc(b.note||'')}</textarea></details><div class="wj-bl-bottom"><label><input type="checkbox" data-done ${ph(b)==='done'?'checked':''}> Đã xong</label>${b.source?`<a href="#/daily/${esc(b.source)}">Báo cáo gốc</a>`:'<small class="muted">Công việc nhập tay</small>'}</div></article>`:backlogRow(b)).join(''):empty('Không có công việc phù hợp.'));updateBar();
+      $('#bl-list').innerHTML=`<p class="muted sm">${list.length} công việc${backlogDraft.size?' · Bản xem trước gồm thay đổi chưa lưu':''}</p>`+(localEdit&&list.length?'<div class="wj-bl-bulk"><label><input type="checkbox" id="bl-select-all"> Chọn tất cả đang hiện</label><button class="btn" id="bl-mark">Đánh dấu đã xong</button></div>':'')+(list.length?list.map(b=>localEdit?`<article class="card wj-bl-task ${backlogDraft.has(b.id)?'wj-bl-dirty':''}" data-task="${esc(b.id)}"><div class="wj-bl-title"><input type="checkbox" class="bl-pick" aria-label="Chọn công việc"><div><span class="wj-bl-phase">${esc(PHASE[ph(b)])}</span><small class="muted"> · Từ ${esc(dmy(b.firstSeen))}${b.firstSeen<start?' · Chuyển tiếp':''}</small></div><button class="btn ghost" data-archive>${b.archived?'Khôi phục':'Lưu trữ'}</button></div><label class="vjb-field">Nội dung<textarea rows="2" data-key="text" maxlength="4000">${esc(b.text)}</textarea></label><div class="wj-bl-fields"><label class="vjb-field">Trạng thái<select data-key="phase">${opt(Object.entries(PHASE),ph(b))}</select></label><label class="vjb-field">Ưu tiên<select data-key="priority">${opt([['high','Cao'],['normal','Bình thường'],['low','Thấp']],b.priority||'normal')}</select></label><label class="vjb-field">Hạn hoàn thành<input type="date" data-key="deadline" value="${esc(b.deadline||'')}"></label><label class="vjb-field">Dự án<select data-key="project">${opt(projects(),b.project||'')}</select></label></div><details ${b.note?'open':''}><summary>Ghi chú tiến độ</summary><textarea data-key="note" rows="3" maxlength="8000" placeholder="Đã xử lý đến đâu, cần làm gì tiếp?">${esc(b.note||'')}</textarea></details><div class="wj-bl-bottom"><label><input type="checkbox" data-done ${ph(b)==='done'?'checked':''}> Đã xong</label>${b.source?`<a href="#/daily/${esc(b.source)}">Báo cáo gốc</a>`:'<small class="muted">Công việc nhập tay</small>'}</div></article>`:backlogRow(b)).join(''):empty('Không có công việc phù hợp.'));updateBar();
     }
     $('#bl-mode').onclick=()=>{board=!board;if(board){scope='all';task='';}draw();};
     $('#bl-list').ondragstart=e=>{const el=e.target.closest('[data-drag]');if(el&&localEdit)e.dataTransfer.setData('text/plain',el.dataset.drag);};
@@ -518,7 +519,7 @@
     if(localEdit&&params.get('new')==='1'){$('#bl-add').click();history.replaceState(null,'','#/backlog');lastRoute=location.hash;}
   }
 
-  // ---------- Knowledge Base ----------
+  // ---------- Kho kiến thức ----------
   function kbPage(cat) {
     setActive('kb');
     if (cat && !CAT[cat] && !WJ.knowledge.some(k => k.category === cat)) return notFound('Không có chuyên mục ' + cat);
@@ -526,7 +527,7 @@
     const catsAll = [...new Set(Object.keys(CAT).concat(WJ.knowledge.map(k => k.category)))];
     const cards = catsAll.map(c => { const n = WJ.knowledge.filter(k => k.category === c).length;
       return `<a class="card ccard${F.kb.category === c ? ' on' : ''}" href="#/kb/${esc(c)}"><b>${esc(catName(c))}</b><small>${n ? n + ' tài liệu' : 'Chưa có tài liệu'}</small></a>`; }).join('');
-    view(pageHead('Knowledge Base', cat ? 'Chuyên mục: ' + esc(catName(cat)) : 'Kiến thức, giải pháp, quy trình và tài liệu kỹ thuật.') +
+    view(pageHead('Kho kiến thức', cat ? 'Chuyên mục: ' + esc(catName(cat)) : 'Kiến thức, giải pháp, quy trình và tài liệu kỹ thuật.') +
       `<div class="cards cats">${cards}</div><div id="fb"></div><div id="res"></div>`);
     const f = F.kb;
     const draw = () => {
@@ -548,13 +549,13 @@
     if (i < 0) return notFound('Không có tài liệu ' + id);
     const k = list[i];
     docPage({
-      item: k, q, crumbs: [['#/kb', 'Knowledge Base'], ['#/kb/' + cat, catName(cat)], ['', k.title]],
+      item: k, q, crumbs: [['#/kb', 'Kho kiến thức'], ['#/kb/' + cat, catName(cat)], ['', k.title]],
       meta: `<a class="chip cat" href="#/kb/${esc(cat)}">${esc(catName(cat))}</a><span>Cập nhật ${esc(dmy(k.updated))}</span>${privBadge(k)}${chips(k.projects)}${tagChips(k.tags)}`,
       nav: prevNext(list.slice().reverse(), list.length - 1 - i, x => '#/kb/' + x.id, x => x.title, ['← Trước', 'Sau →']),
     });
   }
 
-  // ---------- Changelog ----------
+  // ---------- Lịch sử cập nhật ----------
   function changelogHtml(list) {
     const byDate = {};
     list.forEach(c => { (byDate[c.date + '|' + c.version] = byDate[c.date + '|' + c.version] || []).push(c); });
@@ -566,7 +567,7 @@
   }
   function changelogPage() {
     setActive('changelog');
-    view(pageHead('Changelog', 'Lịch sử thay đổi, sửa lỗi và nâng cấp. Thêm bằng <code>node tools/new.mjs log "[fixed @dự-án] nội dung"</code>.') + '<div id="fb"></div><div id="res"></div>');
+    view(pageHead('Lịch sử cập nhật', 'Lịch sử thay đổi, sửa lỗi và nâng cấp. Thêm bằng <code>node tools/new.mjs log "[fixed @dự-án] nội dung"</code>.') + '<div id="fb"></div><div id="res"></div>');
     const f = F.changelog;
     const draw = () => {
       const ts = terms(f.q);
@@ -590,7 +591,7 @@
     daily.concat(weekly).forEach(r => docs.push({ it: r, kind: r.type === 'daily' ? 'Daily' : 'Weekly', href: `#/${r.type}/${r.id}`, meta: r.type === 'daily' ? dmy(r.date) : r.id, body: r.body }));
     WJ.projects.forEach(p => docs.push({ it: p, kind: 'Dự án', href: '#/projects/' + p.id, meta: PSTATUS[p.status] || '', body: p.body }));
     WJ.knowledge.forEach(k => docs.push({ it: k, kind: 'Kiến thức', href: '#/kb/' + k.id, meta: catName(k.category), body: k.body }));
-    WJ.changelog.forEach(c => docs.push({ it: { title: CTYPE[c.type] + ' · ' + dmy(c.date), summary: '', tags: [], text: c.text }, kind: 'Changelog', href: '#/changelog', meta: c.project ? pName(c.project) : '', body: c.text }));
+    WJ.changelog.forEach(c => docs.push({ it: { title: CTYPE[c.type] + ' · ' + dmy(c.date), summary: '', tags: [], text: c.text }, kind: 'Lịch sử cập nhật', href: '#/changelog', meta: c.project ? pName(c.project) : '', body: c.text }));
     WJ.backlog.forEach(b => docs.push({ it: { title: b.text, summary: '', tags: [], text: '' }, kind: 'Tồn đọng', href: b.source ? '#/daily/' + b.source : '#/backlog', meta: BSTATUS[b.status], body: '' }));
     const res = [];
     for (const d of docs) {
@@ -606,7 +607,7 @@
       let at = -1; for (const t of ts) { const i = f.indexOf(t); if (i !== -1 && (at === -1 || i < at)) at = i; }
       const from = at > 60 ? at - 60 : 0;
       const snip = text ? (from ? '…' : '') + text.slice(from, from + 200) + (from + 200 < text.length ? '…' : '') : '';
-      return `<a class="row res" href="${d.href}${d.kind === 'Changelog' || d.kind === 'Tồn đọng' ? '' : '?q=' + encodeURIComponent(q)}"><div class="row-d kind"><span>${esc(d.kind)}</span></div>
+      return `<a class="row res" href="${d.href}${d.kind === 'Lịch sử cập nhật' || d.kind === 'Tồn đọng' ? '' : '?q=' + encodeURIComponent(q)}"><div class="row-d kind"><span>${esc(d.kind)}</span></div>
         <div class="row-m"><div class="row-t">${highlight(d.it.title, ts)}</div>${snip ? `<div class="row-s">${highlight(snip, ts)}</div>` : ''}</div><div class="row-r muted sm">${esc(d.meta)}</div></a>`;
     }).join('');
     view(pageHead('Kết quả cho “' + q + '”', res.length + ' kết quả' + (res.length > 60 ? ' (hiện 60 kết quả đầu)' : '')) + (out || empty('Không tìm thấy. Thử từ khóa ngắn hơn hoặc không dấu.')));
@@ -614,14 +615,14 @@
 
   function notFound(msg) {
     setActive('');
-    view(pageHead('Không tìm thấy', '') + empty(esc(msg) + '. <a href="#/">Về Dashboard</a>'));
+    view(pageHead('Không tìm thấy', '') + empty(esc(msg) + '. <a href="#/">Về Tổng quan</a>'));
   }
 
   // ---------- Router ----------
   let lastRoute='';
   function route() {
     if(backlogBusy&&lastRoute&&location.hash!==lastRoute){location.hash=lastRoute;return;}
-    if(backlogDraft.size&&lastRoute.startsWith('#/backlog')&&!location.hash.startsWith('#/backlog')){if(!confirm('Backlog còn thay đổi chưa lưu. Rời trang? Bản nháp được giữ trên trình duyệt này.')){location.hash=lastRoute;return;}}
+    if(backlogDraft.size&&lastRoute.startsWith('#/backlog')&&!location.hash.startsWith('#/backlog')){if(!confirm('Quản lý công việc còn thay đổi chưa lưu. Rời trang? Bản nháp được giữ trên trình duyệt này.')){location.hash=lastRoute;return;}}
     lastRoute=location.hash;
     document.body.classList.remove('wj-html-view');
     setPresentation(false);
@@ -645,7 +646,7 @@
         case 'kb': seg[2] ? kbDoc(seg[1], seg[2], q) : kbPage(seg[1]); break;
         case 'changelog': changelogPage(); break;
         case 'editor': setActive('editor'); view(pageHead('Soạn báo cáo', 'Viết, chèn biểu đồ và lưu vào thư mục trên máy') + '<div id="wje-root"></div>'); window.WJEditor.mount(document.getElementById('wje-root'),Object.fromEntries(new URLSearchParams(qs||''))); break;
-        case 'builder': setActive('builder'); view(pageHead('Visual Report Builder', 'Tạo báo cáo trực quan không cần viết code') + '<div id="vjb-root"></div>'); window.WJBuilder.mount(document.getElementById('vjb-root')); break;
+        case 'builder': setActive('builder'); view(pageHead('Tạo báo cáo trực quan', 'Tạo báo cáo trực quan không cần viết code') + '<div id="vjb-root"></div>'); window.WJBuilder.mount(document.getElementById('vjb-root')); break;
         case 'search': searchPage(seg.slice(1).join('/')); break;
         default: notFound('Không có trang ' + raw);
       }

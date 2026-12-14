@@ -25,7 +25,10 @@
     "text": "TGD: Thiết kế giao diện Giáng sinh trang chủ, preview desktop và mobile",
     "project": "texas-glass-door",
     "date": "2026-12-14",
-    "private": true
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-14",
+    "result": "Đã triển khai giao diện, có ảnh desktop và kết quả PageSpeed mobile."
   },
   {
     "text": "TGD: Rà soát và cập nhật thông số Gauge trên sản phẩm và bài blog theo thông số đã xác nhận",
@@ -57,7 +60,10 @@
     "text": "TGD: Rà soát và sao lưu Shopify Theme",
     "project": "texas-glass-door",
     "date": "2026-12-14",
-    "private": true
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-14",
+    "result": "Đã xác nhận tạo bản sao theme trước tối ưu."
   },
   {
     "text": "TGD: Câu \"among the thickest and heaviest in the industry\" cạnh thông số 12-gauge ở trang Door Specifications nên xem lại vì có thể bị khách bắt bẻ. Cần sếp hoặc người duyệt nội dung quyết định.",
@@ -79,7 +85,7 @@
     "private": true,
     "details": "Đo mobile và desktop 3 lần, ghi trung vị Performance, LCP, CLS, FCP, TBT; so sánh baseline 80; lưu URL kết quả.",
     "result": "",
-    "url": "https://texasglassdoor.com/"
+    "url": "https://pagespeed.web.dev/"
   },
   {
     "text": "TGD: Audit ảnh Before/After Slider",
@@ -91,7 +97,7 @@
     "private": true,
     "details": "Kiểm tra 6 ảnh Slidr, kích thước hiển thị, WebP và alt text; thay ảnh trên bản thử nghiệm và đo lại.",
     "result": "",
-    "url": "https://texasglassdoor.com/"
+    "url": "https://admin.shopify.com/"
   },
   {
     "text": "TGD: Kiểm thử chức năng sau tối ưu theme",
@@ -103,7 +109,7 @@
     "private": true,
     "details": "Test menu mobile, tìm kiếm, giỏ hàng, Tidio và luồng báo giá; kiểm tra console; ghi lỗi và phương án rollback.",
     "result": "",
-    "url": "https://texasglassdoor.com/"
+    "url": "https://admin.shopify.com/"
   },
   {
     "text": "TGD: Audit font và render-blocking CSS",
@@ -115,7 +121,7 @@
     "private": true,
     "details": "Xác định nguồn Inter/Anton, Storeify CSS và intlTelInput; ghi waterfall, thử thay đổi trên theme bản sao.",
     "result": "",
-    "url": "https://texasglassdoor.com/"
+    "url": "https://pagespeed.web.dev/"
   },
   {
     "text": "TGD: Audit SEO kỹ thuật GSC",
@@ -127,7 +133,7 @@
     "private": true,
     "details": "Rà soát URL 404, redirect, canonical, sitemap và trạng thái index; ghi URL cần xử lý, không gửi index hàng loạt.",
     "result": "",
-    "url": "https://texasglassdoor.com/"
+    "url": "https://search.google.com/search-console"
   },
   {
     "text": "TGD: Audit tracking GA4 và Meta",
@@ -139,7 +145,7 @@
     "private": true,
     "details": "Kiểm tra page_view, lead và attribution bằng DebugView/Test Events; xác nhận không trùng sự kiện, dùng dữ liệu test.",
     "result": "",
-    "url": "https://texasglassdoor.com/"
+    "url": "https://analytics.google.com/"
   },
   {
     "text": "TGD: Audit form và email nhận lead",
@@ -199,7 +205,7 @@
     "private": true,
     "details": "So sánh 7 ngày gần nhất với 7 ngày trước: clicks, impressions, CTR, position; liệt kê URL và query giảm.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://search.google.com/search-console"
   },
   {
     "text": "UCO: Audit GA4 và funnel mua hàng",
@@ -211,7 +217,7 @@
     "private": true,
     "details": "Kiểm tra landing page, view_item, add_to_cart, begin_checkout, purchase; ghi chênh lệch và sự kiện thiếu.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://analytics.google.com/analytics/web/#/p531231425/reports/intelligenthome"
   },
   {
     "text": "UCO: Audit Google Merchant Center",
@@ -223,7 +229,7 @@
     "private": true,
     "details": "Kiểm tra sản phẩm bị từ chối, giá, availability, shipping và URL; lập danh sách SKU cần sửa.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://merchants.google.com/"
   },
   {
     "text": "UCO: Audit SEO collection và sản phẩm RTA",
@@ -235,7 +241,7 @@
     "private": true,
     "details": "Chọn 10 URL ưu tiên, kiểm tra title, description, alt, canonical và internal link; ghi đề xuất.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://admin.shopify.com/"
   },
   {
     "text": "UCO: Audit local SEO",
@@ -247,7 +253,7 @@
     "private": true,
     "details": "Rà soát trang khu vực DFW, Houston và Waco: nội dung trùng, CTA, internal link, index và thông tin phục vụ.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://search.google.com/search-console"
   },
   {
     "text": "UCO: Audit PageSpeed mobile",
@@ -259,7 +265,7 @@
     "private": true,
     "details": "Đo homepage, collection và product đại diện; ghi LCP/CLS/TBT và tài nguyên nặng.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://pagespeed.web.dev/"
   },
   {
     "text": "UCO: Audit form yêu cầu báo giá và thiết kế 3D",
@@ -283,7 +289,7 @@
     "private": true,
     "details": "Kiểm tra thông điệp ưu đãi, ngày kết thúc, landing page, giá và điều kiện; không đổi giá nếu chưa được duyệt.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://admin.shopify.com/"
   },
   {
     "text": "UCO: Audit nội dung blog và internal linking",
@@ -295,7 +301,7 @@
     "private": true,
     "details": "Tìm bài thiếu liên kết đến collection hoặc Measuring Guide; lập danh sách 5–10 cơ hội.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://admin.shopify.com/"
   },
   {
     "text": "UCO: Audit trải nghiệm giỏ hàng RTA",
@@ -319,7 +325,7 @@
     "private": true,
     "details": "Xuất dữ liệu campaign/ad set/ad; đối chiếu spend, CPM, CTR link, CPC link, lead và CPL theo đúng attribution.",
     "result": "",
-    "url": "https://texasglassdoor.com/"
+    "url": "https://adsmanager.facebook.com/"
   },
   {
     "text": "UCO: Audit Meta Ads theo tuần",
@@ -331,7 +337,7 @@
     "private": true,
     "details": "So sánh hiệu suất creative và nhóm đối tượng; ghi ngân sách, lead, CPL và đề xuất không tự đổi ngân sách.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://adsmanager.facebook.com/"
   },
   {
     "text": "TGD: Audit liên kết và điều hướng website",
@@ -355,6 +361,222 @@
     "private": true,
     "details": "So sánh 3 trang collection tương đồng về cấu trúc, nội dung và CTA; đề xuất cơ hội cải thiện không sao chép.",
     "result": "",
-    "url": "https://usacabinetsoutlet.com/"
+    "url": "https://buywholesalecabinets.com/"
+  },
+  {
+    "text": "TGD: Audit lỗi JavaScript bằng Chrome DevTools",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "high",
+    "details": "Console/Network: ghi stack, URL script và bước tái hiện; phân biệt lỗi app bên thứ ba.",
+    "url": "https://texasglassdoor.com/",
+    "result": ""
+  },
+  {
+    "text": "TGD: Audit request mạng và tài nguyên trùng",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "high",
+    "details": "Network disable cache, lọc JS/CSS/font; xuất HAR đã loại cookie/token; xác định Clarity trùng và preconnect dư.",
+    "url": "https://texasglassdoor.com/",
+    "result": ""
+  },
+  {
+    "text": "TGD: Audit Shopify Liquid bằng Theme Check",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Chạy shopify theme check trên bản sao; phân loại lỗi Liquid, deprecated tags và asset size; không publish.",
+    "url": "https://shopify.dev/docs/storefronts/themes/tools/theme-check",
+    "result": ""
+  },
+  {
+    "text": "TGD: Audit schema JSON-LD sản phẩm",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Kiểm tra Product, Organization, BreadcrumbList; đối chiếu giá và availability thực tế.",
+    "url": "https://search.google.com/test/rich-results",
+    "result": ""
+  },
+  {
+    "text": "TGD: Audit Core Web Vitals thực địa",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Kiểm tra dữ liệu GSC CWV mobile/desktop; tách CrUX với Lighthouse lab; ghi nhóm URL.",
+    "url": "https://search.google.com/search-console",
+    "result": ""
+  },
+  {
+    "text": "TGD: Audit SPF DKIM DMARC",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Kiểm tra DNS public và Google Admin; xác nhận bản ghi DMARC không trùng; không thay DNS chưa duyệt.",
+    "url": "https://toolbox.googleapps.com/apps/checkmx/",
+    "result": ""
+  },
+  {
+    "text": "TGD: Audit HTTP redirect và canonical",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Kiểm tra www/non-www, HTTP/HTTPS, redirect chain, canonical và status bằng DevTools.",
+    "url": "https://texasglassdoor.com/",
+    "result": ""
+  },
+  {
+    "text": "TGD: Audit robots.txt và sitemap",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Đối chiếu robots với URL cần index, sitemap status và canonical.",
+    "url": "https://texasglassdoor.com/robots.txt",
+    "result": ""
+  },
+  {
+    "text": "UCO: Audit lỗi JavaScript và network checkout",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "high",
+    "details": "Kiểm tra console, HTTP 4xx/5xx, request chậm; không thực hiện thanh toán.",
+    "url": "https://usacabinetsoutlet.com/",
+    "result": ""
+  },
+  {
+    "text": "UCO: Audit Meta Pixel và Klaviyo tải trang",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "high",
+    "details": "Đo waterfall, xác định script 211 KB/229 KB, kiểm tra consent và event trước khi cân nhắc delay.",
+    "url": "https://usacabinetsoutlet.com/",
+    "result": ""
+  },
+  {
+    "text": "UCO: Audit Shopify Theme diff trước publish",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "high",
+    "details": "So sánh theme live với bản sao, xác minh 6 thay đổi cũ còn cần; kiểm tra xung đột trước publish.",
+    "url": "https://admin.shopify.com/",
+    "result": ""
+  },
+  {
+    "text": "UCO: Audit schema sản phẩm và giá",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Rich Results Test trên SKU đại diện; kiểm tra Offer, availability, currency và canonical.",
+    "url": "https://search.google.com/test/rich-results",
+    "result": ""
+  },
+  {
+    "text": "UCO: Audit robots.txt và sitemap",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Kiểm tra sitemap, robots, URL collection và product bị loại khỏi index.",
+    "url": "https://usacabinetsoutlet.com/robots.txt",
+    "result": ""
+  },
+  {
+    "text": "UCO: Audit GA4 event deduplication",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "high",
+    "details": "DebugView kiểm tra view_item/add_to_cart/lead; đối chiếu event ID và nguồn tag.",
+    "url": "https://analytics.google.com/analytics/web/#/p531231425/reports/intelligenthome",
+    "result": ""
+  },
+  {
+    "text": "UCO: Audit UTM và attribution",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Đối chiếu UTM campaign, landing page, referral và cross-domain checkout; ghi lỗi mất nguồn.",
+    "url": "https://analytics.google.com/",
+    "result": ""
+  },
+  {
+    "text": "UCO: Audit responsive và accessibility",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "DevTools 360/390/768px; kiểm tra overflow, focus, label và contrast; lưu ảnh lỗi.",
+    "url": "https://usacabinetsoutlet.com/",
+    "result": ""
+  },
+  {
+    "text": "TGD: Audit bảo mật form và Turnstile",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Kiểm tra test hợp lệ, thiếu token, submit lặp; xác nhận phản hồi và log không chứa dữ liệu nhạy cảm.",
+    "url": "https://dash.cloudflare.com/",
+    "result": ""
+  },
+  {
+    "text": "UCO: Audit tốc độ ảnh sản phẩm Shopify",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "planned": true,
+    "private": true,
+    "priority": "normal",
+    "details": "Chọn 10 SKU; kiểm tra srcset, kích thước, lazy loading, alt và CLS.",
+    "url": "https://admin.shopify.com/",
+    "result": ""
   }
 ]

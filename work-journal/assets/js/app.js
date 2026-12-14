@@ -238,6 +238,16 @@
   const crumbs = list => `<nav class="crumbs">${list.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join('<i>/</i>')}</nav>`;
 
   // ---------- Trang: Dashboard ----------
+  function carryoverPanel(open, start, t) {
+    const carry=open.filter(b=>b.firstSeen<start);
+    const overdue=carry.filter(b=>b.deadline&&b.deadline<t);
+    const due=carry.filter(b=>b.deadline&&b.deadline>=t&&b.deadline<=addDays(start,6));
+    const unset=carry.filter(b=>!b.deadline);
+    const rank=b=>b.deadline&&b.deadline<t?0:b.priority==='high'?1:b.deadline&&b.deadline<=addDays(start,6)?2:3;
+    carry.sort((a,b)=>rank(a)-rank(b)||(a.deadline||'9999').localeCompare(b.deadline||'9999')||a.firstSeen.localeCompare(b.firstSeen));
+    const rows=carry.map(b=>`<div class="wj-carry-row"><div class="wj-carry-copy"><b>${esc(MD.plain(b.text))}</b><small>${esc(b.project?pName(b.project):'Chưa gán dự án')} · Từ ${esc(dmy(b.firstSeen))} · ${esc(ageText(b))}</small><span class="wj-carry-tags">${b.deadline&&b.deadline<t?'<span class="wj-late">Quá hạn</span>':''}${b.priority==='high'?'<span>Ưu tiên cao</span>':''}${b.deadline?'<span>Hạn '+esc(dmy(b.deadline))+'</span>':'<span>Chưa đặt hạn</span>'}</span></div><div class="wj-carry-actions"><a class="btn" href="#/backlog?carry=1&task=${encodeURIComponent(b.id)}">Cập nhật</a>${b.source?`<a class="more" href="#/daily/${esc(b.source)}">Báo cáo gốc</a>`:''}</div></div>`);
+    return `<section class="card wj-carry"><div class="wj-section-head"><h2>Việc chuyển tiếp từ tuần trước</h2><a class="btn" href="#/backlog?carry=1">Xem tất cả / cập nhật</a></div><p class="muted sm">Các việc chưa hoàn thành từ trước ${esc(dmy(start))} tự động chuyển tiếp. Không cần nhập lại báo cáo.</p><div class="wj-carry-stats"><div><strong>${carry.length}</strong><span>Còn phải xử lý</span></div><div><strong>${overdue.length}</strong><span>Quá hạn</span></div><div><strong>${due.length}</strong><span>Đến hạn tuần này</span></div><div><strong>${unset.length}</strong><span>Chưa đặt hạn</span></div></div>${carry.length?`<p class="wj-carry-suggestion">${overdue.length?'Xử lý việc quá hạn trước. ':''}${unset.length?'Rà soát và đặt deadline cho '+unset.length+' việc chưa có hạn. ':''}Cập nhật trạng thái khi hoàn thành hoặc thay đổi kế hoạch.</p>${rows.slice(0,3).join('')}${rows.length>3?`<details class="wj-carry-more"><summary>Xem thêm ${rows.length-3} việc chuyển tiếp</summary>${rows.slice(3).join('')}</details>`:''}`:empty('Không còn việc tồn đọng từ các tuần trước.')}</section>`;
+  }
   function dashboard() {
     setActive('');
     const t=today(), wk=weekKey(t), r=weekRange(wk);
@@ -250,6 +260,7 @@
     const max=Math.max(1,...data.map(x=>x.d?.counts.done||0));
     view(pageHead('Tổng quan công việc',esc(wd(t))+', '+dmy(t)+' · '+esc(wk),'<a class="btn" href="#/editor">+ Soạn báo cáo</a>')+`
       <section class="stats">${stat('Việc đã hoàn thành',sum('done'),weekD.length+' ngày có báo cáo','#/daily')}${stat('Đang xử lý',sum('doing'),'Lượt công việc ghi trong tuần','#/daily')}${stat('Tồn đọng đang mở',open.length,open.filter(b=>b.deadline&&b.deadline<t).length+' quá hạn','#/backlog')}${stat('Dự án đang chạy',active.length,WJ.projects.length+' dự án','#/projects')}</section>
+      ${carryoverPanel(open,r.start,t)}
       <section class="card"><h2>Công việc hoàn thành trong tuần</h2><div class="wj-week-chart">${data.map(({date,d})=>`<div class="wj-week-col"><span>${d?d.counts.done:'—'}</span><div class="wj-week-track"><i style="height:${d?100*d.counts.done/max:0}%"></i></div>${d?`<a href="#/daily/${esc(d.id)}">${dm(date)}</a>`:`<span>${dm(date)}</span>`}<small>${WD_SHORT[parse(date).getDay()]}</small></div>`).join('')}</div><p class="muted sm">Đếm dòng công việc đã hoàn thành trong báo cáo ngày; — là chưa có báo cáo, không phải 0.</p></section>
       <div class="grid2"><section class="card"><h2>Tiến độ dự án</h2>${WJ.projects.map(p=>`<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b><small>${p.taskProgress?esc(p.taskProgress.done+' / '+p.taskProgress.total+' checklist'): 'Chưa có checklist'}</small></div>${progress(p)}</a>`).join('')}</section>
       <section class="card"><h2>Cần ưu tiên</h2>${open.length?'<ul class="mini">'+open.slice(0,3).map(b=>`<li><span>${esc(MD.plain(b.text).slice(0,130))}</span><em>${b.priority==='high'?'Cao · ':''}${esc(b.deadline?dmy(b.deadline):ageText(b))}</em></li>`).join('')+'</ul><a class="more" href="#/backlog">Mở Backlog</a>':empty('Không còn tồn đọng.')}</section></div>
@@ -432,10 +443,14 @@
       <div class="bd muted sm">Từ ${esc(dm(b.firstSeen))}</div><div class="ba">${esc(ageText(b))}</div><div class="bsrc sm">${src}</div>${localEdit?`<div class="wj-backlog-controls" data-id="${esc(b.id)}"><label>Ưu tiên <select class="wj-priority"><option value="high"${b.priority==="high"?" selected":""}>Cao</option><option value="normal"${!b.priority||b.priority==="normal"?" selected":""}>Bình thường</option><option value="low"${b.priority==="low"?" selected":""}>Thấp</option></select></label><label>Deadline <input type="date" class="wj-deadline" value="${esc(b.deadline||"")}"></label><label><input type="checkbox" class="wj-done"${b.status==="done"?" checked":""}> Đã xong</label><button class="btn wj-save-task">Lưu</button></div>`:""}</div>`;
   }
   function backlogPage() {
+    const params=new URLSearchParams(location.hash.split('?')[1]||'');
+    const carry=params.get('carry')==='1', task=params.get('task')||'';
+    const start=weekRange(weekKey(today())).start;
+    if(carry){Object.assign(F.backlog,{time:'all',status:'open',project:'',q:''});}
     setActive('backlog');
     const open = WJ.backlog.filter(b => b.status === 'open');
     const avg = open.length ? Math.round(open.reduce((s, b) => s + Math.max(0, daysBetween(b.firstSeen, today())), 0) / open.length) : 0;
-    view(pageHead('Backlog', 'Vấn đề chưa giải quyết, tự gom từ mục “Vấn đề tồn đọng” của báo cáo ngày.') +
+    view(pageHead('Backlog', carry?'Việc chuyển tiếp từ trước '+dmy(start):'Vấn đề chưa giải quyết, tự gom từ mục “Vấn đề tồn đọng” của báo cáo ngày.',carry?'<a class="btn" href="#/backlog">Xem toàn bộ Backlog</a>':'') +
       `<section class="stats s3"><div class="stat"><span>Đang mở</span><b>${open.length}</b><small>trên ${WJ.backlog.length} mục</small></div>
        <div class="stat"><span>Tuổi trung bình</span><b>${avg}</b><small>ngày</small></div>
        <div class="stat"><span>Chưa gán dự án</span><b>${open.filter(b => !b.project).length}</b><small>thêm tiền tố “TGD:” để tự gán</small></div></section>
@@ -443,12 +458,12 @@
     const f = F.backlog;
     const draw = () => {
       const ts = terms(f.q);
-      const list = WJ.backlog.filter(b => timeOk(b.firstSeen, f) && (!f.project || b.project === f.project) && (!f.status || b.status === f.status) &&
+      const list = WJ.backlog.filter(b => (!carry || (b.firstSeen<start&&b.status==='open')) && (!task || b.id===task) && timeOk(b.firstSeen, f) && (!f.project || b.project === f.project) && (!f.status || b.status === f.status) &&
         (!ts.length || ts.every(t => fold(b.text.normalize('NFC')).includes(t))))
         .sort((a, b) => (a.status === b.status ? (a.status === 'open' ? a.firstSeen.localeCompare(b.firstSeen) : (b.resolved || '').localeCompare(a.resolved || '')) : a.status === 'open' ? -1 : 1));
       $('#res').innerHTML = `<p class="count muted sm">${list.length} mục</p>` + (list.length ? `<div class="btable">${list.map(backlogRow).join('')}</div>` : empty('Không có mục khớp bộ lọc.'));
     };
-    $('#res').addEventListener('click',async e=>{const btn=e.target.closest('.wj-save-task');if(!btn)return;const row=btn.closest('.wj-backlog-controls');btn.disabled=true;try{const r=await fetch('/api/backlog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.dataset.id,priority:$('.wj-priority',row).value,deadline:$('.wj-deadline',row).value,status:$('.wj-done',row).checked?'done':'open'})});const data=await r.json();if(!r.ok)throw Error(data.error);WJ=window.WJ=data;prepare();buildSidebar();backlogPage();toast('Đã lưu tồn đọng');}catch(err){toast(err.message);btn.disabled=false;}});
+    $('#res').addEventListener('click',async e=>{const btn=e.target.closest('.wj-save-task');if(!btn)return;const row=btn.closest('.wj-backlog-controls');btn.disabled=true;try{const r=await fetch('/api/backlog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.dataset.id,priority:$('.wj-priority',row).value,deadline:$('.wj-deadline',row).value,status:$('.wj-done',row).checked?'done':'open'})});const data=await r.json();if(!r.ok)throw Error(data.error);WJ=window.WJ=data;prepare();buildSidebar();if(task&&$('.wj-done',row).checked){location.hash='#/backlog?carry=1';}else backlogPage();toast('Đã lưu tồn đọng');}catch(err){toast(err.message);btn.disabled=false;}});
     mountFilters($('#fb'), 'backlog', ['q', 'time', 'project', 'status:backlog'], draw);
     draw();
   }

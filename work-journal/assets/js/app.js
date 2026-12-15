@@ -223,7 +223,7 @@
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
     const cfg = WJ.config || {};
     $('#sb').innerHTML = `
-      <a class="brand" href="#/"><span class="logo wj-brand-logo" aria-hidden="true">${icon('kb')}</span><span><b>Work Journal</b><small>Nhật ký công việc và báo cáo</small></span></a>
+      <a class="brand" href="#/" aria-label="Work Journal — trang tổng quan"><span class="logo wj-brand-logo" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect class="studio-mark-a" x="3" y="3" width="12" height="12" rx="4" fill="#f37647"/><rect x="17" y="3" width="12" height="12" rx="4" fill="#fff4e8"/><rect x="3" y="17" width="12" height="12" rx="4" fill="#fff4e8"/><circle cx="23" cy="23" r="6" fill="#f37647"/></svg></span><span><b>workroom<span style="color:var(--ac)">.</span></b><small>Personal workspace</small></span></a>
       <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label],idx) =>
         `${[0,4,8].includes(idx)?'<div class="sb-sec">'+({0:'Không gian làm việc',4:'Báo cáo',8:'Tài nguyên'}[idx])+'</div>':''}<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
       ${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}<div class="sb-sec">Dự án</div>
@@ -614,7 +614,7 @@
       if(!localEdit||!el.dataset.quickFinish)return;
       if(backlogBusy||backlogDraft.size){el.checked=!el.checked;toast('Lưu các thay đổi đang chỉnh sửa trước');return;}
       backlogBusy=true;el.disabled=true;
-      try{await commitTasks([{id:el.dataset.quickFinish,phase:el.checked?'done':'todo'}]);draw();toast('Đã lưu trạng thái công việc');}
+      try{const finished=el.checked;await commitTasks([{id:el.dataset.quickFinish,phase:finished?'done':'todo'}]);draw();if(finished)neoCelebrate();else toast('Đã lưu trạng thái công việc');}
       catch(err){el.checked=!el.checked;el.disabled=false;toast('Chưa lưu: '+err.message);}
       finally{backlogBusy=false;updateBar();}
     };

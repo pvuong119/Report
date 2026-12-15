@@ -541,31 +541,60 @@
     const places=[['','dashboard','Town Hub','Tổng quan',17,24],['today','today','Daily Quest','Hôm nay',49,20],['backlog','backlog','Guild Hall','Quản lý việc',80,28],['daily','daily','Journal Room','Báo cáo ngày',22,57],['weekly','weekly','Planning Shrine','Báo cáo tuần',50,53],['projects','projects','Adventure Isles','Dự án',79,64],['kb','kb','Wisdom Grove','Kiến thức',18,85],['changelog','changelog','Memory Trail','Lịch sử',48,87],['achievements','projects','Spirit Lodge','Nhân vật',79,87]];
     view('<section class="flow-feature-hero"><div><small>世界地図 · WORLD MAP</small><h1>Khám phá Flow World</h1><p>Mỗi địa điểm dẫn tới một khu vực làm việc thật.</p><a class="btn neo-primary" href="#/focus">Bắt đầu tập trung</a></div><div class="flow-map-mini">'+flowPet(v.level)+'</div></section><div class="flow-map" aria-label="Bản đồ điều hướng"><svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="flow-sea" x2="1" y2="1"><stop stop-color="#6b8d93"/><stop offset="1" stop-color="#3e596b"/></linearGradient></defs><rect width="1000" height="600" fill="url(#flow-sea)"/><g fill="#a9b397" stroke="#e7dcc0" stroke-width="4"><path d="M45 95Q140 20 280 55T490 115Q520 215 370 260T95 230Z"/><path d="M590 70Q825 15 940 105T890 270L620 250Z"/><path d="M48 338Q220 235 405 325T460 560L115 580Z"/><path d="M550 340Q735 255 925 340T935 580L570 565Z"/></g><g fill="#718b79" opacity=".7"><path d="M105 150l60-75 60 75zM680 174l80-95 80 95zM610 450l55-70 55 70zM185 450l60-80 60 80z"/></g><path class="world-route" d="M170 144Q350 90 490 120T800 168L790 384Q680 320 500 318L220 342L180 510H480L790 522" fill="none" stroke="#fff0c8" stroke-width="5" stroke-dasharray="10 14"/><g class="world-cloud" fill="#fff6e2" opacity=".5"><ellipse cx="30" cy="40" rx="70" ry="15"/><ellipse cx="540" cy="275" rx="80" ry="14"/></g></svg>'+places.map(([route,ic,label,vi,x,y])=>'<a class="flow-map-pin" style="left:'+x+'%;top:'+y+'%" href="#/'+route+'"><span>'+icon(ic)+'</span><b>'+label+'</b><small>'+vi+'</small></a>').join('')+'</div><p class="muted sm">Các tuyến đường chỉ mang tính minh họa, không biểu thị phụ thuộc giữa công việc.</p>');
   }
-  let flowFocusTimer=null;
+  const focusKey='flow-focus-active-v2',focusHistoryKey='flow-focus-history-v1';
+  let focusState=null;
+  function focusLoad(){
+    if(focusState)return focusState;
+    try{focusState=JSON.parse(localStorage.getItem(focusKey)||'null');}catch{}
+    if(!focusState||!Number.isFinite(focusState.duration)||focusState.duration<=0||!Number.isFinite(focusState.elapsed)||focusState.elapsed<0)focusState={duration:1500,elapsed:0,since:0,task:'',title:'',note:'',active:false,kind:'work'};
+    return focusState;
+  }
+  function focusPersist(){try{localStorage.setItem(focusKey,JSON.stringify(focusLoad()));return true;}catch{return false;}}
+  function focusElapsed(){const f=focusLoad();return Math.min(f.duration,f.elapsed+(f.since?Math.max(0,Math.floor((Date.now()-f.since)/1000)):0));}
+  function focusClock(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+  function focusPause(){const f=focusLoad();f.elapsed=focusElapsed();f.since=0;focusPersist();}
+  function focusToggle(){
+    const f=focusLoad();if(f.since)focusPause();else if(focusElapsed()<f.duration){f.active=true;f.since=Date.now();focusPersist();}focusPaint();
+  }
+  function focusReadHistory(){try{const a=JSON.parse(localStorage.getItem(focusHistoryKey)||'[]');return Array.isArray(a)?a:[];}catch{return [];}}
+  function focusHistoryPaint(){const el=$('#flow-focus-history');if(!el)return;el.innerHTML=focusReadHistory().slice(-12).reverse().map(x=>'<div class="flow-session"><span>'+esc(x.title||'Tập trung tự do')+'</span><b>'+Math.round(x.seconds/60*10)/10+' phút</b><small>'+esc(x.date)+(x.kind==='break'?' · Nghỉ':'')+'</small>'+(x.note?'<p class="flow-session-note">'+esc(x.note)+'</p>':'')+'</div>').join('')||'<p class="muted">Chưa có phiên tập trung.</p>';}
+  function focusReset(n,kind){const f=focusLoad();Object.assign(f,{duration:n,elapsed:0,since:0,active:false,kind:kind||'work'});focusPersist();focusPaint();}
+  function focusSave(){
+    const f=focusLoad();focusPause();if(!f.elapsed){toast('Chưa có thời gian để lưu');focusPaint();return false;}
+    const h=focusReadHistory();h.push({task:f.task,title:f.title||'Tập trung tự do',seconds:f.elapsed,date:today(),note:f.note,kind:f.kind});
+    try{localStorage.setItem(focusHistoryKey,JSON.stringify(h.slice(-200)));}catch{toast('Không lưu được phiên tập trung');return false;}
+    f.note='';try{localStorage.removeItem('flow-focus-note-v1');}catch{}const note=$('#flow-focus-note');if(note)note.value='';focusReset(f.duration,f.kind);focusHistoryPaint();toast('Đã lưu phiên tập trung');return true;
+  }
+  function focusPaint(){
+    const f=focusLoad(),elapsed=focusElapsed(),left=f.duration-elapsed;
+    if(f.since&&left===0){focusPause();toast('Hết giờ tập trung — hãy lưu phiên');}
+    const label=left===0?'Hết giờ · Chờ lưu':f.since?(f.kind==='break'?'Đang nghỉ':'Đang tập trung'):f.active?'Đang tạm dừng':'Sẵn sàng';
+    const clock=$('#flow-clock'),bar=$('#flow-time-bar'),status=$('#flow-focus-status'),btn=$('#flow-timer-start'),task=$('#flow-focus-task');
+    if(clock)clock.textContent=focusClock(left);if(bar)bar.style.width=(elapsed/f.duration*100)+'%';if(status)status.textContent=label;if(btn){btn.textContent=f.since?'Tạm dừng':f.active?'Tiếp tục':'Bắt đầu';btn.disabled=left===0;}if(task)task.disabled=f.active;
+    const dock=$('#flow-focus-dock');if(dock){dock.hidden=!f.active;dock.querySelector('.focus-dock-time').textContent=focusClock(left);dock.querySelector('.focus-dock-label').textContent=label;dock.querySelector('.focus-dock-task').textContent=f.title||'Tập trung tự do';const toggle=dock.querySelector('[data-focus-toggle]');toggle.textContent=f.since?'Ⅱ':'▶';toggle.disabled=left===0;toggle.setAttribute('aria-label',f.since?'Tạm dừng':'Tiếp tục');dock.querySelector('.focus-dock-bar i').style.width=(elapsed/f.duration*100)+'%';}
+  }
+  function focusInit(){
+    focusLoad();const dock=document.createElement('aside');dock.id='flow-focus-dock';dock.hidden=true;dock.innerHTML='<div class="focus-dock-top"><span class="focus-dock-label"></span><a href="#/focus" aria-label="Mở Focus Mode">↗</a></div><div class="focus-dock-task"></div><div class="focus-dock-controls"><b class="focus-dock-time">25:00</b><button class="btn" data-focus-toggle>▶</button><button class="btn" data-focus-save>Lưu</button></div><div class="focus-dock-bar"><i></i></div>';document.body.append(dock);dock.querySelector('[data-focus-toggle]').onclick=focusToggle;dock.querySelector('[data-focus-save]').onclick=focusSave;focusPaint();setInterval(focusPaint,250);
+    document.addEventListener('visibilitychange',focusPaint);
+  }
   function flowFocusPage(){
-    setActive('focus');if(flowFocusTimer){clearInterval(flowFocusTimer);flowFocusTimer=null;}
+    setActive('focus');const f=focusLoad();
     const params=new URLSearchParams(location.hash.split('?')[1]||'');
     const tasks=(WJ.backlog||[]).filter(b=>!b.archived&&b.status==='open');
-    const selected=tasks.some(b=>b.id===params.get('task'))?params.get('task'):'';
+    if(!f.active&&tasks.some(b=>b.id===params.get('task'))){f.task=params.get('task');f.title=tasks.find(b=>b.id===f.task).text;focusPersist();}
+    if(f.task&&!tasks.some(b=>b.id===f.task))tasks.push({id:f.task,text:f.title||'Công việc đã chọn'});
+    const selected=f.task;
     view('<section class="flow-feature-hero flow-focus-hero"><div><small>静寂 · FOCUS SANCTUARY</small><h1>Không gian tập trung</h1><p>Chọn nhiệm vụ, dành thời gian cho một việc duy nhất.</p></div>'+flowWorldScene('daily')+'</section><section class="card flow-focus-panel"><label>Công việc<select id="flow-focus-task"><option value="">Tập trung tự do</option>'+tasks.map(b=>'<option value="'+esc(b.id)+'" '+(b.id===selected?'selected':'')+'>'+esc(b.text)+'</option>').join('')+'</select></label><label class="flow-note-label">Ghi chú phiên tập trung<textarea id="flow-focus-note" rows="4" placeholder="Mục tiêu, ý tưởng, kết quả hoặc việc cần làm tiếp..."></textarea></label><p class="muted sm">Ghi chú nháp được lưu trên trình duyệt này.</p><div class="flow-focus-presets"><button class="btn" data-minutes="25">25 phút</button><button class="btn" data-minutes="50">50 phút</button><button class="btn" data-minutes="5">Nghỉ 5 phút</button></div><div class="flow-clock" id="flow-clock">25:00</div><div class="flow-xp"><i id="flow-time-bar" style="width:0%"></i></div><p id="flow-focus-status" role="status">Sẵn sàng</p><div class="flow-focus-actions"><button class="btn neo-primary" id="flow-timer-start">Bắt đầu</button><button class="btn" id="flow-timer-reset">Đặt lại</button><button class="btn" id="flow-timer-save">Kết thúc & lưu thời gian</button>'+(localEdit?'<button class="btn" id="flow-timer-done">Hoàn thành công việc</button>':'')+'</div></section><section class="card flow-focus-history"><h2>Nhật ký tập trung trên thiết bị này</h2><div id="flow-focus-history"></div></section>');
-    let duration=1500, remaining=duration, started=0, taskAtStart='', elapsed=0, running=false;
-    const task=$('#flow-focus-task'), status=$('#flow-focus-status'), clock=$('#flow-clock');
-    const historyKey='flow-focus-history-v1',noteKey='flow-focus-note-v1',note=$('#flow-focus-note');
-    try{note.value=localStorage.getItem(noteKey)||'';}catch{}
-    note.oninput=()=>{try{localStorage.setItem(noteKey,note.value);}catch{status.textContent='Không lưu được ghi chú nháp';}};
-    const readHistory=()=>{try{const a=JSON.parse(localStorage.getItem(historyKey)||'[]');return Array.isArray(a)?a:[];}catch{return [];}};
-    const history=()=>{$('#flow-focus-history').innerHTML=readHistory().slice(-12).reverse().map(x=>'<div class="flow-session"><span>'+esc(x.title||'Tập trung tự do')+'</span><b>'+Math.round(x.seconds/60*10)/10+' phút</b><small>'+esc(x.date)+'</small>'+(x.note?'<p class="flow-session-note">'+esc(x.note)+'</p>':'')+'</div>').join('')||'<p class="muted">Chưa có phiên tập trung.</p>';};
-    const paint=()=>{clock.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');$('#flow-time-bar').style.width=(100*(duration-remaining)/duration)+'%';};
-    const stop=()=>{if(flowFocusTimer)clearInterval(flowFocusTimer);flowFocusTimer=null;running=false;$('#flow-timer-start').textContent='Tiếp tục';};
-    const tick=()=>{if(!clock.isConnected){clearInterval(flowFocusTimer);flowFocusTimer=null;return;}const spent=Math.min(remaining,Math.max(0,Math.floor((Date.now()-started)/1000)));if(spent){remaining-=spent;elapsed+=spent;started+=spent*1000;}paint();if(remaining===0){stop();status.textContent='Đã hết thời gian. Lưu phiên để ghi nhận.';}};
-    const reset=(n)=>{stop();duration=remaining=n;elapsed=0;taskAtStart='';task.disabled=false;$('#flow-timer-start').textContent='Bắt đầu';status.textContent='Sẵn sàng';paint();};
-    $('#flow-timer-start').onclick=()=>{if(running){tick();stop();status.textContent='Đang tạm dừng';return;}if(remaining===0)return;if(!elapsed)taskAtStart=task.value;task.disabled=true;started=Date.now();running=true;$('#flow-timer-start').textContent='Tạm dừng';status.textContent='Đang tập trung';flowFocusTimer=setInterval(tick,250);};
-    const save=()=>{if(running)tick();stop();if(!elapsed){status.textContent='Chưa có thời gian để lưu';return false;}const a=readHistory(), title=tasks.find(b=>b.id===taskAtStart)?.text||'Tập trung tự do';a.push({task:taskAtStart,title,seconds:elapsed,date:today(),note:note.value});try{localStorage.setItem(historyKey,JSON.stringify(a.slice(-200)));}catch(e){status.textContent='Không lưu được phiên tập trung';return false;}note.value='';try{localStorage.removeItem(noteKey);}catch{}reset(duration);status.textContent='Đã lưu thời gian và ghi chú trên thiết bị này';history();return true;};
-    $('#flow-timer-save').onclick=save;
-    $('#flow-timer-reset').onclick=()=>{if(elapsed&&!confirm('Bỏ thời gian chưa lưu?'))return;reset(duration);};
-    Array.from(document.querySelectorAll('[data-minutes]')).forEach(b=>b.onclick=()=>{if(elapsed&&!confirm('Bỏ thời gian chưa lưu?'))return;reset(Number(b.dataset.minutes)*60);});
-    if(localEdit)$('#flow-timer-done').onclick=async()=>{const id=task.value;if(!id){toast('Chọn một công việc trước');return;}if(backlogDraft.size||backlogBusy){toast('Lưu bản nháp công việc trước');return;}backlogBusy=true;try{if(running)tick();if(elapsed&&!save())return;await commitTasks([{id,phase:'done'}]);flowFocusPage();neoCelebrate();}catch(e){toast('Chưa lưu: '+e.message);}finally{backlogBusy=false;}};
-    history();paint();
+    const task=$('#flow-focus-task'),note=$('#flow-focus-note');
+    if(!f.note&&!f.active){try{f.note=localStorage.getItem('flow-focus-note-v1')||'';}catch{}}
+    note.value=f.note||'';note.oninput=()=>{f.note=note.value;focusPersist();};
+    task.onchange=()=>{f.task=task.value;f.title=tasks.find(b=>b.id===f.task)?.text||'';focusPersist();};
+    $('#flow-timer-start').onclick=focusToggle;
+    $('#flow-timer-save').onclick=focusSave;
+    $('#flow-timer-reset').onclick=()=>{if(f.active&&!confirm('Bỏ phiên chưa lưu?'))return;focusReset(f.duration,f.kind);};
+    Array.from(document.querySelectorAll('[data-minutes]')).forEach(b=>b.onclick=()=>{if(f.active&&!confirm('Bỏ phiên chưa lưu?'))return;const n=Number(b.dataset.minutes);focusReset(n*60,n===5?'break':'work');});
+    if(localEdit)$('#flow-timer-done').onclick=async()=>{const id=f.task;if(!id){toast('Chọn một công việc trước');return;}if(backlogDraft.size||backlogBusy){toast('Lưu bản nháp công việc trước');return;}backlogBusy=true;try{if(focusElapsed()&&!focusSave())return;await commitTasks([{id,phase:'done'}]);f.task='';f.title='';focusPersist();if(document.body.dataset.neoPage==='focus')flowFocusPage();neoCelebrate();}catch(e){toast('Chưa lưu: '+e.message);}finally{backlogBusy=false;}};
+    focusHistoryPaint();focusPaint();
   }
   function flowWorldScene(page){
     const sky=(a,b)=>'<rect width="480" height="260" rx="20" fill="'+a+'"/><circle cx="390" cy="52" r="35" fill="'+b+'" opacity=".8"/>';
@@ -980,6 +1009,7 @@
     prepare();
     buildSidebar();
     bindGlobal();
+    focusInit();
     route();
   }
 

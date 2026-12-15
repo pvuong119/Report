@@ -217,7 +217,7 @@
   const NAV = [
     ['today','daily','Công việc hôm nay'], ['', 'dashboard', 'Tổng quan'], ['backlog','backlog','Quản lý công việc'], ['projects','projects','Dự án'],
     ['daily','daily','Báo cáo ngày'], ['weekly','weekly','Báo cáo tuần'], ['editor','daily','Soạn báo cáo'], ['builder','projects','Tạo báo cáo trực quan'],
-    ['kb','kb','Kho kiến thức'], ['changelog','changelog','Lịch sử cập nhật']
+    ['kb','kb','Kho kiến thức'], ['changelog','changelog','Lịch sử cập nhật'], ['world','dashboard','Bản đồ thế giới'], ['achievements','projects','Nhân vật & thành tựu'], ['focus','daily','Focus Mode']
   ];
   function buildSidebar() {
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
@@ -508,11 +508,62 @@
     const showToday=!b.archived&&(b.status!=='done'||b.resolved===today());
     return '<div class="wj-task-nav" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center">'+
       '<a class="btn" href="#/backlog?task='+id+'">Chi tiết công việc</a>'+
+      (!b.archived&&b.status!=='done'?'<a class="btn flow-focus-link" href="#/focus?task='+id+'">Tập trung ↗</a>':'')+
       (showToday?'<a class="btn" href="#/today?task='+id+'">Vị trí: '+esc(taskLocation(b))+' ↗</a>':'')+
       '<a class="btn" href="'+(report?'#/weekly/'+esc(week):'#/backlog?week=1')+'">Tuần '+esc(week)+' ↗</a>'+
       (b.project&&PROJ[b.project]?'<a class="btn" href="#/projects/'+esc(encodeURIComponent(b.project))+'">Dự án ↗</a>':'')+
       (b.source&&daily.some(d=>d.id===b.source)?'<a class="btn" href="#/daily/'+esc(b.source)+'">Báo cáo gốc ↗</a>':'')+
       (!localEdit?'<a class="btn" href="http://127.0.0.1:8765/#/backlog?task='+id+'">Mở bản chỉnh sửa trên máy ↗</a>':'')+'</div>';
+  }
+  function flowStats(){
+    const tasks=(WJ.backlog||[]).filter(b=>!b.archived), completed=tasks.filter(b=>b.status==='done');
+    const dates=new Set(completed.map(b=>b.resolved).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&d<=today()));
+    let cursor=dates.has(today())?today():addDays(today(),-1), streak=0;
+    while(dates.has(cursor)){streak++;cursor=addDays(cursor,-1);}
+    const xp=completed.length*20, level=1+Math.floor(xp/100);
+    const week=weekRange(weekKey(today())), weeklyDone=completed.filter(b=>b.resolved>=week.start&&b.resolved<=today()).length;
+    return {completed:completed.length,open:tasks.length-completed.length,xp,level,streak,weeklyDone,knowledge:(WJ.knowledge||[]).length,projects:(WJ.projects||[]).filter(p=>p.status==='done').length};
+  }
+  function flowPet(level){
+    const unlocked=level>=5, kind=unlocked?'kitsune':'kodama';
+    return '<svg class="flow-pet" viewBox="0 0 120 100" aria-hidden="true">'+(unlocked?
+    '<g stroke="#754956" stroke-width="2.5" stroke-linejoin="round"><path d="M46 84Q5 76 9 37Q41 43 48 68" fill="#e6a17c"/><ellipse cx="66" cy="80" rx="30" ry="16" fill="#db966e"/><path d="M36 45L31 10 58 30H75L98 9 94 46Q96 75 66 78Q35 74 36 45" fill="#f4c6a3"/><path d="M40 57L66 72 91 57Q86 79 66 80Q44 78 40 57" fill="#fff3df"/><g class="flow-pet-eyes" fill="#754956"><circle cx="54" cy="49" r="3"/><circle cx="79" cy="49" r="3"/></g><path d="M63 62h7l-3 4z" fill="#754956"/></g>':
+    '<g stroke="#6c796d" stroke-width="2.5"><ellipse cx="60" cy="82" rx="27" ry="12" fill="#dce5c9"/><path d="M45 32Q25 9 45 7Q62 4 65 33Q79 7 92 19Q101 35 77 42" fill="#9eb98f"/><path d="M28 63Q24 30 60 28Q96 29 92 63Q90 84 60 84Q30 83 28 63" fill="#f1efd8"/><g class="flow-pet-eyes" fill="#5f7064"><circle cx="47" cy="57" r="4"/><circle cx="73" cy="57" r="4"/></g><path d="M55 69q5 5 10 0" fill="none"/></g>')+'</svg><span>'+ (kind==='kitsune'?'Kitsune · Cáo linh':'Kodama · Linh hồn rừng')+'</span>';
+  }
+  function flowAchievementsPage(){
+    setActive('achievements');const v=flowStats();
+    const badges=[['✦','First Quest','Hoàn thành 1 công việc',v.completed,1],['✧','Quest Hunter','Hoàn thành 10 công việc',v.completed,10],['❖','Master of Flow','Hoàn thành 50 công việc',v.completed,50],['☀','Seven Days','Chuỗi 7 ngày hoàn thành công việc',v.streak,7],['月','Weekly Momentum','Hoàn thành 10 công việc tuần này',v.weeklyDone,10],['書','Wisdom Keeper','Có 10 tài liệu kiến thức',v.knowledge,10],['旗','Pathfinder','Hoàn tất 1 dự án',v.projects,1]];
+    view('<section class="flow-feature-hero flow-character-hero"><div><small>旅人 · TRAVELER PROFILE</small><h1>Hành trình của mày</h1><p>20 XP cho mỗi công việc hiện đang hoàn thành. 100 XP lên một cấp.</p><div class="flow-level"><b>LV. '+v.level+'</b><span>'+v.xp+' XP</span></div><div class="flow-xp"><i style="width:'+(v.xp%100)+'%"></i></div><small>'+ (100-v.xp%100)+' XP tới cấp tiếp theo</small></div><div class="flow-avatar">'+questCompanion(v.completed,v.completed+v.open)+'<div class="flow-pet-wrap">'+flowPet(v.level)+'</div></div></section>'+
+    '<div class="flow-feature-grid">'+[['Nhiệm vụ hoàn thành',v.completed],['Chuỗi ngày hiện tại',v.streak],['Hoàn thành tuần này',v.weeklyDone]].map(([l,n])=>'<section class="card flow-score"><small>'+l+'</small><strong>'+n+'</strong></section>').join('')+'</div><h2 class="flow-feature-title">Bộ sưu tập thành tựu</h2><div class="flow-badge-grid">'+badges.map(([glyph,name,desc,val,target])=>'<section class="card flow-achievement '+(val>=target?'unlocked':'locked')+'"><span class="flow-badge-glyph">'+glyph+'</span><div><b>'+name+'</b><p>'+desc+'</p><small>'+(val>=target?'Đã mở khóa':val+' / '+target)+'</small><div class="flow-xp"><i style="width:'+Math.min(100,val/target*100)+'%"></i></div></div></section>').join('')+'</div><p class="muted sm">XP và thành tựu tính lại từ dữ liệu hiện có, không phải lịch sử thưởng vĩnh viễn. Mở lại hoặc lưu trữ task có thể làm thay đổi XP. Không tính trùng ID trong danh sách hiện tại.</p>');
+  }
+  function flowMapPage(){
+    setActive('world');const v=flowStats();
+    const places=[['','dashboard','Town Hub','Tổng quan',17,24],['today','today','Daily Quest','Hôm nay',49,20],['backlog','backlog','Guild Hall','Quản lý việc',80,28],['daily','daily','Journal Room','Báo cáo ngày',22,57],['weekly','weekly','Planning Shrine','Báo cáo tuần',50,53],['projects','projects','Adventure Isles','Dự án',79,64],['kb','kb','Wisdom Grove','Kiến thức',18,85],['changelog','changelog','Memory Trail','Lịch sử',48,87],['achievements','projects','Spirit Lodge','Nhân vật',79,87]];
+    view('<section class="flow-feature-hero"><div><small>世界地図 · WORLD MAP</small><h1>Khám phá Flow World</h1><p>Mỗi địa điểm dẫn tới một khu vực làm việc thật.</p><a class="btn neo-primary" href="#/focus">Bắt đầu tập trung</a></div><div class="flow-map-mini">'+flowPet(v.level)+'</div></section><div class="flow-map" aria-label="Bản đồ điều hướng"><svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="flow-sea" x2="1" y2="1"><stop stop-color="#6b8d93"/><stop offset="1" stop-color="#3e596b"/></linearGradient></defs><rect width="1000" height="600" fill="url(#flow-sea)"/><g fill="#a9b397" stroke="#e7dcc0" stroke-width="4"><path d="M45 95Q140 20 280 55T490 115Q520 215 370 260T95 230Z"/><path d="M590 70Q825 15 940 105T890 270L620 250Z"/><path d="M48 338Q220 235 405 325T460 560L115 580Z"/><path d="M550 340Q735 255 925 340T935 580L570 565Z"/></g><g fill="#718b79" opacity=".7"><path d="M105 150l60-75 60 75zM680 174l80-95 80 95zM610 450l55-70 55 70zM185 450l60-80 60 80z"/></g><path class="world-route" d="M170 144Q350 90 490 120T800 168L790 384Q680 320 500 318L220 342L180 510H480L790 522" fill="none" stroke="#fff0c8" stroke-width="5" stroke-dasharray="10 14"/><g class="world-cloud" fill="#fff6e2" opacity=".5"><ellipse cx="30" cy="40" rx="70" ry="15"/><ellipse cx="540" cy="275" rx="80" ry="14"/></g></svg>'+places.map(([route,ic,label,vi,x,y])=>'<a class="flow-map-pin" style="left:'+x+'%;top:'+y+'%" href="#/'+route+'"><span>'+icon(ic)+'</span><b>'+label+'</b><small>'+vi+'</small></a>').join('')+'</div><p class="muted sm">Các tuyến đường chỉ mang tính minh họa, không biểu thị phụ thuộc giữa công việc.</p>');
+  }
+  let flowFocusTimer=null;
+  function flowFocusPage(){
+    setActive('focus');if(flowFocusTimer){clearInterval(flowFocusTimer);flowFocusTimer=null;}
+    const params=new URLSearchParams(location.hash.split('?')[1]||'');
+    const tasks=(WJ.backlog||[]).filter(b=>!b.archived&&b.status==='open');
+    const selected=tasks.some(b=>b.id===params.get('task'))?params.get('task'):'';
+    view('<section class="flow-feature-hero flow-focus-hero"><div><small>静寂 · FOCUS SANCTUARY</small><h1>Không gian tập trung</h1><p>Chọn nhiệm vụ, dành thời gian cho một việc duy nhất.</p></div>'+flowWorldScene('daily')+'</section><section class="card flow-focus-panel"><label>Công việc<select id="flow-focus-task"><option value="">Tập trung tự do</option>'+tasks.map(b=>'<option value="'+esc(b.id)+'" '+(b.id===selected?'selected':'')+'>'+esc(b.text)+'</option>').join('')+'</select></label><div class="flow-focus-presets"><button class="btn" data-minutes="25">25 phút</button><button class="btn" data-minutes="50">50 phút</button><button class="btn" data-minutes="5">Nghỉ 5 phút</button></div><div class="flow-clock" id="flow-clock">25:00</div><div class="flow-xp"><i id="flow-time-bar" style="width:0%"></i></div><p id="flow-focus-status" role="status">Sẵn sàng</p><div class="flow-focus-actions"><button class="btn neo-primary" id="flow-timer-start">Bắt đầu</button><button class="btn" id="flow-timer-reset">Đặt lại</button><button class="btn" id="flow-timer-save">Kết thúc & lưu thời gian</button>'+(localEdit?'<button class="btn" id="flow-timer-done">Hoàn thành công việc</button>':'')+'</div></section><section class="card flow-focus-history"><h2>Nhật ký tập trung trên thiết bị này</h2><div id="flow-focus-history"></div></section>');
+    let duration=1500, remaining=duration, started=0, taskAtStart='', elapsed=0, running=false;
+    const task=$('#flow-focus-task'), status=$('#flow-focus-status'), clock=$('#flow-clock');
+    const historyKey='flow-focus-history-v1';
+    const readHistory=()=>{try{const a=JSON.parse(localStorage.getItem(historyKey)||'[]');return Array.isArray(a)?a:[];}catch{return [];}};
+    const history=()=>{$('#flow-focus-history').innerHTML=readHistory().slice(-12).reverse().map(x=>'<div class="flow-session"><span>'+esc(x.title||'Tập trung tự do')+'</span><b>'+Math.round(x.seconds/60*10)/10+' phút</b><small>'+esc(x.date)+'</small></div>').join('')||'<p class="muted">Chưa có phiên tập trung.</p>';};
+    const paint=()=>{clock.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');$('#flow-time-bar').style.width=(100*(duration-remaining)/duration)+'%';};
+    const stop=()=>{if(flowFocusTimer)clearInterval(flowFocusTimer);flowFocusTimer=null;running=false;$('#flow-timer-start').textContent='Tiếp tục';};
+    const tick=()=>{if(!clock.isConnected){clearInterval(flowFocusTimer);flowFocusTimer=null;return;}const spent=Math.min(remaining,Math.max(0,Math.floor((Date.now()-started)/1000)));if(spent){remaining-=spent;elapsed+=spent;started+=spent*1000;}paint();if(remaining===0){stop();status.textContent='Đã hết thời gian. Lưu phiên để ghi nhận.';}};
+    const reset=(n)=>{stop();duration=remaining=n;elapsed=0;taskAtStart='';task.disabled=false;$('#flow-timer-start').textContent='Bắt đầu';status.textContent='Sẵn sàng';paint();};
+    $('#flow-timer-start').onclick=()=>{if(running){tick();stop();status.textContent='Đang tạm dừng';return;}if(remaining===0)return;if(!elapsed)taskAtStart=task.value;task.disabled=true;started=Date.now();running=true;$('#flow-timer-start').textContent='Tạm dừng';status.textContent='Đang tập trung';flowFocusTimer=setInterval(tick,250);};
+    const save=()=>{if(running)tick();stop();if(!elapsed){status.textContent='Chưa có thời gian để lưu';return false;}const a=readHistory(), title=tasks.find(b=>b.id===taskAtStart)?.text||'Tập trung tự do';a.push({task:taskAtStart,title,seconds:elapsed,date:today()});try{localStorage.setItem(historyKey,JSON.stringify(a.slice(-200)));}catch(e){status.textContent='Không lưu được phiên tập trung';return false;}reset(duration);status.textContent='Đã lưu thời gian trên thiết bị này';history();return true;};
+    $('#flow-timer-save').onclick=save;
+    $('#flow-timer-reset').onclick=()=>{if(elapsed&&!confirm('Bỏ thời gian chưa lưu?'))return;reset(duration);};
+    $('[data-minutes]').forEach(b=>b.onclick=()=>{if(elapsed&&!confirm('Bỏ thời gian chưa lưu?'))return;reset(Number(b.dataset.minutes)*60);});
+    if(localEdit)$('#flow-timer-done').onclick=async()=>{const id=task.value;if(!id){toast('Chọn một công việc trước');return;}if(backlogDraft.size||backlogBusy){toast('Lưu bản nháp công việc trước');return;}backlogBusy=true;try{if(running)tick();if(elapsed&&!save())return;await commitTasks([{id,phase:'done'}]);flowFocusPage();neoCelebrate();}catch(e){toast('Chưa lưu: '+e.message);}finally{backlogBusy=false;}};
+    history();paint();
   }
   function flowWorldScene(page){
     const sky=(a,b)=>'<rect width="480" height="260" rx="20" fill="'+a+'"/><circle cx="390" cy="52" r="35" fill="'+b+'" opacity=".8"/>';
@@ -820,6 +871,9 @@
       switch (seg[0]) {
         case undefined: dashboard(); break;
         case 'today': todayPage(); break;
+        case 'world': flowMapPage(); break;
+        case 'achievements': flowAchievementsPage(); break;
+        case 'focus': flowFocusPage(); break;
         case 'daily': seg[1] ? dailyDoc(seg[1], q) : reportList('daily'); break;
         case 'weekly': seg[1] ? weeklyDoc(seg[1], q) : reportList('weekly'); break;
         case 'projects': seg[1]==='new' ? projectEditor() : seg[1]==='edit'&&seg[2] ? projectEditor(seg[2]) : seg[1] ? projectDoc(seg[1]) : projectList(); break;

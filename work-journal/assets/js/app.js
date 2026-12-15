@@ -270,6 +270,7 @@
         ${stat('Dự án đang chạy', active.length, WJ.projects.length + ' dự án', '#/projects')}
         ${stat('Tài liệu kỹ thuật', WJ.knowledge.length, cats + ' chuyên mục', '#/kb')}
       </section>
+      ${weeklyReview({start:r.start,end:r.end,id:wk})}
       <div class="grid2">
         <section class="card"><h2>Báo cáo gần nhất</h2>${last ? `<a class="latest" href="#/daily/${esc(last.id)}"><b>${esc(wd(last.date))}, ${dmy(last.date)}</b>
           <p>${esc(last.summary)}</p><div class="chips">${statusPill(last.status)}<span class="muted sm">${esc(counts(last.counts))}</span></div></a>`
@@ -367,15 +368,17 @@
   }
 
   function weeklyReview(w) {
-    const bl = WJ.backlog;
-    const opened = bl.filter(b => b.firstSeen >= w.start && b.firstSeen <= w.end);
-    const solved = bl.filter(b => b.resolved && b.resolved >= w.start && b.resolved <= w.end);
-    const carried = bl.filter(b => b.firstSeen <= w.end && (b.status === 'open' || b.resolved > w.end));
+    const cutoff = w.end < today() ? w.end : today();
+    const bl = WJ.backlog.filter(b => b.firstSeen <= cutoff);
+    const incoming = bl.filter(b => b.firstSeen < w.start && (!b.resolved || b.resolved >= w.start));
+    const opened = bl.filter(b => b.firstSeen >= w.start && b.firstSeen <= cutoff);
+    const solved = bl.filter(b => b.resolved && b.resolved >= w.start && b.resolved <= cutoff);
+    const carried = bl.filter(b => !b.resolved || b.resolved > cutoff);
     const col = (title, list, cls) => `<div class="rv ${cls}"><h3>${title} <em>${list.length}</em></h3>${list.length
       ? '<ul>' + list.map(b => `<li>${MD.inline(b.text)}<span class="muted sm"> ${b.project ? esc(pName(b.project)) + ' · ' : ''}${esc(cls === 'ok' ? 'xong ' + dm(b.resolved) : 'từ ' + dm(b.firstSeen))}</span></li>`).join('') + '</ul>'
       : '<p class="muted sm">Không có.</p>'}</div>`;
-    return `<section class="review"><h2>Rà soát tồn đọng trong tuần</h2><div class="rv-grid">
-      ${col('Phát sinh trong tuần', opened, 'new')}${col('Đã giải quyết', solved, 'ok')}${col('Còn tồn đọng cuối tuần', carried, 'open')}</div></section>`;
+    return `<section class="card review"><h2>Công việc trong tuần · ${esc(w.id)} (${dm(w.start)} – ${dm(w.end)})</h2><div class="rv-grid">
+      ${col('Chuyển từ tuần trước', incoming, 'new')}${col('Phát sinh trong tuần', opened, 'new')}${col('Đã hoàn thành', solved, 'ok')}${col(w.end < today() ? 'Chuyển sang tuần sau' : 'Còn phải hoàn thành', carried, 'open')}</div><a class="more" href="#/weekly/${esc(w.id)}">Xem báo cáo tuần ${icon('arrow')}</a></section>`;
   }
   function weeklyDoc(id, q) {
     setActive('weekly');

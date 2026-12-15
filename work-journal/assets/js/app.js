@@ -514,16 +514,45 @@
       (b.source&&daily.some(d=>d.id===b.source)?'<a class="btn" href="#/daily/'+esc(b.source)+'">Báo cáo gốc ↗</a>':'')+
       (!localEdit?'<a class="btn" href="http://127.0.0.1:8765/#/backlog?task='+id+'">Mở bản chỉnh sửa trên máy ↗</a>':'')+'</div>';
   }
+  function flowWorldScene(page){
+    const sky=(a,b)=>'<rect width="480" height="260" rx="20" fill="'+a+'"/><circle cx="390" cy="52" r="35" fill="'+b+'" opacity=".8"/>';
+    const mountain='<path d="M0 175L110 65 169 135 245 45 380 165 480 100V260H0Z" fill="#96879e" opacity=".38"/><path d="M210 85l35-40 40 45-22-8-19 9-14-11z" fill="#f8e8df"/>';
+    const cloud='<g class="world-cloud" fill="#fff0de" opacity=".6"><ellipse cx="56" cy="50" rx="31" ry="10"/><ellipse cx="83" cy="49" rx="23" ry="8"/><ellipse cx="121" cy="76" rx="30" ry="7"/></g>';
+    const lantern=(x,y)=>'<g transform="translate('+x+' '+y+')"><g class="world-lantern"><path d="M0 -20V0" stroke="#58404d" stroke-width="2"/><rect x="-12" width="24" height="31" rx="9" fill="#e5a17e" stroke="#784951" stroke-width="2"/><path d="M-9 6H9M-9 25H9" stroke="#a7635f"/><path d="M0 31v8" stroke="#f4d4a6" stroke-width="2"/></g></g>';
+    const house=(x,y,w)=>'<g transform="translate('+x+' '+y+')"><rect y="27" width="'+w+'" height="68" rx="3" fill="#b98180"/><path d="M-10 29L'+w/2+' -7 '+(w+10)+' 29Z" fill="#493b52"/><rect x="'+(w/2-10)+'" y="55" width="20" height="40" fill="#68495d"/><rect x="9" y="41" width="16" height="18" fill="#ffe1a0" class="world-glow"/></g>';
+    const paper=(x,y,rot)=>'<g transform="translate('+x+' '+y+') rotate('+rot+')"><g class="world-paper"><rect width="78" height="98" rx="5" fill="#f8e7c5" stroke="#a58269" stroke-width="2"/><circle cx="39" cy="7" r="4" fill="#a64e62"/><path d="M13 25H65M13 38H58M13 51H63M13 64H45" stroke="#b59a83" stroke-width="3" stroke-linecap="round"/><path d="M17 78l7 7 14-15" stroke="#76937d" stroke-width="4" fill="none"/></g></g>';
+    const fox='<g class="world-fox"><path d="M196 208q-48-12-53-51q36 0 61 28" fill="#d78e61" stroke="#674653" stroke-width="2"/><ellipse cx="229" cy="206" rx="44" ry="27" fill="#c88166"/><path d="M186 166l-5-43 34 24 28-2 34-26-4 45q-7 38-43 38t-44-36" fill="#f3c3a2" stroke="#674653" stroke-width="3"/><path d="M187 129l20 21-17 4M271 128l-19 22 17 3" fill="#ad6571"/><path d="M193 172l20 2 17 15 17-15 20-2q-5 27-37 29t-37-29" fill="#fff2df"/><g class="world-fox-eyes" stroke="#624252" stroke-width="3" stroke-linecap="round"><path d="M205 166l8 3M248 169l8-3"/></g><circle cx="230" cy="183" r="3" fill="#624252"/></g>';
+    let art='';
+    switch(page){
+    case 'dashboard':
+      art=sky('#8d748c','#fce0b1')+mountain+cloud+'<path d="M0 210Q100 170 220 211T480 190V260H0Z" fill="#4d465c"/>'+house(28,105,90)+house(155,89,112)+house(316,120,95)+lantern(135,125)+lantern(290,116)+'<g class="world-bird" stroke="#f8deca" stroke-width="3" fill="none"><path d="M0 0q8-9 16 0q8-9 16 0M40 15q6-7 12 0q6-7 12 0"/></g><path d="M200 260l20-66h42l39 66" fill="#a58a83"/>';break;
+    case 'backlog':
+      art=sky('#65505e','#d4a382')+'<rect x="28" y="31" width="424" height="204" rx="10" fill="#795747" stroke="#b49070" stroke-width="8"/><path d="M45 71H435M45 166H435" stroke="#a17b60" stroke-width="2" opacity=".6"/>'+paper(65,60,-8)+paper(165,51,5)+paper(266,76,-5)+'<g class="world-stamp"><circle cx="379" cy="169" r="37" fill="#b64e62" stroke="#f3c5aa" stroke-width="4"/><path d="M363 168l11 12 24-28" stroke="#ffe4cd" stroke-width="6" stroke-linecap="round" fill="none"/></g>'+lantern(440,10);break;
+    case 'projects':
+      art=sky('#657e84','#e9cba0')+'<path d="M20 85Q86 20 159 77T166 160Q90 208 28 155Z M254 39Q333 14 421 72T393 150Q306 168 255 118Z M190 172Q260 129 335 199L308 251H190Z" fill="#a6b18a" stroke="#e0d6b5" stroke-width="3"/><path class="world-route" d="M90 113Q160 170 228 210T352 90" fill="none" stroke="#ffe3a7" stroke-width="4" stroke-dasharray="8 9"/>'+[[90,113],[228,210],[352,90]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><circle class="world-pin" style="animation-delay:'+i*.4+'s" r="17" fill="#edb9a3" opacity=".5"/><circle r="7" fill="#b65e73" stroke="#fff0d9" stroke-width="3"/></g>').join('')+cloud+'<g class="world-boat"><path d="M0 9h37l-9 10H8Z" fill="#66485b"/><path d="M18 8V-21L34 8Z" fill="#f6e1bf"/></g>';break;
+    case 'daily':
+    case 'editor':
+      art=sky('#74607b','#f5c8ac')+'<rect x="34" y="24" width="156" height="153" rx="4" fill="#4b3b54" stroke="#c99d8a" stroke-width="6"/><path d="M37 127l53-49 38 32 59-62v126H37Z" fill="#aa90a8"/><path d="M112 27v147M37 100h150" stroke="#c99d8a" stroke-width="4"/><g class="world-rain" stroke="#e9d9ea" opacity=".6">'+Array.from({length:10},(_,i)=>'<path d="M'+(46+i*13)+' '+(40+i%3*18)+'l-5 19"/>').join('')+'</g><path d="M0 193h480v67H0Z" fill="#896554"/><path d="M146 177l91-12 91 12v57l-91-11-91 11z" fill="#f5e5c9" stroke="#ae9078" stroke-width="2"/><path d="M237 165v58M165 191l54-7m-54 18 54-7m37-11 54 7m-54 5 54 7" stroke="#b09884" stroke-width="2"/><g class="world-brush"><path d="M306 194l55-84" stroke="#594350" stroke-width="7" stroke-linecap="round"/><path d="M302 201l4-14 8 6z" fill="#372d43"/></g><ellipse class="world-ink" cx="308" cy="202" rx="9" ry="3" fill="#554459"/>'+lantern(420,35);break;
+    case 'weekly':
+      art=sky('#6b5a73','#f2cfb1')+'<rect x="35" y="35" width="410" height="190" rx="10" fill="#b99a81"/><rect x="50" y="48" width="380" height="165" rx="6" fill="#f4e2c8"/>'+Array.from({length:7},(_,i)=>'<g transform="translate('+(65+i*52)+' 72)"><rect width="43" height="112" rx="5" fill="'+(i===1?'#e9b7b5':'#e7d3ba')+'"/><text x="21" y="22" text-anchor="middle" font-size="13" fill="#725464">'+['月','火','水','木','金','土','日'][i]+'</text><path d="M9 39h25M9 50h20M9 61h22" stroke="#ad9584" stroke-width="2"/></g>').join('')+'<path class="world-route" d="M85 163H397" stroke="#ac657b" stroke-width="3" stroke-dasharray="6 6"/><g class="world-token"><circle cx="85" cy="163" r="12" fill="#8a536d" stroke="#fff1d7" stroke-width="3"/><path d="M80 163l4 4 7-8" fill="none" stroke="#fff1d7" stroke-width="2"/></g>';break;
+    case 'kb':
+      art=sky('#514657','#f1ca9d')+'<rect x="24" y="30" width="432" height="195" rx="6" fill="#6c514b"/>'+[40,115,345].map(x=>'<g transform="translate('+x+' 42)">'+Array.from({length:5},(_,i)=>'<rect x="'+i*13+'" y="'+(i%2*12)+'" width="10" height="'+(68-i%2*12)+'" rx="2" fill="'+['#c28e80','#e7c695','#94a69b','#b78ca5','#d4a49c'][i]+'"/>').join('')+'<path d="M-6 73h76" stroke="#c09a7c" stroke-width="5"/></g>').join('')+'<path d="M28 135H450" stroke="#c09a7c" stroke-width="5"/>'+fox+lantern(305,24)+'<g class="world-dust" fill="#f8db9e"><circle cx="168" cy="64" r="3"/><circle cx="293" cy="98" r="2"/><circle cx="325" cy="153" r="3"/></g>';break;
+    case 'changelog':
+      art=sky('#60556e','#f6d3ae')+mountain+cloud+'<path d="M0 200Q140 151 230 207T480 181V260H0Z" fill="#59516a"/><path class="world-route" d="M0 223Q115 172 225 220T480 200" stroke="#f6d4aa" stroke-width="4" stroke-dasharray="9 8" fill="none"/>'+[80,225,385].map((x,i)=>'<g transform="translate('+x+' '+(i===1?183:165)+')"><path d="M0 0v40" stroke="#d0ae91" stroke-width="5"/><rect x="-22" y="-10" width="44" height="22" rx="4" fill="#b17b87"/><circle class="world-pin" cy="40" r="8" fill="#f8d5a2"/></g>').join('')+lantern(450,35);break;
+    case 'builder':
+      art=sky('#80677f','#f6cfb2')+'<path d="M0 205h480v55H0Z" fill="#806054"/><rect x="115" y="35" width="210" height="167" rx="5" fill="#edd9b9" stroke="#a68573" stroke-width="5"/><path d="M145 168l62-92 40 59 35-30 24 63z" fill="#9a879f"/><circle cx="268" cy="75" r="19" fill="#db9e92"/><g class="world-brush"><path d="M284 165l65-82" stroke="#6a4b55" stroke-width="8" stroke-linecap="round"/><path d="M278 175l6-16 8 7z" fill="#9e617c"/></g><g class="world-dust" fill="#f8db9e"><circle cx="95" cy="86" r="4"/><circle cx="364" cy="53" r="3"/><circle cx="380" cy="144" r="4"/></g>'+lantern(420,24);break;
+    default:
+      art=sky('#70637d','#f5cfb8')+mountain+cloud+'<g class="world-lens" stroke="#f2dec5" stroke-width="7" fill="#bc9eb144"><circle cx="240" cy="128" r="47"/><path d="M274 163l45 45" stroke-linecap="round"/></g>';break;
+    }
+    return '<div class="quest-world world-illustration" aria-hidden="true"><svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" fill="none">'+art+'</svg></div>';
+  }
   function decorateQuestPage(el){
     const page=document.body.dataset.neoPage||'dashboard';
     if(el.querySelector('.wj-html-workspace')||el.querySelector('.quest-hero'))return;
     const scenes={dashboard:['旅の拠点','HOME BASE','Tổng quan hành trình'],backlog:['任務','QUEST BOARD','Bảng nhiệm vụ'],daily:['日記','DAILY CHRONICLE','Nhật ký ngày'],weekly:['週間','WEEKLY JOURNEY','Hành trình tuần'],projects:['冒険','ADVENTURE MAP','Hành trình dự án'],kb:['知識','WISDOM LIBRARY','Kho kiến thức'],changelog:['記録','MEMORY TRAIL','Dấu mốc hành trình'],editor:['筆記','INK STUDIO','Soạn báo cáo'],builder:['創作','CREATIVE ATELIER','Xưởng sáng tạo'],search:['探索','DISCOVERY','Khám phá']};
     const scene=scenes[page];if(!scene)return;
     const hero=el.querySelector('.neo-hero,.wj-collection-hero');
-    const tasks=(WJ.backlog||[]).filter(b=>!b.archived);
-    const done=tasks.filter(b=>b.status==='done'&&b.resolved===today()).length;
-    const open=tasks.filter(b=>b.status==='open').length;
-    const art=questCompanion(done,done+open).replace('DAILY QUEST · はじめよう',scene[1]+' · '+scene[0]);
+    const art=flowWorldScene(page);
     const panel=document.createElement('div');panel.className='quest-page-scene';panel.dataset.scene=page;
     panel.innerHTML='<div class="quest-scene-tag">'+scene[1]+' · '+scene[0]+'</div>'+art;
     if(hero){hero.classList.add('quest-expanded');hero.dataset.scene=page;const progress=hero.querySelector('.neo-hero-progress,.wj-collection-stats');hero.insertBefore(panel,progress||null);}

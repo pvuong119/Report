@@ -873,3 +873,17 @@ body[data-flow-season=winter] .fluid-petal{background:#f5f4ff;border-radius:50%;
 @media(max-width:650px){#flow-command-launcher{right:69px;bottom:10px}.flow-personal-card{padding:13px}.flow-cal-day{min-height:75px;padding:2px}.flow-cal-day .flow-calendar-task{font-size:9px}.flow-analytics-chart{gap:3px}.flow-analytics-chart small{font-size:8px}.flow-alert-row{align-items:flex-start;flex-direction:column}}
 }
 @media print{#flow-command-launcher,#flow-command{display:none!important}}
+
+/* Direct task selection and bulk editing */
+@media screen{
+#view #bl-list .flow-bulk{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:13px 16px;background:var(--panel);border:1px solid var(--bd);border-radius:14px;margin:0 0 12px;position:relative}
+.flow-bulk label,.flow-task-pick{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--tx);cursor:pointer}
+.flow-bulk strong{color:var(--ac-t);font-size:13px;white-space:nowrap}
+.flow-bulk select,.flow-bulk input[type=date]{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit;min-width:0;max-width:100%}
+.flow-bulk input[type=checkbox],.flow-task-pick input{accent-color:var(--ac);width:17px;height:17px;cursor:pointer}
+#view .flow-task-pick{align-self:flex-start;padding:5px 9px;border-radius:8px;border:1px solid var(--bd);margin-bottom:8px}
+#view .wk-card:has([data-pick-id]:checked),#view .wj-kanban-task:has([data-pick-id]:checked){border-color:var(--ac);background:var(--ac-s);box-shadow:0 0 0 1px var(--ac)}
+#view .flow-edit-notice{padding:16px 20px;margin:12px 0;border-left:4px solid var(--ac)}
+.flow-edit-notice p{font-size:13px;color:var(--mut);margin:8px 0}
+#view #bl-list:has(>.wk-card):not(:has(>.wk-card~.wk-card)){grid-template-columns:minmax(0,1fr)}
+}

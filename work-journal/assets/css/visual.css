@@ -740,3 +740,16 @@ body[data-world-time=dusk] .neo-atmosphere{background:radial-gradient(ellipse at
 [data-neo-motion=off] .flow-pet,[data-neo-motion=off] .flow-achievement .flow-badge-glyph{animation:none!important}
 @media(prefers-reduced-motion:reduce){.flow-pet,.flow-pet-eyes,.flow-achievement .flow-badge-glyph{animation:none!important}}
 }
+
+/* Focus notes and character profile stacking fix */
+@media screen{
+.flow-avatar{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,30%);align-items:end;gap:12px;padding-bottom:0;isolation:isolate}
+.flow-avatar .quest-world{min-width:0;width:100%;max-width:none;margin:0}
+.flow-avatar .flow-pet-wrap{position:relative;inset:auto;z-index:3;min-width:0;padding:10px 6px;align-self:end}
+.flow-avatar .flow-pet{width:100%;max-width:94px}
+.flow-focus-panel .flow-note-label{margin-top:16px}
+.flow-focus-panel textarea{box-sizing:border-box;width:100%;min-height:100px;resize:vertical;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--panel);color:var(--tx);font:inherit;line-height:1.6}
+.flow-focus-panel textarea:focus{outline:2px solid var(--ac);outline-offset:2px}
+.flow-session-note{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ac-s);color:var(--tx);border-radius:9px;padding:10px;margin:4px 0;font-size:13px}
+@media(max-width:650px){.flow-avatar{max-width:360px;gap:8px}}
+}

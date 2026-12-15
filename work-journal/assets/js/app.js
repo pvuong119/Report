@@ -223,7 +223,7 @@
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
     const cfg = WJ.config || {};
     $('#sb').innerHTML = `
-      <a class="brand" href="#/"><span class="logo wj-brand-logo" aria-hidden="true">${icon('kb')}</span><span><b>Work Journal</b><small>Nhật ký công việc và báo cáo</small></span></a>
+      <a class="brand" href="#/"><span class="logo wj-brand-logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 9l4.6 15 5-10 5 10L24 9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 15l3 3 5-7" stroke="#fff4df" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="5" r="1.6" fill="currentColor"/></svg></span><span><b>Work Journal</b><small>Personal workspace</small></span></a>
       <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label],idx) =>
         `${[0,4,8].includes(idx)?'<div class="sb-sec">'+({0:'Không gian làm việc',4:'Báo cáo',8:'Tài nguyên'}[idx])+'</div>':''}<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
       ${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}<div class="sb-sec">Dự án</div>

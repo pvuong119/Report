@@ -568,3 +568,48 @@ body,body[data-neo-page=dashboard]{background:var(--bg)!important}
 [data-neo-motion=off] .quest-world *,[data-neo-motion=off] .quest-world{animation:none!important}
 @media(prefers-reduced-motion:reduce){.quest-world *{animation:none!important}}
 }
+
+/* Flow RPG — expanded illustrated chapters and continuous motion */
+@media screen {
+#view .quest-hero,#view .quest-expanded{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 24px;min-height:300px;padding:26px 30px;align-items:center;position:relative;overflow:hidden}
+#view .quest-hero .neo-hero-content,#view .quest-expanded .neo-hero-content,#view .quest-expanded .wj-collection-copy{grid-column:1;grid-row:1;max-width:none;min-width:0;z-index:2}
+#view .quest-hero .quest-world,#view .quest-expanded .quest-page-scene{grid-column:2;grid-row:1/3;align-self:stretch;min-width:0;max-width:none;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+#view .quest-hero .quest-world svg,#view .quest-page-scene .quest-world svg{width:100%;height:100%;max-height:320px;object-fit:contain;overflow:visible;border-radius:20px}
+#view .quest-page-scene .quest-world{max-width:none;width:100%;align-self:center}
+#view .quest-hero .neo-hero-progress,#view .quest-expanded .neo-hero-progress,#view .quest-expanded .wj-collection-stats{grid-column:1;grid-row:2;width:100%;max-width:none;margin:14px 0 0;min-width:0;z-index:2}
+#view .quest-hero .neo-hero-progress{padding:16px 20px;display:grid;grid-template-columns:1fr auto;gap:7px 16px;align-items:center}
+#view .quest-hero .neo-hero-progress b{font-size:40px;grid-column:2;grid-row:1/3;line-height:1}
+#view .quest-hero .neo-hero-progress .neo-meter{grid-column:1/-1;width:100%;height:13px;border-radius:20px;margin:4px 0;overflow:hidden;background:#fff3}
+#view .quest-hero .neo-hero-progress>span{grid-column:1/-1;margin:0}
+#view .quest-hero .neo-meter i{height:100%;border-radius:20px;transition:width .7s var(--fluid-ease);background:linear-gradient(90deg,#e48ea9,#ffdfb7)}
+#view .quest-expanded .wj-collection-stats{display:flex;flex-wrap:wrap;gap:10px}
+#view .quest-expanded .wj-collection-stats>div{flex:1 1 100px}
+#view .quest-expanded.wj-collection-hero{color:#fff2f4;background:linear-gradient(115deg,#39293c,#79506c 60%,#a87791)!important;border:1px solid #dbaac255;border-radius:25px}
+#view .quest-expanded.wj-collection-hero h1,#view .quest-expanded.wj-collection-hero p,#view .quest-expanded.wj-collection-hero small,#view .quest-expanded.wj-collection-hero b,#view .quest-expanded.wj-collection-hero .wj-collection-kicker{color:#fff1f5!important}
+.quest-scene-tag{position:absolute;top:6px;right:8px;z-index:3;font-size:10px;letter-spacing:.12em;color:#ffe5da;background:#34263b90;border:1px solid #f5b8ce33;border-radius:20px;padding:5px 10px}
+.quest-page-scene[data-scene=projects] svg,.quest-page-scene[data-scene=weekly] svg{filter:hue-rotate(25deg)}
+.quest-page-scene[data-scene=kb] svg,.quest-page-scene[data-scene=editor] svg{filter:hue-rotate(-20deg)}
+.quest-page-scene[data-scene=backlog] svg{filter:saturate(1.2)}
+.quest-chapter{display:grid;grid-template-columns:1fr minmax(160px,40%);align-items:center;gap:16px;padding:16px 24px;margin-bottom:24px;background:linear-gradient(120deg,#39293c,#90617d);color:#fff4f8;border-radius:22px;overflow:hidden}
+.quest-chapter .quest-page-scene{position:relative;max-width:360px;justify-self:end;width:100%}
+.quest-chapter .quest-world{max-width:none}.quest-chapter .quest-world svg{max-height:165px}
+.quest-chapter-copy small{color:#ffd1dc;font-size:10px;letter-spacing:.13em}.quest-chapter-copy h2{font-size:clamp(19px,2.4vw,30px);margin:7px 0 12px;color:#fff4f8}
+.quest-chapter-copy .btn{color:#fff3f8;background:#ffffff14;border-color:#ffffff55}
+.quest-character{animation-duration:2.2s}.quest-arm{animation-duration:1s}.quest-sparkles{animation-duration:1.5s}
+.fluid-petal{animation-duration:calc(var(--d)*.85);filter:drop-shadow(0 0 3px #e7a2be40)}
+#view .neo-quest,#view .wj-kanban-task,#view .wj-project-tile,#view .wj-task-read,#view .row,#view .rv,#view .wj-review-group,#view .neo-dash-row{transition:transform .23s var(--fluid-ease),background .23s,border-color .23s,box-shadow .23s}
+#view .neo-quest:hover,#view .wj-kanban-task:hover,#view .row:hover,#view .wj-task-read:hover,#view .neo-dash-row:hover{transform:translateY(-2px);background:var(--ac-s);border-color:var(--ac)}
+#view .wj-kanban-col{border-top:3px solid var(--ac)}#view .wj-kanban-task{box-shadow:0 4px 12px #58344d15}
+#view .neo-mission>header,#view .wj-section-head{position:relative}
+#view .neo-mission>header:after{content:"";position:absolute;bottom:-4px;left:0;width:36px;height:2px;border-radius:3px;background:var(--ac);transition:width .4s var(--fluid-ease)}
+#view .neo-mission:hover>header:after{width:90px}
+#view.wj-enter .wj-project-tile,#view.wj-enter .wj-collection-hero,#view.wj-enter .quest-chapter,#view.wj-enter .wj-kanban-col,#view.wj-enter .neo-mission,#view.wj-enter .doc-h{animation:fluid-card .45s var(--fluid-ease) both}
+#view .neo-meter i,#view .prog .bar i{transition:width .65s var(--fluid-ease)}
+#sb nav a.on{position:relative;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 18%,transparent)}
+#sb nav a:hover{transform:translateX(3px)}
+#view .btn:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+@media(max-width:950px){#view .quest-hero,#view .quest-expanded{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:220px;padding:22px;gap:0 12px}#view .quest-hero .quest-world svg,#view .quest-page-scene .quest-world svg{max-height:260px}}
+@media(max-width:600px){#view .quest-hero,#view .quest-expanded{grid-template-columns:minmax(0,1fr);padding:19px;gap:12px}#view .quest-hero .neo-hero-content,#view .quest-expanded .neo-hero-content,#view .quest-expanded .wj-collection-copy{grid-column:1;grid-row:1}#view .quest-hero .quest-world,#view .quest-expanded .quest-page-scene{grid-column:1;grid-row:2;max-width:300px;justify-self:center}#view .quest-hero .neo-hero-progress,#view .quest-expanded .neo-hero-progress,#view .quest-expanded .wj-collection-stats{grid-column:1;grid-row:3;margin:0}#view .quest-hero .quest-world svg,#view .quest-page-scene .quest-world svg{max-height:200px}.quest-chapter{padding:14px;grid-template-columns:1fr 42%;gap:8px}.quest-chapter .quest-world svg{max-height:120px}.quest-scene-tag{font-size:7px}}
+[data-neo-motion=off] #view *,[data-neo-motion=off] #sb nav a{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#view *,#sb nav a{animation:none!important;transition:none!important}}
+}

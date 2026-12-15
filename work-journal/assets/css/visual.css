@@ -903,3 +903,80 @@ body[data-neo-page=backlog]:has(#bl-savebar:not([hidden])) #flow-note-launcher{b
 body[data-neo-page=backlog]:has(#bl-savebar:not([hidden])):has(#flow-focus-dock:not([hidden])) #flow-command-launcher,
 body[data-neo-page=backlog]:has(#bl-savebar:not([hidden])):has(#flow-focus-dock:not([hidden])) #flow-note-launcher{bottom:185px}
 }
+
+/* Flow readability system — opaque content surfaces, accessible semantic contrast.
+   Keep scene artwork independent of UI text, and do not affect print. */
+@media screen {
+html[data-theme="dark"] body,html[data-theme="dark"] body[data-neo-page=dashboard]{
+ --bg:#17141c;--panel:#27232e;--side:#1e1b25;--bd:#62566a;--bd2:#463d4e;
+ --tx:#f8f5fa;--mut:#c6bdce;--ac:#f5b8ce;--ac-t:#ffc3d9;--ac-s:#493346;
+ --ok:#a2e6b5;--ok-s:#203d2c;--wa:#ffda91;--wa-s:#49351f;--er:#ffb2be;--er-s:#482731;
+ --code:#211d29;--field:#1c1923;--hover:#352c3d;--on-ac:#382039;--placeholder:#b8acc1;--focus-ring:#ffcae0;
+}
+html[data-theme="light"] body,html[data-theme="light"] body[data-neo-page=dashboard]{
+ --bg:#f5f0f3;--panel:#ffffff;--side:#f0e7ee;--bd:#b8a6b7;--bd2:#ded1dc;
+ --tx:#26202b;--mut:#625465;--ac:#8f315d;--ac-t:#8c2e58;--ac-s:#f6e0eb;
+ --ok:#216b3c;--ok-s:#e3f5e9;--wa:#80510a;--wa-s:#fff0d2;--er:#a32747;--er-s:#fce5eb;
+ --code:#f0e9f1;--field:#fbf8fa;--hover:#f2e9f0;--on-ac:#ffffff;--placeholder:#756578;--focus-ring:#8f315d;
+}
+body{background:var(--bg)!important;color:var(--tx);font-weight:450}
+body .neo-atmosphere{opacity:.26}
+body .fluid-mist{opacity:.45}
+body .fluid-moon{opacity:.34}
+body .fluid-waves{opacity:.34}
+body .fluid-petals{opacity:.55}
+body #sb,body .topbar{background:var(--side);border-color:var(--bd2)}
+body #sb nav a{color:var(--tx);font-weight:550}
+body #sb nav a .ic,body #sb nav a em,body .sb-sec,body .brand small,body .sb-foot small{color:var(--mut);opacity:1}
+body #sb nav a.on{background:var(--ac-s);color:var(--ac-t);border-color:var(--ac)}
+body #sb nav a.on .ic{color:var(--ac-t)}
+body #sb nav a:hover{background:var(--hover)}
+body #sb nav a em.warn{background:var(--wa-s);color:var(--wa)}
+body #view :is(.card,.stat,.neo-metric,.neo-dash-panel,.neo-mission,.wj-project-tile,.wj-kanban-col,.wk-card,.wj-kanban-task,.wj-bl-task,.wj-bl-filters,.wj-bl-savebar,.quest-chapter,.flow-personal-card,.flow-score){background:var(--panel);color:var(--tx);border-color:var(--bd)}
+body #view :is(.neo-mission.urgent,.wk-card[data-priority=high]){border-left-color:var(--wa)}
+body #view .neo-mission.carry{border-left-color:var(--ac)}
+body #view .neo-mission.complete{border-left-color:var(--ok)}
+body #view :is(.neo-mission h2,.neo-sidecard h2,.neo-dash-panel h2,.wk-card h3,.wj-kanban-col h3,.wj-kanban-task b,.flow-personal-card h2,.flow-score strong,.stat b,.neo-quest-text,.doc h1,.md h2,.md h3){color:var(--tx);opacity:1}
+body #view :is(.muted,.neo-meta,.neo-meta>span:not(.neo-phase):not(.neo-priority),.stat small,.stat>span,.wk-desc,.wk-meta span,.wj-kanban-task small,.flow-note-count,.flow-cal-weekday,.flow-analytics-chart small,.flow-analytics-chart b,.wj-task-read small){color:var(--mut);opacity:1}
+body #view :is(.neo-mission header small,.neo-mission header>strong,.neo-quest-link,.wj-task-source,.flow-alert-row small){color:var(--ac-t);opacity:1}
+body #view :is(.neo-quest-text,.wj-kanban-task a,.flow-alert-row){font-weight:650}
+body #view .neo-quest-text:hover,body #view .wj-task-source:hover{color:var(--ac-t);text-decoration:underline}
+body #view .neo-quest{border-bottom-color:var(--bd2)}
+body #view .neo-quest:hover,body #view .wj-kanban-task:hover{background:var(--hover)}
+body :is(#view,#sb,#flow-note-popup,#flow-command) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select){background:var(--field);color:var(--tx);border-color:var(--bd)}
+body :is(#view,#sb,#flow-note-popup,#flow-command) :is(input,textarea)::placeholder{color:var(--placeholder);opacity:1}
+body :is(#view,#sb,#flow-note-popup,#flow-command) select option{background:var(--panel);color:var(--tx)}
+body :is(#view,#sb,#flow-note-popup,#flow-command) :is(.btn,button.flow-note-item){color:var(--tx);border-color:var(--bd);background:var(--panel)}
+body :is(#view,#sb,#flow-note-popup,#flow-command) :is(.btn,button.flow-note-item):hover{background:var(--hover);border-color:var(--ac)}
+body :is(#view,#sb,#flow-note-popup,#flow-command) :is(.btn,button)[aria-pressed=true],body #view .wj-bl-active,body #flow-command .selected,body #flow-note-popup .flow-note-item.selected{background:var(--ac-s);color:var(--ac-t);border-color:var(--ac)}
+body #view .neo-primary,body #sb .wj-quick-add .btn,body #view #bl-save,body #view #bl-mark{background:var(--ac)!important;color:var(--on-ac)!important;border-color:var(--ac)!important}
+body :is(#view,#sb,#flow-note-popup,#flow-command) :is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+body :is(#view,#flow-note-popup,#flow-command) button:disabled{opacity:.65;cursor:not-allowed}
+body #view .neo-check input,body #view .flow-task-pick input,body #view .flow-bulk input[type=checkbox],body #flow-note-popup input[type=checkbox]{accent-color:var(--ac);opacity:1}
+body #view .neo-phase{background:var(--ac-s);color:var(--ac-t);opacity:1}
+body #view :is(.neo-phase.doing,.pill.doing){background:var(--ac-s);color:var(--ac-t)}
+body #view :is(.neo-phase.blocked,.pill.blocked){background:var(--er-s);color:var(--er)}
+body #view :is(.neo-priority,.pill.warn){background:var(--wa-s);color:var(--wa)}
+body #view :is(.neo-phase.done,.pill.done),body #view .neo-quest-done .neo-phase{background:var(--ok-s);color:var(--ok)}
+body #view .neo-quest-done{background:var(--ok-s);border-left-color:var(--ok);opacity:1}
+body #view .neo-quest-done .neo-quest-text{color:var(--ok);text-decoration:line-through;opacity:1}
+body #view .neo-quest-done .neo-meta>span:not(.neo-phase):not(.neo-priority){color:var(--mut)}
+body #view .neo-quest-done .neo-check input{accent-color:#31854f}
+body #view :is(.wk-card,.wj-kanban-task):has([data-pick-id]:checked){background:var(--ac-s);border-color:var(--ac)}
+body #view .flow-cal-day{background:var(--field);color:var(--tx);border-color:var(--bd)}
+body #view .flow-cal-day.selected{background:var(--ac-s);border-color:var(--ac)}
+body #view .flow-calendar-task{background:var(--panel);color:var(--tx)!important;border-color:var(--bd);border-left-color:var(--ac)}
+body #flow-note-popup,body #flow-command{background:var(--panel);color:var(--tx);border-color:var(--bd)}
+body #flow-note-popup :is(.flow-note-item small,footer,.flow-note-count){color:var(--mut);opacity:1}
+body #flow-note-popup :is([data-note-body],.flow-note-preview){background:var(--field);color:var(--tx);border-color:var(--bd)}
+body #flow-note-popup [data-note-title]{color:var(--tx)}
+body #flow-note-popup .flow-note-check:has(input:checked) span{color:var(--ok)}
+body #flow-note-launcher{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}
+body #flow-command-launcher{background:var(--panel);color:var(--ac-t);border-color:var(--bd)}
+/* Illustrated headers keep their own dark palette in both UI themes. */
+body #view :is(.neo-hero,.quest-expanded,.flow-feature-hero){color:#fff5fa}
+body #view :is(.neo-hero,.quest-expanded,.flow-feature-hero) :is(h1,h2,p,.neo-kicker,.neo-hero-progress b,.neo-hero-progress small,.neo-hero-progress span,.wj-collection-copy p){color:#fff5fa;opacity:1}
+body #view :is(.neo-hero,.quest-expanded,.flow-feature-hero) .neo-hero-content{ text-shadow:0 1px 5px #201524b0 }
+body #view :is(.neo-hero,.quest-expanded) .neo-hero-progress{background:#2c2334;border-color:#93768f}
+body #view :is(.neo-hero,.quest-expanded,.flow-feature-hero) .neo-secondary{background:#372a40;color:#fff5fa;border-color:#967d92}
+}

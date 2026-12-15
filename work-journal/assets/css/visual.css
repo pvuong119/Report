@@ -613,3 +613,46 @@ body,body[data-neo-page=dashboard]{background:var(--bg)!important}
 [data-neo-motion=off] #view *,[data-neo-motion=off] #sb nav a{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){#view *,#sb nav a{animation:none!important;transition:none!important}}
 }
+
+/* Flow World — distinct environment motion */
+@media screen{
+#view .quest-page-scene .world-illustration{width:100%;max-width:none;filter:none}
+#view .quest-page-scene .world-illustration svg{width:100%;max-height:340px;overflow:hidden;filter:none;border-radius:20px}
+.quest-page-scene .world-illustration{align-self:center}
+.quest-chapter .world-illustration svg{max-height:175px!important}
+.world-cloud{animation:world-cloud 17s ease-in-out infinite alternate}
+.world-lantern{transform-origin:0 -20px;animation:world-swing 3s ease-in-out infinite alternate}
+.world-glow{animation:world-glow 3.8s ease-in-out infinite alternate}
+.world-bird{animation:world-bird 12s linear infinite}
+.world-paper{transform-box:fill-box;transform-origin:center top;animation:world-paper 4s ease-in-out infinite alternate}
+.world-stamp{transform-box:fill-box;transform-origin:center;animation:world-stamp 5s ease-in-out infinite}
+.world-route{animation:world-route 3s linear infinite}
+.world-pin{transform-box:fill-box;transform-origin:center;animation:world-pin 2.5s ease-out infinite}
+.world-boat{animation:world-boat 12s ease-in-out infinite alternate}
+.world-rain{animation:world-rain 1.6s linear infinite}
+.world-brush{transform-box:fill-box;transform-origin:bottom left;animation:world-brush 3.5s ease-in-out infinite alternate}
+.world-ink{transform-box:fill-box;transform-origin:center;animation:world-ink 3.5s ease-in-out infinite alternate}
+.world-token{animation:world-token 9s ease-in-out infinite alternate}
+.world-fox{transform-box:fill-box;transform-origin:center bottom;animation:world-fox 3s ease-in-out infinite}
+.world-fox-eyes{transform-box:fill-box;transform-origin:center;animation:quest-blink 5s linear infinite}
+.world-dust{animation:world-dust 4s ease-in-out infinite alternate}
+.world-lens{transform-box:fill-box;transform-origin:center;animation:world-lens 5s ease-in-out infinite alternate}
+@keyframes world-cloud{to{transform:translateX(100px)}}
+@keyframes world-swing{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes world-glow{from{opacity:.55}to{opacity:1}}
+@keyframes world-bird{from{transform:translate(-65px,64px)}to{transform:translate(490px,22px)}}
+@keyframes world-paper{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
+@keyframes world-stamp{0%,70%,100%{transform:scale(1)}78%{transform:scale(1.18)}85%{transform:scale(.94)}}
+@keyframes world-route{to{stroke-dashoffset:-34}}
+@keyframes world-pin{0%{transform:scale(.65);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+@keyframes world-boat{from{transform:translate(195px,85px) rotate(-3deg)}to{transform:translate(62px,210px) rotate(4deg)}}
+@keyframes world-rain{from{transform:translate(0,-8px);opacity:.2}to{transform:translate(-5px,12px);opacity:.8}}
+@keyframes world-brush{from{transform:rotate(-8deg) translateY(-5px)}to{transform:rotate(8deg) translateY(2px)}}
+@keyframes world-ink{from{transform:scale(.6);opacity:.4}to{transform:scale(1.4);opacity:.9}}
+@keyframes world-token{0%,12%{transform:translateX(0)}25%{transform:translateX(52px)}38%{transform:translateX(104px)}50%{transform:translateX(156px)}65%{transform:translateX(208px)}80%{transform:translateX(260px)}95%,100%{transform:translateX(312px)}}
+@keyframes world-fox{50%{transform:translateY(-3px) scale(1.015,.99)}}
+@keyframes world-dust{to{transform:translateY(-12px);opacity:.3}}
+@keyframes world-lens{to{transform:translate(30px,-12px) rotate(-8deg)}}
+[data-neo-motion=off] .world-illustration *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.world-illustration *{animation:none!important}}
+}

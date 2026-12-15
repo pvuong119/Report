@@ -514,6 +514,36 @@
       (b.source&&daily.some(d=>d.id===b.source)?'<a class="btn" href="#/daily/'+esc(b.source)+'">Báo cáo gốc ↗</a>':'')+
       (!localEdit?'<a class="btn" href="http://127.0.0.1:8765/#/backlog?task='+id+'">Mở bản chỉnh sửa trên máy ↗</a>':'')+'</div>';
   }
+  function questCompanion(done, total){
+    const mood=total>0&&done===total?'victory':done>0?'happy':'ready';
+    return `<div class="quest-world" aria-hidden="true" data-mood="${mood}"><svg viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <circle cx="242" cy="57" r="37" fill="#fbd2c7" opacity=".9"/>
+      <path d="M0 163L78 78 108 110 157 51 247 154 320 116V230H0Z" fill="#c49ab5" opacity=".42"/>
+      <path d="M123 89l34-38 36 41-22-7-14 9-12-11z" fill="#fff4ef" opacity=".85"/>
+      <path d="M0 177Q80 146 157 178T320 157V230H0Z" fill="#51394f"/>
+      <path d="M0 191Q100 166 210 193T320 180V230H0Z" fill="#352a3f"/>
+      <g fill="#d68f9b" stroke="#7c465a" stroke-width="3"><path d="M24 127h69v8H24zM19 118h79v8H19zM32 135h7v52h-7zM77 135h7v52h-7z"/><path d="M25 148h67v6H25z"/></g>
+      <g class="quest-lantern" stroke="#f7c4ab" stroke-width="2"><path d="M278 26v18"/><rect x="267" y="44" width="22" height="29" rx="8" fill="#e99b91"/><path d="M270 50h16m-16 16h16M278 73v10"/></g>
+      <ellipse cx="174" cy="209" rx="45" ry="8" fill="#1d1627" opacity=".5"/>
+      <g class="quest-character" stroke="#392b3e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <g class="quest-feet" fill="#453344"><path d="M153 186v15q-13 1-12 8h25v-23z"/><path d="M182 186v15q13 1 12 8h-25v-23z"/></g>
+        <path d="M147 130Q172 120 192 130l14 56q-35 17-70 0z" fill="#ad617d"/>
+        <path d="M149 130l23 29 20-29M142 167h57" stroke="#f8d4cd" stroke-width="6"/>
+        <path d="M169 162l-10 14 13-4 13 4-10-14" fill="#e6b185"/>
+        <g class="quest-arm"><path d="M190 137q13-4 25-24l8 6q-5 30-28 40" fill="#ad617d"/><circle cx="220" cy="115" r="7" fill="#ffe1ce"/></g>
+        <path d="M148 139q-18 5-18 23l12 5 13-20" fill="#ad617d"/><circle cx="135" cy="167" r="7" fill="#ffe1ce"/>
+        <g class="quest-head"><path d="M128 100Q115 64 146 48Q178 27 205 52Q224 67 213 105L201 130H139Z" fill="#473344"/>
+        <circle cx="169" cy="91" r="40" fill="#ffe1ce"/>
+        <path d="M129 81Q123 39 170 42Q209 42 210 84Q188 79 178 60Q157 85 129 81" fill="#473344"/>
+        <path d="M135 84q-7 8-4 24M204 82q8 11 3 26" stroke="#473344" stroke-width="7"/>
+        <g class="quest-eyes" fill="#392b3e" stroke="none"><ellipse cx="153" cy="94" rx="4.5" ry="6"/><ellipse cx="185" cy="94" rx="4.5" ry="6"/></g>
+        <g fill="#ed9da1" opacity=".85" stroke="none"><ellipse cx="145" cy="105" rx="7" ry="3.4"/><ellipse cx="192" cy="105" rx="7" ry="3.4"/></g>
+        <path d="M163 109q6 7 12 0" stroke="#a85c71" fill="none"/>
+        <g fill="#f5b8ce" stroke="#8c506e" stroke-width="1.2"><circle cx="199" cy="60" r="6"/><circle cx="207" cy="66" r="6"/><circle cx="198" cy="72" r="6"/><circle cx="191" cy="66" r="6"/><circle cx="199" cy="66" r="3" fill="#fbe0a5"/></g></g>
+      </g>
+      <g class="quest-sparkles" fill="#ffe0a6"><path d="M105 79l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M230 100l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+      </svg><div class="quest-caption">${mood==='victory'?'QUEST CLEAR!':mood==='happy'?'NICE PROGRESS!':'DAILY QUEST · はじめよう'}</div></div>`;
+  }
   function todayPage(){
     setActive('today');
     const t=today(),start=weekRange(weekKey(t)).start;
@@ -529,7 +559,7 @@
     const rows=(list)=>list.length?list.map(b=>`<article data-today-task="${esc(b.id)}" class="neo-quest ${b.status==='done'?'neo-quest-done':''}"><div class="neo-check">${localEdit?`<input type="checkbox" data-finish="${esc(b.id)}" aria-label="Hoàn thành công việc" ${b.status==='done'?'checked':''}>`:'<span aria-hidden="true">◇</span>'}</div><div class="neo-quest-body"><a class="neo-quest-text" href="#/backlog?task=${esc(b.id)}">${esc(b.text)}</a>${taskRef(b)}<div class="neo-meta"><span>${esc(pName(b.project||'')||'Chưa gán dự án')}</span><span class="neo-phase ${esc(b.phase||'todo')}">${esc(PHASE[b.phase]||BSTATUS[b.status])}</span>${b.priority==='high'?'<span class="neo-priority">Ưu tiên cao</span>':''}${b.deadline?`<span>Hạn ${esc(dmy(b.deadline))}</span>`:''}</div></div><a class="neo-quest-link" href="#/backlog?task=${esc(b.id)}" aria-label="Xem chi tiết công việc">↗</a></article>`).join(''):empty('Không có công việc.');
     const group=(title,sub,list,cls)=>`<section class="card neo-mission ${cls}"><header><div><small>${sub}</small><h2>${title}</h2></div><strong>${list.length}</strong></header>${rows(list)}</section>`;
     const total=open.length+done.length, percent=total?Math.round(done.length/total*100):0;
-    view(`<header class="neo-hero"><div class="neo-hero-art" aria-hidden="true"></div><div class="neo-hero-content"><span class="neo-kicker">KẾ HOẠCH LÀM VIỆC</span><h1>Công việc hôm nay</h1><p>${esc(wd(t))}, ${dmy(t)} · ${esc(weekKey(t))}</p><div class="neo-hero-actions">${localEdit?'<a class="btn neo-primary" href="#/backlog?new=1">＋ Thêm công việc</a>':''}<a class="btn neo-secondary" href="#/backlog">Quản lý công việc</a></div></div><div class="neo-hero-progress"><small>TIẾN ĐỘ CÔNG VIỆC</small><b>${percent}<sup>%</sup></b><div class="neo-meter"><i style="width:${percent}%"></i></div><span>${done.length} / ${total} việc đã xong hôm nay hoặc còn mở</span></div></header>`+
+    view(`<header class="neo-hero quest-hero"><div class="neo-hero-art" aria-hidden="true"></div><div class="neo-hero-content"><span class="neo-kicker">DAILY QUEST · 今日の冒険</span><h1>Công việc hôm nay</h1><p>${esc(wd(t))}, ${dmy(t)} · ${esc(weekKey(t))}</p><div class="neo-hero-actions">${localEdit?'<a class="btn neo-primary" href="#/backlog?new=1">＋ Thêm công việc</a>':''}<a class="btn neo-secondary" href="#/backlog">Quản lý công việc</a></div></div>${questCompanion(done.length,total)}<div class="neo-hero-progress"><small>TIẾN ĐỘ CÔNG VIỆC</small><b>${percent}<sup>%</sup></b><div class="neo-meter"><i style="width:${percent}%"></i></div><span>${done.length} / ${total} việc đã xong hôm nay hoặc còn mở</span></div></header>`+
       '<section class="stats neo-stats">'+stat('Đến hạn / quá hạn',due.length)+stat('Chuyển tiếp',carry.length)+stat('Đang mở',open.length)+stat('Xong hôm nay',done.length)+'</section>'+
       (backlogDraft.size?'<p><a href="#/backlog">Có '+backlogDraft.size+' bản nháp chưa lưu · Mở Quản lý công việc</a></p>':'')+
       '<div class="neo-today-layout"><div class="neo-mission-stack">'+group('Đến hạn / quá hạn','01 / ƯU TIÊN',due,'urgent')+group('Chuyển tiếp từ tuần trước','02 / TIẾP TỤC',carry,'carry')+group('Kế hoạch ngày mai · '+dmy(tomorrow),'03 / KẾ HOẠCH',next,'normal')+group('Công việc còn lại trong tuần','04 / TUẦN HIỆN TẠI',weekTasks,'normal')+group('Công việc các tuần sau','05 / KẾ HOẠCH',rest,'normal')+group('Đã hoàn thành hôm nay','04 / HOÀN THÀNH',done,'complete')+'</div>'+

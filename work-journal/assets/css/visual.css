@@ -887,3 +887,19 @@ body[data-flow-season=winter] .fluid-petal{background:#f5f4ff;border-radius:50%;
 .flow-edit-notice p{font-size:13px;color:var(--mut);margin:8px 0}
 #view #bl-list:has(>.wk-card):not(:has(>.wk-card~.wk-card)){grid-template-columns:minmax(0,1fr)}
 }
+
+/* Immediate completion feedback and compact bulk actions */
+@media screen{
+#view .neo-quest-done{opacity:1;background:color-mix(in srgb,var(--panel) 92%,#79bc8c);border-left:3px solid #79bc8c}
+#view .neo-quest-done .neo-quest-text{text-decoration:line-through;color:var(--mut)}
+#view .neo-quest-done .neo-check input{accent-color:#409b62;opacity:1;appearance:auto}
+#view .neo-quest-done .neo-phase{color:#78bd8b;background:#57976a20}
+#view #bl-list .flow-bulk select{width:auto!important;flex:0 1 145px;min-width:110px}
+#view #bl-list .flow-bulk input[type=date]{width:auto!important;flex:0 1 155px}
+#view #bl-list .flow-bulk{justify-content:flex-start}
+#view #bl-savebar[hidden]{display:none!important}
+body[data-neo-page=backlog]:has(#bl-savebar:not([hidden])) #flow-command-launcher,
+body[data-neo-page=backlog]:has(#bl-savebar:not([hidden])) #flow-note-launcher{bottom:110px}
+body[data-neo-page=backlog]:has(#bl-savebar:not([hidden])):has(#flow-focus-dock:not([hidden])) #flow-command-launcher,
+body[data-neo-page=backlog]:has(#bl-savebar:not([hidden])):has(#flow-focus-dock:not([hidden])) #flow-note-launcher{bottom:185px}
+}

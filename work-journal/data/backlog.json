@@ -581,5 +581,19 @@
     "details": "SEMrush 14/12 báo 29 URL ảnh HTTP 404 chứa Liquid error: invalid url input. Sửa 3 section tgd-service-state.liquid (530–532), tgd-service-region.liquid (576–578), tgd-service-city.liquid (612–614): lấy col.image, fallback col.products.first.featured_image; chỉ gọi image_url nếu dimg và dimg.width không blank. Kiểm tra bằng fetch + DOMParser toàn bộ 29 URL, tìm Liquid error trong src/srcset.",
     "result": "29/29 PASS, HTTP 200, Errors 0; State 1/1, Region 10/10, City 18/18. SEMrush hết quota 100/100 nên chưa recrawl; chưa xác minh HTTP từng ảnh hoặc ô ảnh trống. Báo cáo kỹ thuật HTML: work-journal/reports/tgd-technical-audit-2026-12-15.html",
     "url": "https://texasglassdoor.com/pages/service-area/texas"
+  },
+  {
+    "text": "TGD: Nghiên cứu 20 thị trường Local Landing Page SEO quanh kho",
+    "project": "texas-glass-door",
+    "date": "2026-12-15",
+    "deadline": "2026-12-15",
+    "priority": "high",
+    "planned": true,
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-15",
+    "details": "Phân tích địa lý North DFW, thu nhập ACS, tăng trưởng dân số, nhà mới và remodeling; phân nhóm khách in-stock, custom và builder; lập ưu tiên, keyword và CTA.",
+    "result": "Đã xuất 2 workbook TGD_20_Local_SEO_Cities.xlsx và TGD_20_Local_SEO_Market_Strategy.xlsx trong chat. Anna là mốc tạm; chưa xác minh kho mới, search volume/conversion và chưa triển khai landing page. Tổng hợp tại mục 08 báo cáo HTML.",
+    "url": "https://texasglassdoor.com/"
   }
 ]

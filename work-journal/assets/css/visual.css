@@ -430,3 +430,51 @@ body[data-neo-page=dashboard] .wj-hero-summary{display:grid;grid-template-column
 .neo-chart-day.wj-chart-no-report{opacity:.65}
 @media(max-width:760px){body[data-neo-page=dashboard] .wj-hero-summary{width:100%;margin-top:10px}.wj-period-caption small{font-size:11px}}
 }
+
+/* Personal workspace — Aurora polish */
+@media screen {
+:root { --wj-glow:#7c65dc; --wj-ease:cubic-bezier(.2,.75,.25,1); }
+[data-theme=dark] body {--bg:#101323;--panel:#1a2035;--side:#14182b;--bd:#343b56;--bd2:#292f47;--tx:#eff1fb;--mut:#a8b2ce;--ac:#ad9cff;--ac-t:#c7bbff;--ac-s:#302b50}
+#view {max-width:1580px;padding-inline:clamp(16px,3vw,42px)}
+#sb {border-right:1px solid var(--bd)}
+#sb nav a {border-radius:12px;transition:background .18s,color .18s,transform .18s}
+#sb nav a:hover {transform:translateX(2px)}
+.topbar {background:color-mix(in srgb,var(--side) 90%,transparent);backdrop-filter:blur(16px)}
+.neo-hero,body[data-neo-page=dashboard] .neo-fantasy-hero {background:radial-gradient(ellipse at 88% 0%,#8463c9 0,transparent 55%),linear-gradient(125deg,#202944,#37305c 65%,#51477f)!important;border-radius:24px;border:1px solid #b9a2fa42;box-shadow:0 14px 36px #13102c25;min-height:180px}
+.neo-hero h1,.neo-fantasy-hero h1 {font-family:inherit;font-weight:740;letter-spacing:-.045em}
+.card,.stat,.neo-metric,.neo-dash-panel,.neo-mission,.wj-project-tile,.wj-kanban-col {border-radius:18px!important;box-shadow:0 5px 18px #1010270b;transition:box-shadow .22s var(--wj-ease),border-color .22s var(--wj-ease),transform .22s var(--wj-ease)}
+.card:hover,.neo-metric:hover,.wj-project-tile:hover {border-color:color-mix(in srgb,var(--ac) 42%,var(--bd));box-shadow:0 9px 25px #10102716}
+.stat b,.neo-metric b {font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.btn {border-radius:11px;transition:background .18s,border-color .18s,transform .18s}
+.btn:active:not(:disabled) {transform:scale(.98)}
+.wj-bl-filters {padding:18px!important;background:color-mix(in srgb,var(--panel) 95%,var(--ac-s));}
+.wj-bl-tabs {padding:5px;background:var(--bg);border-radius:12px;gap:4px}
+.wj-bl-tabs .btn {border:1px solid transparent}
+.wj-bl-tabs .wj-bl-active {background:var(--ac-s)!important;color:var(--ac-t)!important;border-color:color-mix(in srgb,var(--ac) 28%,transparent)!important}
+#view #wk-plan {gap:14px}
+#view #wk-plan button {background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel) 75%,var(--ac-s)));border:1px solid var(--bd);padding:20px;transition:transform .2s,box-shadow .2s}
+#view #wk-plan button:hover {transform:translateY(-2px);box-shadow:0 8px 22px #17132c20}
+#view #wk-plan button strong {color:var(--ac-t)}
+#bl-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#bl-list>p,#bl-list>.wj-bl-bulk,#bl-list>.wj-kanban,#bl-list>.empty {grid-column:1/-1}
+#view #bl-list .wk-card {min-width:0;margin:0;background:var(--panel);padding:20px;border:1px solid var(--bd);border-left:4px solid var(--ac);box-shadow:0 6px 22px #17132c12;overflow-wrap:anywhere}
+#view #bl-list .wk-card[data-priority=high]{border-left-color:#e3a062}
+#view .wk-card .wk-meta {gap:6px}
+#view .wk-card .wk-meta span {background:var(--bg);border-color:var(--bd);border-radius:8px;font-size:11px;color:var(--mut)}
+#view .wk-card .wk-meta span:first-child {color:var(--ac-t);background:var(--ac-s)}
+#view .wk-card h3 {font-size:16px;font-weight:720;letter-spacing:-.015em;margin:14px 0 8px}
+#view .wk-card .wk-desc {font-size:13px;color:var(--mut);line-height:1.65}
+#view .wk-card details>summary {padding:10px 12px;background:var(--ac-s);color:var(--ac-t);border-radius:10px;font-size:13px}
+#view .wk-card:has(details[open]) {grid-column:1/-1}
+#view .wk-card .wj-bl-task {box-shadow:none;border-radius:12px!important}
+#bl-list .wj-task-read {padding:20px;border:1px solid var(--bd);border-radius:16px;background:var(--panel);overflow-wrap:anywhere}
+.neo-quest {border-radius:12px;transition:background .18s,transform .18s}
+.neo-quest:hover {background:color-mix(in srgb,var(--panel) 80%,var(--ac-s))}
+.wj-kanban-task {border-radius:12px;box-shadow:0 3px 10px #17132c12}
+.doc-h h1,.page-h h1 {letter-spacing:-.035em}
+.md {line-height:1.8}
+:focus-visible {outline:2px solid var(--ac);outline-offset:3px}
+@media(max-width:1050px){#bl-list{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#view *,#sb nav a,.btn{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+[data-neo-motion=off] #view *{animation:none!important;transition:none!important}
+}

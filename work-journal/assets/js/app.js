@@ -223,7 +223,7 @@
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
     const cfg = WJ.config || {};
     $('#sb').innerHTML = `
-      <a class="brand" href="#/" aria-label="Work Journal — trang tổng quan"><span class="logo wj-brand-logo" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect class="studio-mark-a" x="3" y="3" width="12" height="12" rx="4" fill="#f37647"/><rect x="17" y="3" width="12" height="12" rx="4" fill="#fff4e8"/><rect x="3" y="17" width="12" height="12" rx="4" fill="#fff4e8"/><circle cx="23" cy="23" r="6" fill="#f37647"/></svg></span><span><b>workroom<span style="color:var(--ac)">.</span></b><small>Personal workspace</small></span></a>
+      <a class="brand" href="#/" aria-label="Work Journal — trang tổng quan"><span class="logo wj-brand-logo" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g fill="#f5b8ce"><ellipse cx="16" cy="16" rx="5" ry="13" transform="rotate(45 16 16)"/><ellipse cx="16" cy="16" rx="5" ry="13" transform="rotate(-45 16 16)"/></g><circle cx="16" cy="16" r="3.1" fill="#3c2535"/></svg></span><span><b>flow<span style="color:var(--ac)">.</span></b><small>Personal workspace</small></span></a>
       <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label],idx) =>
         `${[0,4,8].includes(idx)?'<div class="sb-sec">'+({0:'Không gian làm việc',4:'Báo cáo',8:'Tài nguyên'}[idx])+'</div>':''}<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
       ${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}<div class="sb-sec">Dự án</div>
@@ -835,7 +835,7 @@
   function start() {
     try{document.documentElement.dataset.neoMotion=localStorage.getItem('neo-motion')||'on';}catch(e){}
     const layer=document.createElement('div');layer.className='neo-atmosphere';layer.setAttribute('aria-hidden','true');
-    layer.innerHTML='<div class="neo-aurora"></div><div class="neo-stars">'+Array.from({length:24},(_,i)=>'<i style="--x:'+((i*37+9)%100)+'%;--y:'+((i*61+3)%100)+'%;--delay:-'+(i%9)+'s;--dur:'+(3+i%6)+'s"></i>').join('')+'</div>';document.body.prepend(layer);
+    layer.innerHTML='<div class="fluid-mist"></div><div class="fluid-moon"></div><svg class="fluid-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none"><path d="M-50 260 Q120 170 270 242 T600 220 T950 230 T1490 180" stroke="currentColor" stroke-width="2"/><path d="M-50 285 Q120 195 270 267 T600 245 T950 255 T1490 205" stroke="currentColor"/><path d="M-50 310 Q120 220 270 292 T600 270 T950 280 T1490 230" stroke="currentColor" stroke-width="2"/></svg><div class="fluid-petals">'+Array.from({length:24},(_,i)=>'<i class="fluid-petal" style="--x:'+((i*37+9)%100)+'%;--s:'+(9+i%8)+'px;--d:'+(13+i%11)+'s;--delay:-'+((i*7)%23)+'s"></i>').join('')+'</div>';document.body.prepend(layer);
     prepare();
     buildSidebar();
     bindGlobal();

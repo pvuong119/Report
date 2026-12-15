@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   parseFrontMatter, toArray, norm, stripMd, shorten, isDate, dmy, dm,
-  isoWeekKey, weekRange,
+  isoWeekKey, weekRange, addDays,
 } from './lib.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -184,9 +184,26 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
       });
     }
   }
-  for (const r of daily) {
+  // Track daily work and weekly plans in the existing backlog.
+  const taskEvents = daily.map(r => ({ ...r, taskKind: 'daily' }));
+  for (const file of walk(path.join(ROOT, 'reports', 'weekly'))) {
+    const { meta, body } = parseFrontMatter(read(file));
+    if (isPrivate(file, meta) && publicMode) continue;
+    const week = meta.week || path.basename(file, '.md');
+    if (!/^\d{4}-W\d{2}$/.test(week)) continue;
+    const { start, end } = weekRange(week);
+    const projects = toArray(meta.projects ?? meta.project);
+    taskEvents.push({ id: '', date: start, projects, body, taskKind: 'weekly-plan' });
+    taskEvents.push({ id: '', date: end, projects, body, taskKind: 'weekly-close', resolved: toArray(meta.resolved) });
+  }
+  taskEvents.sort((a,b) => a.date.localeCompare(b.date) ||
+    ({'weekly-plan':0,daily:1,'weekly-close':2}[a.taskKind] - {'weekly-plan':0,daily:1,'weekly-close':2}[b.taskKind]));
+  for (const r of taskEvents) {
     const secs = sections(r.body);
-    for (const it of itemsOf(secs, ...ISSUES)) {
+    const pending = r.taskKind === 'weekly-close' ? [] : r.taskKind === 'weekly-plan'
+      ? [...itemsOf(secs, 'cong viec trong tuan', 'weekly tasks'), ...itemsOf(secs, ...DOING), ...itemsOf(secs, ...ISSUES)]
+      : [...itemsOf(secs, ...DOING), ...itemsOf(secs, ...ISSUES), ...itemsOf(secs, 'cong viec trong ngay', 'daily tasks')];
+    for (const it of pending) {
       const key = norm(stripMd(it.text));
       const old = items.get(key);
       if (it.checked) {
@@ -195,7 +212,16 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
       } else if (!old) items.set(key, mk(key, it.text, r, 'open', ''));
       else { old.lastSeen = r.date; if (old.status === 'done') { old.status = 'open'; old.resolved = ''; } }
     }
-    for (const needle of r.resolved) resolveBy(needle, r.date);
+    if (r.taskKind !== 'weekly-plan') {
+      for (const it of itemsOf(secs, ...DONE)) {
+        if (it.checked === false) continue;
+        const old = items.get(norm(stripMd(it.text)));
+        if (old && old.firstSeen <= r.date && old.status === 'open') {
+          old.status = 'done'; old.resolved = r.date;
+        }
+      }
+    }
+    for (const needle of r.resolved || []) resolveBy(needle, r.date);
   }
   function mk(key, text, r, status, resolved) {
     return {
@@ -238,6 +264,20 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
   for (const [week, days] of byWeek) {
     if (haveWeek.has(week)) continue;
     weekly.push(autoWeekly(week, days));
+  }
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+  const currentWeek = isoWeekKey(today);
+  const present = new Set(weekly.map(w => w.id));
+  const firstOpen = backlog.filter(b => b.status === 'open' && b.firstSeen <= today)
+    .map(b => b.firstSeen).sort()[0];
+  let cursor = firstOpen ? weekRange(isoWeekKey(firstOpen)).start : weekRange(currentWeek).start;
+  while (cursor <= today) {
+    const week = isoWeekKey(cursor);
+    if (!present.has(week)) {
+      weekly.push(autoWeekly(week, []));
+      present.add(week);
+    }
+    cursor = addDays(cursor, 7);
   }
   weekly.sort((a, b) => a.date.localeCompare(b.date));
 

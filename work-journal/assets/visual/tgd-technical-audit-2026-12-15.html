@@ -1,7 +1,7 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TGD | Báo cáo kỹ thuật 15/12/2026</title><style>
 :root{color-scheme:light;--ink:#192639;--muted:#526278;--line:#dce4ed;--blue:#183e70;--green:#14754c}*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:var(--ink);font:15px/1.65 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:32px 24px 64px}header{background:#142b46;color:white;padding:36px;border-radius:16px}h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:8px 0}h2{font-size:23px;margin:0 0 16px;color:var(--blue)}h3{font-size:17px;margin:24px 0 8px}p{margin:8px 0 14px}section{background:white;border:1px solid var(--line);border-radius:14px;padding:25px;margin-top:20px}nav{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px}a{color:#235a96}header a{color:#d6eaff}small,.muted{color:var(--muted)}header small{color:#d6eaff}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0}.metric{border:1px solid var(--line);padding:16px;border-radius:10px;background:#f8fafc}.metric b{display:block;font-size:29px;color:var(--green)}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f1f5f9}pre{background:#142333;color:#e5eef8;padding:16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.55}code{font-family:Consolas,monospace}.ok{color:var(--green);font-weight:700}.note{border-left:3px solid #c58b30;padding:10px 14px;background:#fffbf0}.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.flow span{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#f8fafc}button{border:1px solid #cad5e1;border-radius:8px;background:white;padding:8px 14px;cursor:pointer}summary{cursor:pointer;font-weight:700}footer{margin-top:24px;color:var(--muted)}@media print{body{background:white}main{padding:0}section{break-inside:auto}header{background:white;color:#192639;border:1px solid #aaa}header small{color:#526278}nav,button{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#111;background:#f2f2f2}tr{break-inside:avoid}} </style></head><body><main>
 <header><small>TEXAS GLASS DOOR / TECHNICAL SEO &amp; FRONTEND</small><h1>Báo cáo kỹ thuật website</h1><p>15/12/2026 · Shopify · Chrome DevTools · SEMrush</p><small>Phạm vi: các hạng mục thực tế đã kiểm tra trong ngày; không phải audit toàn bộ website.</small></header>
-<nav><a href="#summary">Tổng quan</a><a href="#liquid">Sửa Liquid</a><a href="#validation">Kiểm chứng</a><a href="#js">JavaScript</a><a href="#network">Network</a><a href="#next">Tồn đọng</a><button onclick="window.print()">In / lưu PDF</button></nav>
+<nav><a href="#summary">Tổng quan</a><a href="#liquid">Sửa Liquid</a><a href="#validation">Kiểm chứng</a><a href="#js">JavaScript</a><a href="#network">Network</a><a href="#next">Tồn đọng</a><a href="#handover">Hướng dẫn tái kiểm tra</a><a href="#local">Local SEO</a><button onclick="window.print()">In / lưu PDF</button></nav>
 <section id="summary"><h2>01 · Tổng quan kết quả</h2><div class="metrics"><div class="metric"><small>Trang kiểm tra</small><b>29/29</b>HTTP 200</div><div class="metric"><small>URL ảnh chứa Liquid error</small><b>29 → 0</b>Theo kiểm tra mục tiêu</div><div class="metric"><small>Template đã xử lý</small><b>3</b>State / Region / City</div><div class="metric"><small>Console lỗi đỏ</small><b>0</b>Phiên kiểm tra gần nhất</div></div>
 <p>SEMrush ngày 14/12: Site Health 91%, AI Search Health 94%, 29 errors, 180 warnings, 100 trang đã quét, 86 trang có vấn đề, 0 trang broken. JS rendering tắt. Crawlability 99%, HTTPS 100%, Internal Linking 98%, Site Performance 97%, Markup 100%.</p><p class="note">Không có điểm SEMrush sau sửa: quota 100/100 đã hết. Không diễn giải 29/29 PASS thành 100% mọi ảnh hoặc toàn website không lỗi.</p></section>
 <section id="liquid"><h2>02 · Sửa 29 Broken internal images</h2><h3>Phát hiện và truy vết</h3><p>SEMrush báo 29 request ảnh HTTP 404. URL ảnh chứa thông báo <code>Liquid error (...): invalid url input</code> tại khối Popular doors for ... homes. Đây là lỗi sinh URL trong template, không phải 29 file ảnh đã được xác định bị xóa.</p><div class="flow"><span>Dữ liệu collection</span>→<span>image_url nhận đầu vào không hợp lệ</span>→<span>Thông báo lỗi nằm trong src</span>→<span>Request 404</span></div>
@@ -16,64 +16,64 @@
 <p>Ưu tiên col.image; nếu trống lấy featured_image của sản phẩm đầu tiên. Chỉ gọi image_url khi dimg không blank và có width. Đây là kiểm tra phòng vệ, không phải đảm bảo tuyệt đối rằng URL hoặc ảnh có thể tải. Nếu không có ảnh hợp lệ, thẻ img không được tạo, khung .ph vẫn tồn tại. Không đổi CSS, JS, link collection hay nội dung khác trong bản vá này.</p>
 <h3>Phạm vi triển khai</h3><p>Người vận hành chỉnh trực tiếp trong Shopify Edit code và lưu. Trang State được xác nhận riêng bằng Console; bản vá Region và City được hướng dẫn và kiểm chứng chung bằng kết quả 29 trang. Không có commit mã nguồn Shopify trong repo này.</p></section>
 <section id="validation"><h2>03 · Kiểm thử tự động 29 trang</h2><p>Do SEMrush hết quota, chạy JavaScript trong Chrome Console tại website TGD. Danh sách đầu vào là chính 29 URL SEMrush báo lỗi. Script chỉ đọc HTML bằng GET, không sửa dữ liệu Shopify. fetch với cache no-store yêu cầu không dùng HTTP cache trình duyệt; DOMParser phân tích HTML; doc.images lấy các thẻ img; biểu thức chính quy tìm Liquid error trong src và srcset; PASS khi res.ok và errors bằng 0. HTTP được ghi là trạng thái response trang, không phải trạng thái từng ảnh.</p>
-<details><summary>Script kiểm tra đầy đủ (tương đương bản đã chạy)</summary><pre><code>(async () =&gt; {
+<h3>Hướng dẫn tự kiểm tra — QA / developer</h3><ol><li>Mở <a href="https://texasglassdoor.com/" target="_blank" rel="noopener noreferrer">texasglassdoor.com</a> bằng Chrome/Edge, không chạy trong Flow, GitHub hoặc Shopify Admin vì fetch dùng đường dẫn tương đối.</li><li>F12 → Console → Default levels, bật Info; chọn context top của website.</li><li>Sao chép nguyên khối code dưới đây, dán vào Console và Enter. Chỉ chạy code đã đọc hiểu. Promise pending là trạng thái đang chạy; không reload trang giữa chừng.</li><li>Đọc bảng cuối: Page là slug, HTTP là trạng thái trang, Errors là số img chứa Liquid error, PASS là response 2xx và Errors 0; FAIL cần mở URL tương ứng để truy vết. Kết quả mục tiêu PASS: 29 / 29. Lưu screenshot có ngày kiểm tra.</li></ol><details open><summary>Nguyên văn script đã chạy ngày 15/12/2026</summary><pre><code>(async () =&gt; {
   const groups = {
-  "service-area": [
-    "texas"
-  ],
-  "service-city": [
-    "allen",
-    "arlington",
-    "austin",
-    "carrollton",
-    "cedar-park",
-    "frisco",
-    "georgetown",
-    "houston",
-    "katy",
-    "killeen",
-    "longview",
-    "pearland",
-    "round-rock",
-    "sugar-land",
-    "temple",
-    "texarkana",
-    "tyler",
-    "waco"
-  ],
-  "service-region": [
-    "austin-metro",
-    "central-texas",
-    "dallas-fort-worth",
-    "east-texas",
-    "el-paso-area",
-    "greater-houston",
-    "north-texas",
-    "san-antonio-metro",
-    "south-texas",
-    "west-texas"
-  ]
-};
+    'service-area': ['texas'],
+    'service-city': [
+      'allen', 'arlington', 'austin', 'carrollton',
+      'cedar-park', 'frisco', 'georgetown', 'houston',
+      'katy', 'killeen', 'longview', 'pearland',
+      'round-rock', 'sugar-land', 'temple',
+      'texarkana', 'tyler', 'waco'
+    ],
+    'service-region': [
+      'austin-metro', 'central-texas',
+      'dallas-fort-worth', 'east-texas',
+      'el-paso-area', 'greater-houston',
+      'north-texas', 'san-antonio-metro',
+      'south-texas', 'west-texas'
+    ]
+  };
+
   const results = [];
-  for (const [group,names] of Object.entries(groups)) {
+
+  for (const [group, names] of Object.entries(groups)) {
     for (const name of names) {
-      const url = '/pages/' + group + '/' + name;
+      const url = `/pages/${group}/${name}`;
+
       try {
-        const res = await fetch(url,{cache:'no-store'});
+        const res = await fetch(url, { cache: 'no-store' });
         const html = await res.text();
-        const doc = new DOMParser().parseFromString(html,'text/html');
+        const doc = new DOMParser()
+          .parseFromString(html, 'text/html');
+
         const errors = [...doc.images].filter(img =&gt;
-          /Liquid error/i.test((img.getAttribute('src') || '') + ' ' +
-          (img.getAttribute('srcset') || ''))).length;
-        results.push({Page:name,HTTP:res.status,Errors:errors,
-          Status:res.ok &amp;&amp; errors===0 ? 'PASS' : 'FAIL'});
+          /Liquid error/i.test(
+            (img.getAttribute('src') || '') + ' ' +
+            (img.getAttribute('srcset') || '')
+          )
+        ).length;
+
+        results.push({
+          Page: name,
+          HTTP: res.status,
+          Errors: errors,
+          Status: res.ok &amp;&amp; errors === 0 ? 'PASS' : 'FAIL'
+        });
       } catch {
-        results.push({Page:name,Status:'FAIL - Request error'});
+        results.push({
+          Page: name,
+          Status: 'FAIL - Request error'
+        });
       }
     }
   }
+
   console.table(results);
-  console.log('PASS:',results.filter(r=&gt;r.Status==='PASS').length,'/',results.length);
+  console.log(
+    'PASS:', results.filter(r =&gt; r.Status === 'PASS').length,
+    '/', results.length
+  );
 })();</code></pre></details>
 <h3>Kết quả thực tế từ bảng Console</h3><p class="ok">PASS: 29 / 29 · tất cả HTTP 200 · tất cả Errors 0.</p><details open><summary>Danh sách 29 trang và kết quả</summary><div class="table"><table><thead><tr><th>Nhóm</th><th>Trang</th><th>HTTP</th><th>Lỗi</th><th>Kết quả</th></tr></thead><tbody><tr><td>service-area</td><td><a href="https://texasglassdoor.com/pages/service-area/texas">texas</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/allen">allen</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/arlington">arlington</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/austin">austin</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/carrollton">carrollton</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/cedar-park">cedar-park</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/frisco">frisco</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/georgetown">georgetown</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/houston">houston</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/katy">katy</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/killeen">killeen</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/longview">longview</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/pearland">pearland</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/round-rock">round-rock</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/sugar-land">sugar-land</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/temple">temple</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/texarkana">texarkana</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/tyler">tyler</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-city</td><td><a href="https://texasglassdoor.com/pages/service-city/waco">waco</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/austin-metro">austin-metro</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/central-texas">central-texas</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/dallas-fort-worth">dallas-fort-worth</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/east-texas">east-texas</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/el-paso-area">el-paso-area</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/greater-houston">greater-houston</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/north-texas">north-texas</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/san-antonio-metro">san-antonio-metro</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/south-texas">south-texas</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr><tr><td>service-region</td><td><a href="https://texasglassdoor.com/pages/service-region/west-texas">west-texas</a></td><td>200</td><td>0</td><td class="ok">PASS</td></tr></tbody></table></div></details>
 <p class="note">Giới hạn: script không xác minh final URL sau redirect, không chạy JavaScript của trang được fetch, không kiểm tra HTTP/decode của từng ảnh, không kiểm tra khung ảnh trống hoặc ảnh CSS background. Kết quả chỉ xác nhận không còn chuỗi Liquid error trong src/srcset của HTML trả về. Cần kiểm tra trực quan carousel và quét lại khi có quota.</p></section>
@@ -86,4 +86,23 @@
 <pre><code>[...document.scripts].filter(s =&gt; s.src.includes('GT-NC6TCH9K')).map(s =&gt; s.outerHTML)</code></pre>
 <p>Console trả 2 script, một URL có cx và gtm, một URL không. Tìm ID trong theme không thấy; GTM Workspace Tags trống, phiên bản Live chưa kiểm tra. Chưa xác định nguồn chèn; chưa xuất HAR hoặc audit preconnect đầy đủ. Không xóa script hoặc tắt tracking khác.</p></section>
 <section id="next"><h2>06 · Tồn đọng và bước tiếp theo</h2><div class="table"><table><thead><tr><th>Hạng mục</th><th>Trạng thái</th><th>Điều kiện đóng</th></tr></thead><tbody><tr><td>29 URL ảnh Liquid lỗi</td><td class="ok">Đã vá và kiểm tra mục tiêu</td><td>Quét SEMrush lại, kiểm tra ảnh carousel thực tế khi có điều kiện</td></tr><tr><td>4 Missing meta description</td><td>Chưa làm</td><td>Lấy 4 URL, cập nhật mô tả và kiểm tra HTML</td></tr><tr><td>86 Low text to HTML ratio</td><td>Chưa làm</td><td>Đánh giá nội dung/HTML thực tế, không tối ưu chỉ để tăng điểm</td></tr><tr><td>5 Links with no anchor text; 2 Content not optimized; blocked resources</td><td>Chưa làm</td><td>Kiểm tra từng nhóm</td></tr><tr><td>Clarity / Google Tag / font</td><td>Audit xong, tối ưu chưa xong</td><td>Xác minh recordings, nguồn tag, event thực tế và tác động trước khi thay đổi</td></tr><tr><td>Theme Check / GSC / CWV thực địa</td><td>Chưa thực hiện trong phạm vi này</td><td>Đánh giá riêng, không đánh dấu hoàn thành nhầm</td></tr></tbody></table></div></section>
-<footer>Nguồn: báo cáo SEMrush 14/12/2026 (100 URL), 3 file Liquid người vận hành cung cấp, kết quả Console 29/29 ngày 15/12/2026 và dữ liệu DevTools trong phiên audit. Số liệu được ghi lại từ bằng chứng người vận hành cung cấp; báo cáo không chứa HAR, cookie hay token. Bảng kết quả là bản chép lại, không phải ảnh chụp gốc.</footer></main></body></html>
+<section id="handover"><h2>07 · Sổ tay tái kiểm tra các kỹ thuật trong ngày</h2><p>Thực hiện trên website live TGD, Chrome DevTools, cùng điều kiện thiết bị/cache nếu so sánh. Các lệnh bổ sung dưới đây là hướng dẫn cho lần kiểm tra sau; không phải bằng chứng đã chạy tất cả.</p>
+<h3>7.1 JavaScript / Console / kiểm thử chức năng</h3><p>F12 → Console → Errors, reload; ghi thông báo, URL script, stack và thao tác tái hiện. Kiểm tra menu desktop/mobile, search, carousel, variant, add-to-cart, cart, quote và Tidio. Không submit lead hoặc thanh toán thật. Kết quả ngày 15/12: lần kiểm tra cuối không có lỗi đỏ, cart hiển thị 1 sản phẩm; chưa đủ bằng chứng cho từng chức năng.</p>
+<h3>7.2 Lazy image và footer logo</h3><p>Shopify Edit code: footer logo đã được bổ sung width/height 480 và CSS aspect-ratio auto 1 / 1. Tên file footer chính xác chưa được xác nhận trong nhật ký. Kiểm tra Console:</p><pre><code>[...document.querySelectorAll('img[loading="lazy"]')]
+  .filter(i =&gt; !i.getAttribute('width') || !i.getAttribute('height'))
+  .map(i =&gt; ({src:i.getAttribute('src'),width:i.getAttribute('width'),height:i.getAttribute('height')}))</code></pre><p>Kết quả truy vấn tương đương đã chạy: 0 ảnh thiếu thuộc tính. Mở Issues kiểm tra lại; cảnh báo vẫn hiện nên không coi đã giải quyết toàn bộ. Kiểm tra ảnh không bị méo và CLS.</p>
+<h3>7.3 Clarity / CORS</h3><p>DevTools Network → lọc clarity, xem Status, Initiator, Headers và frame/worker. Hai project quan sát: thủ công z9boxz9rvs; Shopify app z9bpqlp1ay. Shopify Customize → App embeds → Clarity JS App đã tắt và lưu; snippet thủ công theme.liquid giữ nguyên. Kiểm tra lại lỗi đỏ và project dashboard có recording mới. App pixel worker vẫn được quan sát, chưa kết luận đã loại bỏ trùng. Không xóa app hoặc project tùy tiện.</p><pre><code>[...document.scripts].filter(s =&gt; /clarity/i.test(s.src)).map(s =&gt; s.src)
+performance.getEntriesByType('resource').filter(r =&gt; /clarity/i.test(r.name)).map(r =&gt; ({url:r.name,initiator:r.initiatorType}))</code></pre><p>Hai lệnh hỗ trợ lần kiểm tra sau; không thấy worker trong context top không chứng minh worker không chạy.</p>
+<h3>7.4 Network / Google Tag / font</h3><p>F12 → Network → Disable cache → reload → sort Size; lọc JS, CSS, Font. Ghi Requests, Transferred, Resources và điều kiện cache. Chọn từng request → Headers (URL, content-length), Initiator (nguồn chèn). Hai Google Tag cùng ID GT-NC6TCH9K đã được quan sát, không đồng nghĩa trùng conversion.</p><pre><code>[...document.scripts]
+  .filter(s =&gt; s.src.includes('GT-NC6TCH9K'))
+  .map(s =&gt; ({src:s.src,async:s.async,html:s.outerHTML}))</code></pre><pre><code>console.table(performance.getEntriesByType('resource')
+  .filter(r =&gt; /googletagmanager|\.woff2?(\?|$)/i.test(r.name))
+  .map(r =&gt; ({url:r.name,initiator:r.initiatorType,transferKB:Math.round(r.transferSize/1024),decodedKB:Math.round(r.decodedBodySize/1024)})))</code></pre><p>Lệnh resource timing bổ sung chỉ hỗ trợ đối chiếu; cross-origin có thể trả size 0. Dùng Network làm nguồn chính. Tìm ID trong theme, kiểm tra Google &amp; YouTube, GTM phiên bản Live và Tag Assistant / GA4 DebugView trước khi sửa. Hôm nay tìm theme không thấy ID, GTM Workspace Tags trống, chưa kiểm tra Live; chưa thay đổi tracking.</p>
+<h3>7.5 Performance / Quirks Mode</h3><p>DevTools Performance → ghi phiên tải lại và tương tác, xem LCP/CLS/INP. Local LCP 0,62s, CLS 0,05, INP chưa đo. Không so trực tiếp với CrUX. Console context top:</p><pre><code>document.compatMode
+// CSS1Compat: standards mode; BackCompat: quirks mode.</code></pre><p>Quirks Mode đã quan sát ở callback Shopify login, không kết luận trang chính lỗi. Kiểm tra context tương ứng trong Issues. Lệnh trên là hướng dẫn bổ sung, chưa có output được ghi nhận.</p>
+<h3>7.6 Kiểm tra ảnh thực tế sau bản vá Liquid (bổ sung, chưa chạy)</h3><p>Mở trang đại diện State, City, Region; cuộn đến carousel Popular doors để lazy images tải. Dùng Console:</p><pre><code>[...document.querySelectorAll('.ts .doors .door')]
+  .filter(a =&gt; !a.querySelector('img') ||
+    (a.querySelector('img').complete &amp;&amp; !a.querySelector('img').naturalWidth))
+  .map(a =&gt; ({href:a.getAttribute('href'),src:a.querySelector('img')?.getAttribute('src')}))</code></pre><p>Nếu không có card nào được selector tìm thấy thì kiểm tra lại selector trước khi kết luận. Mở Network Img để xác minh HTTP từng ảnh; kiểm tra trực quan ô trống. Đây là phần còn tồn đọng, khác với test 29 URL đã PASS.</p>
+<h3>7.7 SEMrush</h3><p>Site Audit → Issues → Broken internal images → danh sách URL và URL ảnh lỗi. Sau khi quota cho phép, Rerun campaign với cùng cấu hình mobile, JS disabled để đối chiếu baseline; tiếp tục Missing meta description (4), anchor text (5), content (2), low text ratio (86) và blocked resources. Không tuyên bố Site Health tăng khi chưa recrawl.</p></section>
+<section id="local"><h2>08 · Nghiên cứu 20 thị trường Local SEO quanh kho</h2><p>Đã lập hai workbook chiến lược trong cuộc trao đổi ngày 15/12: TGD_20_Local_SEO_Cities.xlsx và TGD_20_Local_SEO_Market_Strategy.xlsx. Mục tiêu: tập trung vùng Anna/North DFW, thay vì dàn trải Texas. Địa chỉ kho mới chưa được xác nhận; Anna là mốc tạm. Chưa triển khai landing page hay xóa trang cũ.</p><div class="table"><table><thead><tr><th>Nhóm ưu tiên</th><th>Thành phố</th><th>Hướng kinh doanh thử nghiệm</th></tr></thead><tbody><tr><td>P1</td><td>Anna, Melissa, McKinney, Celina, Prosper, Allen, Sherman, Frisco, Plano, Dallas</td><td>Gần kho: stock/pickup; nhà mới: builder/custom; thu nhập cao: premium/custom; nhà hiện hữu: replacement.</td></tr><tr><td>P2</td><td>Van Alstyne, Princeton, Wylie, Little Elm, The Colony, Richardson, Denison</td><td>Mở rộng theo hành lang phục vụ, dự án nhà mới, remodeling và giao hàng.</td></tr><tr><td>P3</td><td>Fairview, Lucas, Gunter</td><td>Thử nghiệm nhu cầu trước khi đầu tư trang riêng.</td></tr></tbody></table></div><p>Phương pháp: dùng thu nhập hộ gia đình ACS 2020–2024, tăng dân số Census Vintage 2024, đặc điểm nhà ở và khoảng cách kho làm tín hiệu; phân biệt dữ liệu với giả thuyết nhu cầu. Ví dụ Princeton tăng 30,6%, Celina 18,2%, Anna 14,6%, Melissa 10% (2023–2024 theo tổng hợp trước đó); thu nhập cao không chứng minh khách muốn in-stock. Kiểm chứng bằng GSC theo URL/query, GA4 lead, CRM nguồn khách, đơn in-stock/custom, dữ liệu dự án và building permits trước khi phân bổ nguồn lực. Nguồn tham khảo: <a href="https://data.census.gov/">US Census data</a>, <a href="https://www.census.gov/programs-surveys/popest.html">Population Estimates</a>. Không tự tạo số liệu conversion/search volume.</p><p>Deliverable: danh sách 20 thành phố, ưu tiên, lý do chọn, phân khúc khách, sản phẩm, keyword, CTA, hiện trạng trang và hướng tối ưu. Workbook đã xuất trong chat; chưa đính kèm binary vào Git. Tránh doorway pages chỉ đổi tên thành phố; nội dung phải có giá trị riêng, xác nhận phạm vi dịch vụ và stock thật.</p></section><footer>Nguồn: báo cáo SEMrush 14/12/2026 (100 URL), 3 file Liquid người vận hành cung cấp, kết quả Console 29/29 ngày 15/12/2026 và dữ liệu DevTools trong phiên audit. Số liệu được ghi lại từ bằng chứng người vận hành cung cấp; báo cáo không chứa HAR, cookie hay token. Bảng kết quả là bản chép lại, không phải ảnh chụp gốc.</footer></main></body></html>

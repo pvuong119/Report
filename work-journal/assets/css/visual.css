@@ -753,3 +753,20 @@ body[data-world-time=dusk] .neo-atmosphere{background:radial-gradient(ellipse at
 .flow-session-note{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ac-s);color:var(--tx);border-radius:9px;padding:10px;margin:4px 0;font-size:13px}
 @media(max-width:650px){.flow-avatar{max-width:360px;gap:8px}}
 }
+
+/* Persistent global focus dock */
+@media screen{
+#flow-focus-dock{position:fixed;right:22px;bottom:22px;z-index:100;box-sizing:border-box;width:min(300px,calc(100vw - 36px));padding:14px 16px;background:#32263aef;color:#fff1e9;border:1px solid #d7a6bd88;border-radius:19px;box-shadow:0 12px 38px #17101e55;backdrop-filter:blur(14px);font-family:inherit}
+#flow-focus-dock[hidden]{display:none!important}
+.focus-dock-top,.focus-dock-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.focus-dock-top{font-size:11px;color:#f5c1d5;letter-spacing:.05em}.focus-dock-top a{color:#ffdfc8;text-decoration:none;font-size:18px}
+.focus-dock-task{font-size:13px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:6px 0}
+.focus-dock-time{font-size:30px;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:#ffdfd4;margin-right:auto}
+#flow-focus-dock .btn{color:#fff1e9;background:#ffffff12;border:1px solid #e0b5ca55;min-width:38px;padding:7px 10px;border-radius:9px}
+#flow-focus-dock [data-focus-save]{background:#f5b8ce;color:#38293b;border-color:#f5b8ce}
+.focus-dock-bar{height:6px;background:#ffffff24;border-radius:10px;overflow:hidden;margin-top:10px}
+.focus-dock-bar i{height:100%;display:block;background:linear-gradient(90deg,#d58cae,#ffdfba);border-radius:10px;transition:width .3s linear}
+body[data-neo-page=focus] #flow-focus-dock{bottom:12px;right:12px;width:230px}
+@media(max-width:600px){#flow-focus-dock{bottom:10px;right:10px;width:230px;padding:10px 12px}.focus-dock-time{font-size:25px}}
+}
+@media print{#flow-focus-dock{display:none!important}}

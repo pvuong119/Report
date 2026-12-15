@@ -544,7 +544,10 @@
     default:
       art=sky('#70637d','#f5cfb8')+mountain+cloud+'<g class="world-lens" stroke="#f2dec5" stroke-width="7" fill="#bc9eb144"><circle cx="240" cy="128" r="47"/><path d="M274 163l45 45" stroke-linecap="round"/></g>';break;
     }
-    return '<div class="quest-world world-illustration" aria-hidden="true"><svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" fill="none">'+art+'</svg></div>';
+    const h=new Date().getHours(), night=h<6||h>=19;
+    const ambient=night?'<rect width="480" height="260" rx="20" fill="#281c48" opacity=".22"/><g fill="#ffe8c0">'+Array.from({length:12},(_,i)=>'<circle class="world-glow" cx="'+(20+(i*73)%440)+'" cy="'+(12+(i*29)%70)+'" r="'+(1+i%2*.5)+'" style="animation-delay:'+i*.21+'s"/>').join('')+'</g>':'<path d="M480 0H360L240 260H360Z" fill="#fff0d0" opacity=".08"/>';
+    const foreground='<g class="world-foreground" fill="#eab0b8" opacity=".8">'+Array.from({length:9},(_,i)=>'<ellipse class="world-drift" cx="'+(14+(i*57)%460)+'" cy="'+(18+(i*37)%215)+'" rx="3.5" ry="2" style="animation-delay:-'+i*.8+'s"/>').join('')+'</g>';
+    return '<div class="quest-world world-illustration" aria-hidden="true"><svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" fill="none">'+art+ambient+foreground+'</svg></div>';
   }
   function decorateQuestPage(el){
     const page=document.body.dataset.neoPage||'dashboard';
@@ -555,6 +558,9 @@
     const art=flowWorldScene(page);
     const panel=document.createElement('div');panel.className='quest-page-scene';panel.dataset.scene=page;
     panel.innerHTML='<div class="quest-scene-tag">'+scene[1]+' · '+scene[0]+'</div>'+art;
+    const destinations={dashboard:['today','Bắt đầu nhiệm vụ'],backlog:['weekly','Xem hành trình tuần'],daily:['weekly','Tổng kết tuần'],weekly:['backlog','Xử lý nhiệm vụ'],projects:['backlog','Mở bảng nhiệm vụ'],kb:['projects','Xem dự án'],changelog:['dashboard','Về căn cứ'],editor:['daily','Xem nhật ký'],builder:['daily','Xem báo cáo'],search:['kb','Khám phá thư viện']};
+    const dest=destinations[page];
+    if(dest){const link=document.createElement('a');link.className='world-portal';link.href='#/'+(dest[0]==='dashboard'?'':dest[0]);link.textContent=dest[1]+' ↗';panel.append(link);}
     if(hero){hero.classList.add('quest-expanded');hero.dataset.scene=page;const progress=hero.querySelector('.neo-hero-progress,.wj-collection-stats');hero.insertBefore(panel,progress||null);}
     else {const strip=document.createElement('section');strip.className='quest-chapter no-print';strip.dataset.scene=page;strip.innerHTML='<div class="quest-chapter-copy"><small>'+scene[1]+' · '+scene[0]+'</small><h2>'+scene[2]+'</h2><a class="btn" href="#/today">Về nhiệm vụ hôm nay ↗</a></div>';strip.append(panel);el.prepend(strip);}
   }
@@ -910,6 +916,11 @@
     try{document.documentElement.dataset.neoMotion=localStorage.getItem('neo-motion')||'on';}catch(e){}
     const layer=document.createElement('div');layer.className='neo-atmosphere';layer.setAttribute('aria-hidden','true');
     layer.innerHTML='<div class="fluid-mist"></div><div class="fluid-moon"></div><svg class="fluid-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none"><path d="M-50 260 Q120 170 270 242 T600 220 T950 230 T1490 180" stroke="currentColor" stroke-width="2"/><path d="M-50 285 Q120 195 270 267 T600 245 T950 255 T1490 205" stroke="currentColor"/><path d="M-50 310 Q120 220 270 292 T600 270 T950 280 T1490 230" stroke="currentColor" stroke-width="2"/></svg><div class="fluid-petals">'+Array.from({length:24},(_,i)=>'<i class="fluid-petal" style="--x:'+((i*37+9)%100)+'%;--s:'+(9+i%8)+'px;--d:'+(13+i%11)+'s;--delay:-'+((i*7)%23)+'s"></i>').join('')+'</div>';document.body.prepend(layer);
+    const clock=()=>{const h=new Date().getHours();document.body.dataset.worldTime=h<6||h>=19?'night':h>=16?'dusk':'day';};
+    clock();setInterval(clock,60000);
+    let frame=0, point=null;
+    document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||document.documentElement.dataset.neoMotion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const scene=e.target.closest('.quest-page-scene,.quest-hero .quest-world');if(!scene)return;point={scene,x:e.clientX,y:e.clientY};if(frame)return;frame=requestAnimationFrame(()=>{frame=0;if(!point||!point.scene.isConnected)return;const r=point.scene.getBoundingClientRect();point.scene.style.setProperty('--world-x',((point.x-r.left)/Math.max(1,r.width)-.5)*10+'px');point.scene.style.setProperty('--world-y',((point.y-r.top)/Math.max(1,r.height)-.5)*8+'px');});},{passive:true});
+    document.addEventListener('pointerout',e=>{const scene=e.target.closest('.quest-page-scene,.quest-hero .quest-world');if(scene&&!scene.contains(e.relatedTarget)){if(point?.scene===scene)point=null;scene.style.setProperty('--world-x','0px');scene.style.setProperty('--world-y','0px');}});
     prepare();
     buildSidebar();
     bindGlobal();

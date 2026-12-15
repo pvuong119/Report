@@ -656,3 +656,35 @@ body,body[data-neo-page=dashboard]{background:var(--bg)!important}
 [data-neo-motion=off] .world-illustration *{animation:none!important}
 @media(prefers-reduced-motion:reduce){.world-illustration *{animation:none!important}}
 }
+
+/* Living world — atmosphere, interactive portals and depth */
+@media screen {
+body[data-world-time=night] .neo-atmosphere{background:radial-gradient(ellipse at 82% 8%,#75549128,transparent 48%),radial-gradient(ellipse at 10% 90%,#84628b22,transparent 50%)!important}
+body[data-world-time=night] .fluid-moon{background:radial-gradient(circle at 37% 30%,#fff0d1b0,#d4b9c555);box-shadow:0 0 100px #e2c5d650}
+body[data-world-time=dusk] .neo-atmosphere{background:radial-gradient(ellipse at 82% 8%,#e8a17c32,transparent 48%),radial-gradient(ellipse at 10% 90%,#ba7d9b28,transparent 50%)!important}
+#view .quest-page-scene{perspective:900px;--world-x:0px;--world-y:0px}
+#view .quest-page-scene .world-illustration,#view .quest-hero .quest-world svg{transform:translate3d(var(--world-x,0px),var(--world-y,0px),0);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+#view .quest-page-scene .world-illustration svg{box-shadow:0 12px 30px #21172730,0 0 0 1px #ffe7d922}
+.world-portal{position:absolute;z-index:4;bottom:12px;right:12px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;color:#fff3e9!important;background:#36263edb;border:1px solid #ffddc66b;font-size:11px;font-weight:650;text-decoration:none!important;backdrop-filter:blur(8px);transition:transform .2s,background .2s}
+.world-portal:hover,.world-portal:focus-visible{transform:translateY(-3px);background:#85516f;border-color:#ffddc6}
+.world-drift{transform-box:fill-box;transform-origin:center;animation:world-drift 6s ease-in-out infinite alternate}
+.world-foreground{pointer-events:none}
+@keyframes world-drift{from{transform:translate(-8px,-12px) rotate(-40deg);opacity:.2}to{transform:translate(20px,23px) rotate(90deg);opacity:.8}}
+#view .quest-expanded[data-scene=dashboard]{background:linear-gradient(112deg,#352d46,#846e8a)!important}
+#view .quest-expanded[data-scene=backlog]{background:linear-gradient(112deg,#44343b,#8e6657)!important}
+#view .quest-expanded[data-scene=projects],#view .quest-chapter[data-scene=projects]{background:linear-gradient(112deg,#30474d,#72867a)!important}
+#view .quest-expanded[data-scene=kb],#view .quest-chapter[data-scene=kb]{background:linear-gradient(112deg,#393344,#836552)!important}
+#view .quest-expanded[data-scene=daily],#view .quest-chapter[data-scene=daily],#view .quest-chapter[data-scene=editor]{background:linear-gradient(112deg,#423749,#836d88)!important}
+#view .quest-expanded[data-scene=weekly],#view .quest-chapter[data-scene=weekly]{background:linear-gradient(112deg,#403443,#916d75)!important}
+#view .quest-chapter[data-scene=builder]{background:linear-gradient(112deg,#493745,#92796b)!important}
+#view .quest-expanded[data-scene=changelog],#view .quest-chapter[data-scene=changelog]{background:linear-gradient(112deg,#3b364d,#787088)!important}
+#view .quest-page-scene[data-scene] svg{filter:none!important}
+#view .quest-chapter .world-portal{font-size:10px;padding:6px 9px;bottom:6px;right:6px}
+#view .quest-hero .neo-meter{box-shadow:inset 0 2px 6px #24162d33}
+#view .quest-hero .neo-meter i{box-shadow:0 0 12px #f5b8ce70}
+#view .wk-card:has(.wk-meta) .wk-meta span{transition:background .2s,color .2s}
+#view .wk-card:hover .wk-meta span:first-child{background:var(--ac);color:var(--panel)}
+@media(max-width:600px){.world-portal{font-size:10px;padding:6px 9px;bottom:6px;right:6px}.quest-chapter .world-portal{position:relative;display:table;margin:5px auto 0;right:auto;bottom:auto}}
+[data-neo-motion=off] #view .world-illustration,[data-neo-motion=off] #view .quest-hero .quest-world svg{transform:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#view .world-illustration,#view .quest-hero .quest-world svg{transform:none!important;transition:none!important}.world-drift{animation:none!important}}
+}

@@ -573,6 +573,32 @@
     if(clock)clock.textContent=focusClock(left);if(bar)bar.style.width=(elapsed/f.duration*100)+'%';if(status)status.textContent=label;if(btn){btn.textContent=f.since?'Tạm dừng':f.active?'Tiếp tục':'Bắt đầu';btn.disabled=left===0;}if(task)task.disabled=f.active;
     const dock=$('#flow-focus-dock');if(dock){dock.hidden=!f.active;dock.querySelector('.focus-dock-time').textContent=focusClock(left);dock.querySelector('.focus-dock-label').textContent=label;dock.querySelector('.focus-dock-task').textContent=f.title||'Tập trung tự do';const toggle=dock.querySelector('[data-focus-toggle]');toggle.textContent=f.since?'Ⅱ':'▶';toggle.disabled=left===0;toggle.setAttribute('aria-label',f.since?'Tạm dừng':'Tiếp tục');dock.querySelector('.focus-dock-bar i').style.width=(elapsed/f.duration*100)+'%';}
   }
+  function quickNotesInit(){
+    const key='flow-quick-notes-v1';let notes=[],active=null,query='',storageOK=true;
+    try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))notes=saved.filter(n=>n&&typeof n.id==='string'&&typeof n.body==='string');}catch{storageOK=false;}
+    const launcher=document.createElement('button');launcher.type='button';launcher.id='flow-note-launcher';launcher.className='btn';launcher.innerHTML='<span aria-hidden="true">✎</span><span>Quick Note</span>';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','flow-note-popup');
+    const panel=document.createElement('aside');panel.id='flow-note-popup';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','Ghi chú nhanh');panel.innerHTML='<header class="flow-note-head"><div><small>手帳 · POCKET JOURNAL</small><h2>Ghi chú nhanh</h2></div><button class="btn" type="button" data-note-close aria-label="Đóng ghi chú">×</button></header><div class="flow-note-tools"><input type="search" placeholder="Tìm ghi chú..." aria-label="Tìm ghi chú" data-note-search><button class="btn" type="button" data-note-new>＋ Mới</button></div><div class="flow-note-list" data-note-list></div><div class="flow-note-editor" data-note-editor><input type="text" placeholder="Tiêu đề" aria-label="Tiêu đề ghi chú" data-note-title><textarea placeholder="Ghi bất cứ điều gì..." aria-label="Nội dung ghi chú" data-note-body></textarea><div class="flow-note-actions"><button class="btn" type="button" data-note-pin>Ghim</button><button class="btn" type="button" data-note-copy>Sao chép</button><button class="btn" type="button" data-note-delete>Xóa</button></div></div><footer data-note-status role="status"></footer>';
+    document.body.append(launcher,panel);
+    const q=s=>panel.querySelector(s), current=()=>notes.find(n=>n.id===active);
+    const status=t=>q('[data-note-status]').textContent=t;
+    const persist=()=>{try{localStorage.setItem(key,JSON.stringify(notes));storageOK=true;status('Đã tự lưu trên thiết bị này');return true;}catch{storageOK=false;status('Không lưu được — hãy sao chép nội dung trước khi đóng trang.');return false;}};
+    const renderList=()=>{const filter=query.toLowerCase(),shown=notes.filter(n=>((n.title||'')+' '+n.body).toLowerCase().includes(filter)).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||(b.updated||0)-(a.updated||0));q('[data-note-list]').innerHTML=shown.map(n=>'<button type="button" class="flow-note-item '+(n.id===active?'selected':'')+'" data-note-id="'+esc(n.id)+'"><b>'+(n.pinned?'◆ ':'')+esc(n.title||n.body.trim().slice(0,32)||'Ghi chú mới')+'</b><small>'+esc(n.body.trim().slice(0,65)||'Chưa có nội dung')+'</small></button>').join('')||'<p class="muted sm">Không có ghi chú.</p>';};
+    const select=id=>{active=id;const n=current();q('[data-note-editor]').hidden=!n;if(n){q('[data-note-title]').value=n.title||'';q('[data-note-body]').value=n.body;q('[data-note-pin]').textContent=n.pinned?'Bỏ ghim':'Ghim';}renderList();};
+    const add=()=>{const id=typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);notes.push({id,title:'',body:'',pinned:false,updated:Date.now()});query='';q('[data-note-search]').value='';select(id);persist();q('[data-note-title]').focus();};
+    const open=()=>{panel.hidden=false;launcher.setAttribute('aria-expanded','true');if(!current()){if(notes.length)select([...notes].sort((a,b)=>(b.updated||0)-(a.updated||0))[0].id);else add();}if(!storageOK)status('Chưa thể đọc hoặc lưu ghi chú trên thiết bị này.');};
+    const close=()=>{panel.hidden=true;launcher.setAttribute('aria-expanded','false');launcher.focus();};
+    launcher.onclick=()=>panel.hidden?open():close();
+    q('[data-note-close]').onclick=close;q('[data-note-new]').onclick=add;
+    q('[data-note-search]').oninput=e=>{query=e.target.value;renderList();};
+    q('[data-note-list]').onclick=e=>{const b=e.target.closest('[data-note-id]');if(b)select(b.dataset.noteId);};
+    const edit=()=>{const n=current();if(!n)return;n.title=q('[data-note-title]').value;n.body=q('[data-note-body]').value;n.updated=Date.now();persist();renderList();};
+    q('[data-note-title]').oninput=edit;q('[data-note-body]').oninput=edit;
+    q('[data-note-pin]').onclick=()=>{const n=current();if(!n)return;n.pinned=!n.pinned;persist();select(n.id);};
+    q('[data-note-copy]').onclick=()=>{const n=current();if(n)copyText([n.title,n.body].filter(Boolean).join('\n'),'Đã sao chép ghi chú');};
+    q('[data-note-delete]').onclick=()=>{const n=current();if(!n||!confirm('Xóa ghi chú này?'))return;notes=notes.filter(x=>x.id!==n.id);persist();select(notes[0]?.id||null);};
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
+    status(storageOK?'Lưu riêng trên trình duyệt':'Không đọc được dữ liệu ghi chú');
+  }
   function focusInit(){
     focusLoad();const dock=document.createElement('aside');dock.id='flow-focus-dock';dock.hidden=true;dock.innerHTML='<div class="focus-dock-top"><span class="focus-dock-label"></span><a href="#/focus" aria-label="Mở Focus Mode">↗</a></div><div class="focus-dock-task"></div><div class="focus-dock-controls"><b class="focus-dock-time">25:00</b><button class="btn" data-focus-toggle>▶</button><button class="btn" data-focus-save>Lưu</button></div><div class="focus-dock-bar"><i></i></div>';document.body.append(dock);dock.querySelector('[data-focus-toggle]').onclick=focusToggle;dock.querySelector('[data-focus-save]').onclick=focusSave;focusPaint();setInterval(focusPaint,250);
     document.addEventListener('visibilitychange',focusPaint);
@@ -1010,6 +1036,7 @@
     buildSidebar();
     bindGlobal();
     focusInit();
+    quickNotesInit();
     route();
   }
 

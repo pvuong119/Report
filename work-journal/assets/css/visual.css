@@ -478,3 +478,30 @@ body[data-neo-page=dashboard] .wj-hero-summary{display:grid;grid-template-column
 @media(prefers-reduced-motion:reduce){#view *,#sb nav a,.btn{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 [data-neo-motion=off] #view *{animation:none!important;transition:none!important}
 }
+
+/* Ember / botanical personal workspace */
+@media screen {
+:root {--wj-glow:#b77347}
+[data-theme=light] body, [data-theme=light] body[data-neo-page=dashboard] {--bg:#f4f0e8;--panel:#fffcf6;--side:#ede7dc;--bd:#dcd2c1;--bd2:#e8e0d3;--tx:#302d27;--mut:#746c60;--ac:#94603f;--ac-t:#81482d;--ac-s:#f1e2d4;--ok:#386b53;--wa:#9b5b22}
+[data-theme=dark] body,[data-theme=dark] body[data-neo-page=dashboard] {--bg:#191b17;--panel:#252923;--side:#20231e;--bd:#41483b;--bd2:#353b31;--tx:#f3ecdf;--mut:#b6b6a4;--ac:#e2b18c;--ac-t:#f0c6a1;--ac-s:#44362c;--ok:#9dcc9b;--wa:#e7b56c}
+body,body[data-neo-page=dashboard] {background:var(--bg)!important}
+.neo-atmosphere {background:radial-gradient(ellipse at 92% 8%,#c58e5720,transparent 50%),radial-gradient(ellipse at 10% 85%,#77956c20,transparent 45%)!important}
+.neo-atmosphere>*:not(.neo-stars){opacity:.12;filter:grayscale(1) sepia(.6)}
+.neo-stars i,[data-theme=dark] .neo-stars i{background:#c99b64;box-shadow:0 0 8px #c99b6455;opacity:.35}
+.neo-hero,body[data-neo-page=dashboard] .neo-fantasy-hero{background:radial-gradient(ellipse at 90% 0%,#aa7955 0,transparent 56%),linear-gradient(125deg,#283c30,#425443 55%,#70583d)!important;border-color:#ac966955;box-shadow:0 12px 32px #33251b1f}
+.neo-hero-art{filter:grayscale(1) sepia(.7);opacity:.5}
+.neo-hero .neo-primary,.neo-primary,body[data-neo-page=dashboard] .neo-primary{background:#efcb9f!important;color:#342c21!important;border-color:#efcb9f!important}
+.neo-hero .neo-primary:hover,.neo-primary:hover{background:#ffe0b9!important}
+#sb .brand{display:flex;align-items:center;gap:12px;padding:16px 10px 23px;text-decoration:none}
+#sb .brand .wj-brand-logo{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:#354b38!important;color:#efd3a7;box-shadow:0 5px 12px #25372822;display:grid;place-items:center}
+#sb .brand .wj-brand-logo svg{width:28px;height:28px}
+#sb .brand b{font-family:Georgia,"Times New Roman",serif!important;font-size:23px!important;font-weight:600!important;letter-spacing:-.055em!important;line-height:1.1}
+#sb .brand small{font-size:10px!important;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);margin-top:5px}
+#sb nav a.on{background:var(--ac-s)!important;color:var(--ac-t)!important;border-color:transparent!important}
+#sb nav a.on:before{background:var(--ac)!important}
+#sb .wj-quick-add .btn{background:#486048!important;color:#fff8ec!important;border-color:#486048!important}
+#view #wk-plan button[aria-pressed=true],#view #wk-plan button:hover{outline-color:var(--ac)}
+#view #bl-list .wk-card{border-left-color:var(--ok)}
+#view #bl-list .wk-card[data-priority=high]{border-left-color:var(--wa)}
+.neo-quest .neo-phase,.wj-kpi-label>span:first-child{color:var(--ac-t)}
+}

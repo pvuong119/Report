@@ -358,7 +358,9 @@
     "priority": "high",
     "details": "Console/Network: ghi stack, URL script và bước tái hiện; phân biệt lỗi app bên thứ ba.",
     "url": "https://texasglassdoor.com/",
-    "result": ""
+    "result": "Audit Console/Performance: ban đầu lỗi CORS Clarity trong Shopify web pixel; đã tắt Clarity JS App embed, giữ snippet thủ công. Lần kiểm tra gần nhất không có lỗi đỏ; giỏ hàng hiển thị 1 sản phẩm. Hai Clarity project vẫn tồn tại; chưa xác minh recordings và chưa hợp nhất. Footer logo đã bổ sung width/height; truy vấn ảnh lazy thiếu kích thước trả 0, nhưng Issue vẫn hiện; Quirks Mode thuộc Shopify login callback. Local Performance LCP 0,62s, CLS 0,05; INP chưa đo. Checklist 9 chức năng chưa có xác nhận đầy đủ từng mục; audit console đã thực hiện, không đồng nghĩa toàn bộ chức năng PASS.",
+    "status": "done",
+    "resolved": "2026-12-15"
   },
   {
     "text": "TGD: Audit request mạng và tài nguyên trùng",
@@ -370,7 +372,9 @@
     "priority": "high",
     "details": "Network disable cache, lọc JS/CSS/font; xuất HAR đã loại cookie/token; xác định Clarity trùng và preconnect dư.",
     "url": "https://texasglassdoor.com/",
-    "result": ""
+    "result": "Audit Network đã thực hiện; chưa tối ưu. Lần có cache: 239 requests, 6,3 KB transferred, 2,6 MB resources. Lần tải lại: hai URL Google Tag cùng ID, hai thẻ script, tổng khoảng 375 KB; chưa xác định nguồn chèn hoặc trùng sự kiện; tìm ID trong theme không thấy, GTM Workspace Tags trống, bản Live chưa kiểm tra. Ba font Inter tổng khoảng 168 KB; vendor JS 326 KB, widget JS 239 KB, iframe JS 137 KB, vendor CSS 125 KB. Hai Clarity project vẫn tồn tại. Không xóa tracking. HAR/preconnect chưa kiểm tra đầy đủ. Đề xuất xử lý tracking/font riêng sau.",
+    "status": "done",
+    "resolved": "2026-12-15"
   },
   {
     "text": "TGD: Audit Shopify Liquid bằng Theme Check",

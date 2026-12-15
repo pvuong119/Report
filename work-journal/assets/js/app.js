@@ -235,7 +235,7 @@
     $$('#sb [data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
     $$('#sb [data-pn]').forEach(a => a.classList.toggle('on', a.dataset.pn === pid));
   }
-  const view = html => { const el=$('#view');el.onchange=null;el.innerHTML=html;el.classList.remove('wj-enter');void el.offsetWidth;el.classList.add('wj-enter'); };
+  const view = html => { const el=$('#view');el.onchange=null;el.innerHTML=html;decorateQuestPage(el);el.classList.remove('wj-enter');void el.offsetWidth;el.classList.add('wj-enter'); };
   const crumbs = list => `<nav class="crumbs">${list.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join('<i>/</i>')}</nav>`;
 
   // ---------- Trang: Tổng quan ----------
@@ -513,6 +513,21 @@
       (b.project&&PROJ[b.project]?'<a class="btn" href="#/projects/'+esc(encodeURIComponent(b.project))+'">Dự án ↗</a>':'')+
       (b.source&&daily.some(d=>d.id===b.source)?'<a class="btn" href="#/daily/'+esc(b.source)+'">Báo cáo gốc ↗</a>':'')+
       (!localEdit?'<a class="btn" href="http://127.0.0.1:8765/#/backlog?task='+id+'">Mở bản chỉnh sửa trên máy ↗</a>':'')+'</div>';
+  }
+  function decorateQuestPage(el){
+    const page=document.body.dataset.neoPage||'dashboard';
+    if(el.querySelector('.wj-html-workspace')||el.querySelector('.quest-hero'))return;
+    const scenes={dashboard:['旅の拠点','HOME BASE','Tổng quan hành trình'],backlog:['任務','QUEST BOARD','Bảng nhiệm vụ'],daily:['日記','DAILY CHRONICLE','Nhật ký ngày'],weekly:['週間','WEEKLY JOURNEY','Hành trình tuần'],projects:['冒険','ADVENTURE MAP','Hành trình dự án'],kb:['知識','WISDOM LIBRARY','Kho kiến thức'],changelog:['記録','MEMORY TRAIL','Dấu mốc hành trình'],editor:['筆記','INK STUDIO','Soạn báo cáo'],builder:['創作','CREATIVE ATELIER','Xưởng sáng tạo'],search:['探索','DISCOVERY','Khám phá']};
+    const scene=scenes[page];if(!scene)return;
+    const hero=el.querySelector('.neo-hero,.wj-collection-hero');
+    const tasks=(WJ.backlog||[]).filter(b=>!b.archived);
+    const done=tasks.filter(b=>b.status==='done'&&b.resolved===today()).length;
+    const open=tasks.filter(b=>b.status==='open').length;
+    const art=questCompanion(done,done+open).replace('DAILY QUEST · はじめよう',scene[1]+' · '+scene[0]);
+    const panel=document.createElement('div');panel.className='quest-page-scene';panel.dataset.scene=page;
+    panel.innerHTML='<div class="quest-scene-tag">'+scene[1]+' · '+scene[0]+'</div>'+art;
+    if(hero){hero.classList.add('quest-expanded');hero.dataset.scene=page;const progress=hero.querySelector('.neo-hero-progress,.wj-collection-stats');hero.insertBefore(panel,progress||null);}
+    else {const strip=document.createElement('section');strip.className='quest-chapter no-print';strip.dataset.scene=page;strip.innerHTML='<div class="quest-chapter-copy"><small>'+scene[1]+' · '+scene[0]+'</small><h2>'+scene[2]+'</h2><a class="btn" href="#/today">Về nhiệm vụ hôm nay ↗</a></div>';strip.append(panel);el.prepend(strip);}
   }
   function questCompanion(done, total){
     const mood=total>0&&done===total?'victory':done>0?'happy':'ready';

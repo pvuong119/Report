@@ -539,3 +539,32 @@ body,body[data-neo-page=dashboard]{background:var(--bg)!important}
 [data-neo-motion=off] #view.wj-enter,[data-neo-motion=off] #view.wj-enter *,[data-neo-motion=off] .neo-hero-art:before,[data-neo-motion=off] .neo-hero-art:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.fluid-petals{display:none}.fluid-mist,.fluid-moon,.fluid-waves,#view.wj-enter,#view.wj-enter *, .neo-hero-art:before,.neo-hero-art:after{animation:none!important;transition:none!important}}
 }
+
+/* Daily Quest — illustrated animated companion */
+@media screen{
+#view .quest-hero{min-height:270px;padding:28px 28px;display:grid;grid-template-columns:minmax(220px,1fr) minmax(185px,320px) minmax(160px,210px);gap:14px;align-items:center;background:linear-gradient(110deg,#36253c,#75465f 65%,#bd8199)!important}
+.quest-hero .neo-hero-content{max-width:none;z-index:2}.quest-hero .neo-kicker{color:#ffd6cc;letter-spacing:.13em}.quest-hero .neo-hero-progress{width:auto;background:#322436bd;border-radius:18px;border-color:#f5b8ce55;z-index:2}.quest-hero .neo-hero-progress b{color:#ffe1d4}.quest-hero .neo-meter i{background:#f5b8ce}
+.quest-world{position:relative;align-self:end;width:100%;max-width:320px;min-width:0;isolation:isolate;z-index:1;filter:drop-shadow(0 12px 10px #251b3030)}
+.quest-world svg{display:block;width:100%;height:auto;border-radius:18px;overflow:hidden}
+.quest-caption{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 9px/1.5 system-ui,sans-serif;letter-spacing:.13em;color:#ffd9c9;text-shadow:0 1px 3px #352a3f}
+.quest-character{transform-box:fill-box;transform-origin:center bottom;animation:quest-idle 2.8s ease-in-out infinite}
+.quest-head{transform-box:fill-box;transform-origin:center bottom;animation:quest-head 4.5s ease-in-out infinite}
+.quest-arm{transform-origin:194px 141px;animation:quest-wave 1.3s ease-in-out infinite alternate}
+.quest-eyes{transform-box:fill-box;transform-origin:center;animation:quest-blink 4.8s linear infinite}
+.quest-lantern{transform-origin:278px 26px;animation:quest-lantern 3.5s ease-in-out infinite alternate}
+.quest-sparkles{transform-box:fill-box;transform-origin:center;animation:quest-sparkle 2s ease-in-out infinite alternate}
+.quest-world[data-mood=happy] .quest-character{animation:quest-happy 2.6s ease-in-out infinite}
+.quest-world[data-mood=victory] .quest-character{animation:quest-happy 1.1s ease-in-out infinite}
+.quest-world[data-mood=victory] .quest-sparkles{animation-duration:.6s}
+@keyframes quest-idle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.015,.99)}}
+@keyframes quest-head{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes quest-wave{from{transform:rotate(-8deg)}to{transform:rotate(19deg)}}
+@keyframes quest-blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+@keyframes quest-lantern{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes quest-sparkle{from{opacity:.35;transform:scale(.88)}to{opacity:1;transform:scale(1.1)}}
+@keyframes quest-happy{0%,60%,100%{transform:translateY(0)}28%{transform:translateY(-12px)}42%{transform:translateY(-3px)}}
+@media(max-width:1050px){#view .quest-hero{grid-template-columns:minmax(0,1fr) minmax(150px,230px);gap:8px}.quest-world{grid-column:2;grid-row:1/3}.quest-hero .neo-hero-progress{grid-column:1;max-width:250px}}
+@media(max-width:600px){#view .quest-hero{padding:18px;grid-template-columns:minmax(0,1fr) minmax(100px,145px);min-height:0}.quest-hero h1{font-size:23px}.quest-hero .neo-hero-progress{max-width:none;margin:0}.quest-world{align-self:center}.quest-caption{font-size:6px}}
+[data-neo-motion=off] .quest-world *,[data-neo-motion=off] .quest-world{animation:none!important}
+@media(prefers-reduced-motion:reduce){.quest-world *{animation:none!important}}
+}

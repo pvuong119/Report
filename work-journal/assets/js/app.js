@@ -214,26 +214,37 @@
   }
 
   // ---------- Điều hướng & khung ----------
-  const NAV = [
-    ['today','daily','Công việc hôm nay'], ['', 'dashboard', 'Tổng quan'], ['backlog','backlog','Quản lý công việc'], ['projects','projects','Dự án'],
-    ['daily','daily','Báo cáo ngày'], ['weekly','weekly','Báo cáo tuần'], ['editor','daily','Soạn báo cáo'], ['builder','projects','Tạo báo cáo trực quan'],
-    ['kb','kb','Kho kiến thức'], ['changelog','changelog','Lịch sử cập nhật'], ['world','dashboard','Bản đồ thế giới'], ['achievements','projects','Nhân vật & thành tựu'], ['focus','daily','Focus Mode'], ['calendar','weekly','Lịch công việc'], ['analytics','dashboard','Thống kê cá nhân'], ['alerts','backlog','Thông báo'], ['settings','kb','Cài đặt & sao lưu']
+  const NAV_GROUPS = [
+    ['Theo dõi & báo cáo', [
+      ['', 'dashboard', 'Tổng quan'], ['daily','daily','Báo cáo ngày'], ['weekly','weekly','Báo cáo tuần'],
+      ['analytics','dashboard','Hiệu suất & báo cáo kỳ'], ['alerts','backlog','Cảnh báo công việc'], ['projects','projects','Dự án'], ['calendar','weekly','Lịch công việc']
+    ]],
+    ['Tài nguyên tham khảo', [
+      ['kb','kb','Kho kiến thức'], ['changelog','changelog','Lịch sử cập nhật'], ['world','dashboard','Bản đồ thế giới'], ['achievements','projects','Nhân vật & thành tựu']
+    ]],
+    ['Thực hiện & cập nhật', [
+      ['today','daily','Công việc hôm nay'], ['backlog','backlog','Quản lý công việc'], ['editor','daily','Soạn báo cáo'], ['builder','projects','Tạo báo cáo trực quan'], ['focus','daily','Focus Mode'], ['settings','kb','Cài đặt & sao lưu']
+    ]]
   ];
+  const NAV=NAV_GROUPS.flatMap(g=>g[1]);
   function buildSidebar() {
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
+    n.alerts=alertGroups(WJ.backlog,today()).late.length;
     const cfg = WJ.config || {};
+    const navLink=([h,ic,label])=>`<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h]!==undefined?`<em class="${['backlog','alerts'].includes(h)&&n[h]?'warn':''}">${n[h]}</em>`:''}</a>`;
     $('#sb').innerHTML = `
       <a class="brand" href="#/" aria-label="Work Journal — trang tổng quan"><span class="logo wj-brand-logo" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g fill="#f5b8ce"><ellipse cx="16" cy="16" rx="5" ry="13" transform="rotate(45 16 16)"/><ellipse cx="16" cy="16" rx="5" ry="13" transform="rotate(-45 16 16)"/></g><circle cx="16" cy="16" r="3.1" fill="#3c2535"/></svg></span><span><b>flow<span style="color:var(--ac)">.</span></b><small>Personal workspace</small></span></a>
-      <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label],idx) =>
-        `${[0,4,8].includes(idx)?'<div class="sb-sec">'+({0:'Không gian làm việc',4:'Báo cáo',8:'Tài nguyên'}[idx])+'</div>':''}<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
-      ${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}<div class="sb-sec">Dự án</div>
-      <nav class="pnav" aria-label="Dự án">${WJ.projects.map(p => `<a href="#/projects/${esc(p.id)}" data-pn="${esc(p.id)}"><i class="dot ${esc(p.status)}"></i><span>${esc(p.title)}</span></a>`).join('')}</nav>
+      <nav class="flow-nav-group" aria-label="Theo dõi và báo cáo"><div class="sb-sec">${NAV_GROUPS[0][0]}</div>${NAV_GROUPS[0][1].map(navLink).join('')}</nav>
+      <details class="flow-nav-fold"><summary>Dự án nhanh · ${WJ.projects.length}</summary><nav class="pnav" aria-label="Dự án nhanh">${WJ.projects.map(p=>`<a href="#/projects/${esc(p.id)}" data-pn="${esc(p.id)}"><i class="dot ${esc(p.status)}"></i><span>${esc(p.title)}</span></a>`).join('')}</nav></details>
+      <details class="flow-nav-fold"><summary>${NAV_GROUPS[1][0]}</summary><nav aria-label="Tài nguyên tham khảo">${NAV_GROUPS[1][1].map(navLink).join('')}</nav></details>
+      <nav class="flow-nav-group flow-nav-work" aria-label="Thực hiện và cập nhật"><div class="sb-sec">${NAV_GROUPS[2][0]}</div>${NAV_GROUPS[2][1].map(navLink).join('')}${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}</nav>
       <div class="sb-foot"><button type="button" class="btn ghost neo-motion-toggle" data-act="neo-motion" aria-pressed="${document.documentElement.dataset.neoMotion!=="off"}"><span aria-hidden="true">✧</span><span>${document.documentElement.dataset.neoMotion==="off"?"Bật hiệu ứng":"Tắt hiệu ứng"}</span></button><button type="button" class="btn ghost" data-act="theme" title="Đổi giao diện sáng/tối">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}<span>Giao diện</span></button>
         <small>${WJ.publicMode ? 'Bản công khai · ' : ''}Cập nhật ${esc(new Date(WJ.generated).toLocaleString('vi-VN'))}</small></div>`;
   }
   function setActive(nav, pid) {
     $$('#sb [data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
     $$('#sb [data-pn]').forEach(a => a.classList.toggle('on', a.dataset.pn === pid));
+    $$('#sb .flow-nav-fold').forEach(d=>{if(d.querySelector('a.on'))d.open=true;});
   }
   const view = html => { const el=$('#view');el.onchange=null;el.ondragstart=null;el.innerHTML=html;decorateQuestPage(el);el.classList.remove('wj-enter');void el.offsetWidth;el.classList.add('wj-enter'); };
   const crumbs = list => `<nav class="crumbs">${list.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join('<i>/</i>')}</nav>`;
@@ -630,6 +641,15 @@
     const res=await fetch('/api/backlog/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({changes})});
     const data=await res.json();if(!res.ok)throw Error(data.error||'Không lưu được');WJ=window.WJ=data;prepare();buildSidebar();
   }
+  function taskEvidence(b){
+    const dates=knownWorkDates(b,today()),events=[];
+    if(validFlowDate(b.firstSeen))events.push([b.firstSeen,'Ghi nhận công việc']);
+    dates.forEach(d=>events.push([d,b.status==='done'&&d===b.resolved?'Hoàn thành theo dữ liệu hiện tại':'Có nhật ký làm việc']));
+    const updated=String(b.updated||'').slice(0,10);
+    if(validFlowDate(updated))events.push([updated,'Cập nhật gần nhất']);
+    events.sort((a,b)=>a[0].localeCompare(b[0]));
+    return `<details class="flow-task-evidence"><summary>Mốc hoạt động đã ghi nhận · ${events.length}</summary><div>${events.map(([d,label])=>`<p><b>${esc(dmy(d))}</b> · ${esc(label)}</p>`).join('')||'<p>Chưa có dữ liệu.</p>'}<p class="muted sm">Chỉ các mốc đã lưu; chưa phải lịch sử đầy đủ của mọi lần thay đổi trạng thái hoặc deadline.</p></div></details>`;
+  }
   function taskLocation(b){
     const t=today(), {start,end}=weekRange(weekKey(t)), tomorrow=addDays(t,1);
     if(b.archived)return 'Lưu trữ';
@@ -810,14 +830,89 @@
     $('#flow-calendar-grid').ondragover=e=>{if(localEdit&&e.target.closest('[data-cal-date]'))e.preventDefault();};
     $('#flow-calendar-grid').ondrop=async e=>{e.preventDefault();const cell=e.target.closest('[data-cal-date]'),id=e.dataTransfer.getData('text/plain');if(!localEdit||!cell||!tasks().some(b=>b.id===id))return;if(backlogBusy||backlogDraft.size){toast('Lưu bản nháp trước');return;}if(!confirm('Đổi deadline sang '+dmy(cell.dataset.calDate)+'?'))return;backlogBusy=true;try{await commitTasks([{id,deadline:cell.dataset.calDate}]);draw();toast('Đã đổi deadline');}catch(err){toast(err.message);}finally{backlogBusy=false;}};draw();
   }
+  // Analytics and warnings use recorded task dates, never fabricate missing history.
+  function validFlowDate(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&ymd(parse(d))===d;}
+  function knownWorkDates(b,cutoff){
+    return [...new Set([...(Array.isArray(b.workDates)?b.workDates:[]),b.lastWorked,b.status==='done'?b.resolved:''].filter(d=>validFlowDate(d)&&d<=cutoff))].sort();
+  }
+  function alertGroups(tasks,t){
+    const active=(tasks||[]).filter(b=>!b.archived&&b.status==='open'&&validFlowDate(b.firstSeen)&&b.firstSeen<=t);
+    const last=b=>knownWorkDates(b,t).at(-1)||'';
+    return {late:active.filter(b=>b.deadline&&b.deadline<t),due:active.filter(b=>b.deadline===t),soon:active.filter(b=>b.deadline>t&&b.deadline<=addDays(t,7)),unset:active.filter(b=>!b.deadline),
+      stale:active.filter(b=>last(b)&&daysBetween(last(b),t)>=3),unknown:active.filter(b=>!last(b)&&daysBetween(b.firstSeen,t)>=3),blocked:active.filter(b=>b.phase==='blocked')};
+  }
+  function flowPeriod(kind,anchor,now){
+    const d=parse(anchor),y=d.getFullYear(),m=d.getMonth();
+    let start,end,previousStart;
+    if(kind==='week'){start=weekRange(weekKey(anchor)).start;end=addDays(start,6);previousStart=addDays(start,-7);}
+    else {const step=kind==='year'?12:kind==='quarter'?3:1,month=kind==='year'?0:kind==='quarter'?Math.floor(m/3)*3:m;
+      start=ymd(new Date(y,month,1));end=ymd(new Date(y,month+step,0));previousStart=ymd(new Date(y,month-step,1));}
+    const cutoff=end>now?now:end;
+    const prevEnd=addDays(start,-1),prevCutoff=addDays(previousStart,Math.max(0,daysBetween(start,cutoff)));
+    return {start,end,cutoff,previousStart,previousCutoff:prevCutoff>prevEnd?prevEnd:prevCutoff};
+  }
+  function flowPeriodStats(tasks,start,end){
+    const all=(tasks||[]).filter(b=>!b.archived&&validFlowDate(b.firstSeen)&&b.firstSeen<=end);
+    const completed=b=>b.status==='done'&&validFlowDate(b.resolved)&&b.resolved<=end;
+    const opened=all.filter(b=>b.firstSeen>=start),done=all.filter(b=>completed(b)&&b.resolved>=start);
+    const open=all.filter(b=>!completed(b)),late=open.filter(b=>validFlowDate(b.deadline)&&b.deadline<end);
+    const withDeadline=done.filter(b=>validFlowDate(b.deadline)),ontime=withDeadline.filter(b=>b.resolved<=b.deadline);
+    return {opened,done,open,late,withDeadline,ontime};
+  }
+  function flowReadRows(list,t){
+    return list.length?list.map(b=>{
+      const last=knownWorkDates(b,t).at(-1);
+      return `<a class="flow-evidence-row" href="#/backlog?task=${encodeURIComponent(b.id)}"><div><b>${esc(MD.plain(b.text))}</b><small>${esc(pName(b.project||'')||'Chưa gán dự án')}</small></div><div><small>Phát sinh: ${esc(dmy(b.firstSeen))}</small><small>Deadline: ${b.deadline?esc(dmy(b.deadline)):'Chưa đặt'}</small><small>Làm gần nhất: ${last?esc(dmy(last)):'Chưa có nhật ký'}${b.status==='done'&&b.resolved&&b.resolved<=t?' · Xong '+esc(dmy(b.resolved)):''}</small></div><span aria-hidden="true">↗</span></a>`;
+    }).join(''):empty('Không có công việc trong nhóm này.');
+  }
+  function flowReadHeading(title,sub){return pageHead(title,sub);}
   function flowAnalyticsPage(){
-    setActive('analytics');const tasks=WJ.backlog.filter(b=>!b.archived),done=tasks.filter(b=>b.status==='done'),sessions=personalArray('flow-focus-history-v1').filter(x=>x.kind!=='break'),dates=Array.from({length:14},(_,i)=>addDays(today(),i-13)),series=dates.map(d=>({d,n:done.filter(b=>b.resolved===d).length,m:Math.round(sessions.filter(x=>x.date===d).reduce((a,x)=>a+(Number(x.seconds)||0),0)/60)})),max=Math.max(1,...series.map(x=>x.n)),maxM=Math.max(1,...series.map(x=>x.m));
-    const chart=(key,m)=>'<div class="flow-analytics-chart">'+series.map(x=>'<div><b>'+x[key]+'</b><i style="height:'+(x[key]/m*100)+'%"></i><small>'+dm(x.d)+'</small></div>').join('')+'</div>';
-    view(personalHead('記録 · PERSONAL ANALYTICS','Thống kê cá nhân','Dữ liệu công việc hiện có và thời gian Focus đã lưu trên thiết bị này.','changelog')+'<div class="flow-feature-grid">'+[['Đã hoàn thành',done.length],['Tỷ lệ hiện tại',tasks.length?Math.round(done.length/tasks.length*100)+'%':'0%'],['Focus đã lưu',Math.round(sessions.reduce((a,x)=>a+(Number(x.seconds)||0),0)/60)+' phút']].map(([l,v])=>'<section class="card flow-score"><small>'+l+'</small><strong>'+v+'</strong></section>').join('')+'</div><section class="card flow-personal-card"><h2>Hoàn thành · 14 ngày</h2>'+chart('n',max)+'</section><section class="card flow-personal-card"><h2>Focus · phút / ngày</h2>'+chart('m',maxM)+'</section><p class="muted sm">Không tính phiên nghỉ; thống kê task phản ánh trạng thái hiện tại, không phải nhật ký bất biến.</p>');
+    setActive('analytics');
+    const query=new URLSearchParams(location.hash.split('?')[1]||''),now=today();
+    const kind=['week','month','quarter','year'].includes(query.get('period'))?query.get('period'):'month';
+    const anchor=validFlowDate(query.get('date'))&&query.get('date')<=now?query.get('date'):now;
+    const project=query.get('project')||'',metric=query.get('metric')||'',period=flowPeriod(kind,anchor,now);
+    const {start,cutoff,previousStart,previousCutoff}=period;
+    const tasks=WJ.backlog.filter(b=>!project||(project==='unassigned'?!b.project:b.project===project));
+    const stats=flowPeriodStats(tasks,start,cutoff),prev=flowPeriodStats(tasks,previousStart,previousCutoff);
+    const labels={opened:'Phát sinh trong kỳ',done:'Hoàn thành trong kỳ',open:'Còn mở tại ngày chốt',late:'Quá hạn tại ngày chốt',ontime:'Hoàn thành đúng hạn'};
+    const href=(m='',p=project,day='')=>'#/analytics?period='+kind+'&date='+encodeURIComponent(anchor)+'&project='+encodeURIComponent(p)+(m?'&metric='+encodeURIComponent(m):'')+(day?'&bucket='+encodeURIComponent(day):'');
+    const bucket=query.get('bucket')||'';
+    const buckets=[];let cursor=start;
+    while(cursor<=cutoff){
+      const end=kind==='year'?ymd(new Date(parse(cursor).getFullYear(),parse(cursor).getMonth()+1,0)):kind==='quarter'?addDays(cursor,6):cursor;
+      const stop=end>cutoff?cutoff:end;
+      buckets.push({start:cursor,end:stop,list:stats.done.filter(b=>b.resolved>=cursor&&b.resolved<=stop)});cursor=addDays(stop,1);
+    }
+    const max=Math.max(1,...buckets.map(x=>x.list.length));
+    const chosenBucket=buckets.find(x=>x.start===bucket);
+    const selection=Object.hasOwn(labels,metric)?(metric==='done'&&chosenBucket?chosenBucket.list:stats[metric]):null;
+    const card=(k)=>`<a class="card flow-report-kpi" href="${esc(href(k))}" ${metric===k&&!chosenBucket?'aria-current="true"':''}><small>${labels[k]}</small><strong>${stats[k].length}</strong><span>${['opened','done'].includes(k)?'Kỳ trước: '+prev[k].length+' · ':''}Xem công việc ↗</span></a>`;
+    const opts=(options,selected)=>options.map(([k,v])=>`<option value="${esc(k)}" ${k===selected?'selected':''}>${esc(v)}</option>`).join('');
+    const projects=[...WJ.projects.map(p=>[p.id,p.title]),['unassigned','Chưa gán dự án']];
+    const rows=(project?projects.filter(([id])=>id===project):projects).map(([id,label])=>{const x=flowPeriodStats(WJ.backlog.filter(b=>id==='unassigned'?!b.project:b.project===id),start,cutoff);return `<tr><th><a href="${esc(href('',id))}">${esc(label)}</a></th>${['opened','done','open','late'].map(k=>`<td><a href="${esc(href(k,id))}">${x[k].length}</a></td>`).join('')}</tr>`;}).join('');
+    const focus=personalArray('flow-focus-history-v1').filter(x=>x.kind!=='break'&&x.date>=start&&x.date<=cutoff);
+    view(flowReadHeading('Hiệu suất & báo cáo kỳ','Thống kê từ công việc đã lưu; bấm vào số hoặc cột để xem danh sách gốc.')+
+      `<section class="card flow-report-filter"><label class="fld">Kỳ báo cáo<select id="flow-period">${opts([['week','Tuần'],['month','Tháng'],['quarter','Quý'],['year','Năm']],kind)}</select></label><label class="fld">Ngày thuộc kỳ<input id="flow-period-date" type="date" max="${now}" value="${anchor}"></label><label class="fld">Dự án<select id="flow-period-project">${opts([['','Tất cả dự án'],...projects],project)}</select></label><button class="btn" id="flow-period-now">Kỳ hiện tại</button></section>
+      <p class="muted sm">Kỳ: <b>${dmy(start)} – ${dmy(cutoff)}</b> · So sánh: ${dmy(previousStart)} – ${dmy(previousCutoff)} (cùng số ngày nếu có).</p>
+      <div class="flow-report-kpis">${['opened','done','open','late','ontime'].map(card).join('')}</div>
+      ${selection!==null?`<section class="card flow-evidence-panel" id="flow-period-drill"><div class="wj-section-head"><h2>${labels[metric]}${metric==='done'&&chosenBucket?' · '+dmy(chosenBucket.start)+' – '+dmy(chosenBucket.end):''} · ${selection.length}</h2><a class="btn" href="${esc(href())}">Bỏ lọc</a></div>${flowReadRows(selection,cutoff)}</section>`:''}
+      <section class="card flow-report-chart"><h2>Hoàn thành theo ${kind==='year'?'tháng':kind==='quarter'?'nhóm 7 ngày':'ngày'}</h2><div class="flow-report-bars">${buckets.map(x=>`<a href="${esc(href('done',project,x.start))}" aria-label="${esc(dmy(x.start)+' đến '+dmy(x.end)+': '+x.list.length+' công việc hoàn thành')}" ${chosenBucket?.start===x.start?'aria-current="true"':''}><b>${x.list.length}</b><span><i style="height:${100*x.list.length/max}%"></i></span><small>${esc(kind==='year'?x.start.slice(5,7)+'/'+x.start.slice(0,4):dm(x.start))}</small></a>`).join('')}</div></section>
+      <section class="card"><h2>Theo dự án</h2><div class="flow-report-table"><table><thead><tr><th>Dự án</th><th>Phát sinh</th><th>Hoàn thành</th><th>Còn mở</th><th>Quá hạn</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+      <section class="card"><h2>Chất lượng hoàn thành</h2><p><b>${stats.withDeadline.length?Math.round(100*stats.ontime.length/stats.withDeadline.length)+'%':'Chưa đủ dữ liệu'}</b> đúng hạn trong ${stats.withDeadline.length} việc hoàn thành có deadline. ${stats.done.length-stats.withDeadline.length} việc hoàn thành không có deadline.</p><p>Focus ghi nhận trên thiết bị này: ${Math.round(focus.reduce((n,x)=>n+(Number(x.seconds)||0),0)/60)} phút (tất cả dự án).</p></section>
+      <p class="muted sm">Số liệu dựa trên ngày phát sinh và ngày hoàn thành hiện lưu. Việc đã mở lại, lịch sử deadline đã sửa và việc lưu trữ không được khôi phục chính xác từ snapshot hiện có. Không coi thiếu dữ liệu là không có hoạt động. Kỳ này là thống kê động, không phải bản báo cáo chốt sổ.</p>`);
+    const change=()=>navigate('#/analytics?period='+encodeURIComponent($('#flow-period').value)+'&date='+encodeURIComponent($('#flow-period-date').value||now)+'&project='+encodeURIComponent($('#flow-period-project').value));
+    ['flow-period','flow-period-date','flow-period-project'].forEach(id=>$('#'+id).addEventListener('change',change));
+    $('#flow-period-now').onclick=()=>navigate('#/analytics?period='+kind+'&date='+now+'&project='+encodeURIComponent(project));
+    const drill=$('#flow-period-drill');if(drill)requestAnimationFrame(()=>{if(drill.isConnected)drill.scrollIntoView({block:'start'});});
   }
   function flowAlertsPage(){
-    setActive('alerts');const open=WJ.backlog.filter(b=>!b.archived&&b.status==='open'),groups=[['Quá hạn',open.filter(b=>b.deadline&&b.deadline<today())],['Hôm nay',open.filter(b=>b.deadline===today())],['7 ngày tới',open.filter(b=>b.deadline>today()&&b.deadline<=addDays(today(),7))],['Chưa đặt hạn',open.filter(b=>!b.deadline)]];
-    view(personalHead('知らせ · MESSAGE LANTERN','Thông báo','Danh sách cần chú ý, cập nhật từ dữ liệu công việc.','dashboard')+groups.map(([l,a])=>'<section class="card flow-personal-card"><h2>'+l+' · '+a.length+'</h2>'+ (a.map(b=>'<a class="flow-alert-row" href="#/backlog?task='+encodeURIComponent(b.id)+'"><b>'+esc(b.text)+'</b><small>'+esc(b.deadline||'Chưa đặt hạn')+' ↗</small></a>').join('')||'<p class="muted">Không có việc.</p>')+'</section>').join(''));
+    setActive('alerts');const t=today(),groups=alertGroups(WJ.backlog,t);
+    const labels={late:'Quá hạn',due:'Đến hạn hôm nay',soon:'Đến hạn trong 7 ngày tới',unset:'Chưa đặt deadline',stale:'Nhật ký làm việc cách đây ít nhất 3 ngày',unknown:'Tồn ít nhất 3 ngày, chưa có nhật ký làm việc',blocked:'Bị chặn'};
+    const params=new URLSearchParams(location.hash.split('?')[1]||''),key=params.get('group')||'late';
+    const selected=Object.hasOwn(labels,key)?key:'late';
+    view(flowReadHeading('Cảnh báo công việc','Rà soát các công việc cần chú ý · '+dmy(t))+
+      `<div class="flow-report-kpis">${Object.entries(labels).map(([k,label])=>`<a class="card flow-report-kpi" href="#/alerts?group=${k}" ${k===selected?'aria-current="true"':''}><small>${label}</small><strong>${groups[k].length}</strong><span>Xem công việc ↗</span></a>`).join('')}</div><section class="card flow-evidence-panel"><h2>${labels[selected]} · ${groups[selected].length}</h2>${flowReadRows(groups[selected],t)}</section><p class="muted sm">Các nhóm cảnh báo có thể trùng nhau, không cộng thành tổng. Chưa có nhật ký không có nghĩa là chưa làm. Ngưỡng 3 ngày tính theo ngày lịch. Cảnh báo cập nhật khi mở trang; không tự gửi email.</p>`);
   }
   function flowSettingsPage(){
     setActive('settings');const keys=['flow-quick-notes-v1','flow-focus-history-v1','flow-focus-active-v2','flow-focus-note-v1','wj-theme','neo-motion','flow-season'];
@@ -1010,7 +1105,7 @@
         $('#bl-list').innerHTML=bulkBar(list)+'<div class="wj-kanban">'+Object.entries(PHASE).map(([k,label])=>`<section class="card wj-kanban-col" data-column="${k}"><h3>${label} · ${list.filter(b=>ph(b)===k).length}</h3>${list.filter(b=>ph(b)===k).map(b=>`<div class="wj-kanban-task" draggable="${localEdit?'true':'false'}" data-drag="${esc(b.id)}">${pick(b)}<a href="#/backlog?task=${esc(b.id)}"><b>${esc(b.text)}</b></a><small>${esc(pName(b.project||'')||'Chưa gán dự án')}${b.deadline?' · '+esc(dmy(b.deadline)):''}</small>${localEdit?`<select aria-label="Đổi trạng thái" data-move="${esc(b.id)}">${opt(Object.entries(PHASE),k)}</select>`:''}</div>`).join('')}</section>`).join('')+'</div>';
         updateBar();return;
       }
-      $('#bl-list').innerHTML=`<p class="muted sm">${list.length} công việc${backlogDraft.size?' · Bản xem trước gồm thay đổi chưa lưu':''}</p>`+bulkBar(list)+(list.length?list.map(b=>`<section class="card wk-card" data-priority="${esc(b.priority||'normal')}">${pick(b)}<div class="wk-meta"><span>${esc(PHASE[ph(b)])}</span><span>${esc(pName(b.project||'')||'Chưa gán dự án')}</span><span>${b.firstSeen<start?'Chuyển tiếp':inWeek(b)?'Trong tuần':'Tuần sau'}</span><span>${b.deadline?'Hạn '+esc(dmy(b.deadline)):'Chưa đặt hạn'}</span><span>Ưu tiên: ${esc(({high:'Cao',normal:'Bình thường',low:'Thấp'})[b.priority||'normal']||'Bình thường')}</span></div><h3>${esc(b.text||'Công việc mới')}</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill">${esc(taskLocation(b))}</span>${localEdit&&!b.archived&&!b.create?`<label class="btn"><input type="checkbox" data-quick-finish="${esc(b.id)}" ${ph(b)==='done'?'checked':''}> Đã hoàn thành</label>`:''}</div>${taskLinks(b)}${taskRef(b)}${b.details?`<p class="wk-desc">${esc(b.details)}</p>`:''}${localEdit?`<details ${task===b.id||backlogDraft.has(b.id)?'open':''}><summary>Chỉnh sửa công việc / cập nhật tiến độ</summary>`+(localEdit?`<article class="card wj-bl-task ${backlogDraft.has(b.id)?'wj-bl-dirty':''}" data-task="${esc(b.id)}"><div class="wj-bl-title"><div><span class="wj-bl-phase">${esc(PHASE[ph(b)])}</span><small class="muted"> · Từ ${esc(dmy(b.firstSeen))}${b.firstSeen<start?' · Chuyển tiếp':''}</small></div><button class="btn ghost" data-archive>${b.archived?'Khôi phục':'Lưu trữ'}</button></div><label class="vjb-field">Nội dung<textarea rows="2" data-key="text" maxlength="4000">${esc(b.text)}</textarea></label>${taskFields(b)}<div class="wj-bl-fields"><label class="vjb-field">Trạng thái<select data-key="phase">${opt(Object.entries(PHASE),ph(b))}</select></label><label class="vjb-field">Ưu tiên<select data-key="priority">${opt([['high','Cao'],['normal','Bình thường'],['low','Thấp']],b.priority||'normal')}</select></label><label class="vjb-field">Hạn hoàn thành<input type="date" data-key="deadline" value="${esc(b.deadline||'')}"></label><label class="vjb-field">Dự án<select data-key="project">${opt(projects(),b.project||'')}</select></label></div><details ${b.note?'open':''}><summary>Ghi chú tiến độ</summary><textarea data-key="note" rows="3" maxlength="8000" placeholder="Đã xử lý đến đâu, cần làm gì tiếp?">${esc(b.note||'')}</textarea></details><div class="wj-bl-bottom"><label><input type="checkbox" data-done ${ph(b)==='done'?'checked':''}> Đã xong</label>${b.source?`<a href="#/daily/${esc(b.source)}">Báo cáo gốc</a>`:'<small class="muted">Công việc nhập tay</small>'}</div></article>`:backlogRow(b))+'</details>':b.note?`<p class="wk-desc">${esc(b.note)}</p>`:'<small class="muted">Bản chỉ xem</small>'}</section>`).join(''):empty('Không có công việc phù hợp.'));updateBar();
+      $('#bl-list').innerHTML=`<p class="muted sm">${list.length} công việc${backlogDraft.size?' · Bản xem trước gồm thay đổi chưa lưu':''}</p>`+bulkBar(list)+(list.length?list.map(b=>`<section class="card wk-card" data-priority="${esc(b.priority||'normal')}">${pick(b)}<div class="wk-meta"><span>${esc(PHASE[ph(b)])}</span><span>${esc(pName(b.project||'')||'Chưa gán dự án')}</span><span>${b.firstSeen<start?'Chuyển tiếp':inWeek(b)?'Trong tuần':'Tuần sau'}</span><span>${b.deadline?'Hạn '+esc(dmy(b.deadline)):'Chưa đặt hạn'}</span><span>Ưu tiên: ${esc(({high:'Cao',normal:'Bình thường',low:'Thấp'})[b.priority||'normal']||'Bình thường')}</span></div><h3>${esc(b.text||'Công việc mới')}</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill">${esc(taskLocation(b))}</span>${localEdit&&!b.archived&&!b.create?`<label class="btn"><input type="checkbox" data-quick-finish="${esc(b.id)}" ${ph(b)==='done'?'checked':''}> Đã hoàn thành</label>`:''}</div>${taskLinks(b)}${taskRef(b)}${task===b.id?taskEvidence(b):''}${b.details?`<p class="wk-desc">${esc(b.details)}</p>`:''}${localEdit?`<details ${task===b.id||backlogDraft.has(b.id)?'open':''}><summary>Chỉnh sửa công việc / cập nhật tiến độ</summary>`+(localEdit?`<article class="card wj-bl-task ${backlogDraft.has(b.id)?'wj-bl-dirty':''}" data-task="${esc(b.id)}"><div class="wj-bl-title"><div><span class="wj-bl-phase">${esc(PHASE[ph(b)])}</span><small class="muted"> · Từ ${esc(dmy(b.firstSeen))}${b.firstSeen<start?' · Chuyển tiếp':''}</small></div><button class="btn ghost" data-archive>${b.archived?'Khôi phục':'Lưu trữ'}</button></div><label class="vjb-field">Nội dung<textarea rows="2" data-key="text" maxlength="4000">${esc(b.text)}</textarea></label>${taskFields(b)}<div class="wj-bl-fields"><label class="vjb-field">Trạng thái<select data-key="phase">${opt(Object.entries(PHASE),ph(b))}</select></label><label class="vjb-field">Ưu tiên<select data-key="priority">${opt([['high','Cao'],['normal','Bình thường'],['low','Thấp']],b.priority||'normal')}</select></label><label class="vjb-field">Hạn hoàn thành<input type="date" data-key="deadline" value="${esc(b.deadline||'')}"></label><label class="vjb-field">Dự án<select data-key="project">${opt(projects(),b.project||'')}</select></label></div><details ${b.note?'open':''}><summary>Ghi chú tiến độ</summary><textarea data-key="note" rows="3" maxlength="8000" placeholder="Đã xử lý đến đâu, cần làm gì tiếp?">${esc(b.note||'')}</textarea></details><div class="wj-bl-bottom"><label><input type="checkbox" data-done ${ph(b)==='done'?'checked':''}> Đã xong</label>${b.source?`<a href="#/daily/${esc(b.source)}">Báo cáo gốc</a>`:'<small class="muted">Công việc nhập tay</small>'}</div></article>`:backlogRow(b))+'</details>':b.note?`<p class="wk-desc">${esc(b.note)}</p>`:'<small class="muted">Bản chỉ xem</small>'}</section>`).join(''):empty('Không có công việc phù hợp.'));updateBar();
     }
     $('#bl-mode').onclick=()=>{board=!board;if(board){scope='all';task='';}draw();};
     $('#bl-list').ondragstart=e=>{const el=e.target.closest('[data-drag]');if(el&&localEdit)e.dataTransfer.setData('text/plain',el.dataset.drag);};

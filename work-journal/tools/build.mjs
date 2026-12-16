@@ -232,6 +232,13 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     for(const k of ['url','targetText','details','result'])b[k]=typeof v[k]==='string'?v[k]:typeof b[k]==='string'?b[k]:'';
     b.archived=v.archived===true;
     b.updated=v.updated||'';
+    // A task's creation or deadline is not proof that work was performed.
+    // Keep only dated work/finish events from the actual task journal.
+    b.workDates=[...new Set([
+      ...Object.entries(v.journal||{}).filter(([date,event])=>isDate(date)&&['doing','done'].includes(event?.phase)).map(([date])=>date),
+      ...(b.status==='done'&&isDate(b.resolved||'')?[b.resolved]:[])
+    ])].sort();
+    b.lastWorked=b.workDates.at(-1)||'';
   }
   const backlog = [...items.values()].filter(b=>!b.archived).map(({ key, ...rest }) => rest)
     .sort((a,b)=>a.firstSeen.localeCompare(b.firstSeen)||a.text.localeCompare(b.text));

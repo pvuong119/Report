@@ -319,7 +319,7 @@
     setActive(kind);
     const all = kind === 'daily' ? daily : weekly;
     const isD = kind === 'daily';
-    view(collectionHero(isD?'Báo cáo ngày':'Báo cáo tuần',isD?'Theo dõi kết quả và nội dung công việc từng ngày.':'Tổng hợp kết quả, tiến độ và kế hoạch theo tuần.','NHẬT KÝ CÔNG VIỆC',isD?'daily':'weekly', [['Báo cáo',all.length],['Dự án liên quan',new Set(all.flatMap(r=>r.projects||[])).size]],localEdit?'<a class="btn wj-collection-action" href="#/editor?kind='+kind+'">＋ Soạn báo cáo</a>':'')+(isD?dailyCarryPanel(today()):'')+'<div id="fb"></div><div id="res" class="wj-report-collection"></div>');
+    view(collectionHero(isD?'Báo cáo ngày':'Báo cáo tuần',isD?'Theo dõi kết quả và nội dung công việc từng ngày.':'Tổng hợp kết quả, tiến độ và kế hoạch theo tuần.','NHẬT KÝ CÔNG VIỆC',isD?'daily':'weekly', [['Báo cáo',all.length],['Dự án liên quan',new Set(all.flatMap(r=>r.projects||[])).size]],localEdit?'<a class="btn wj-collection-action" href="#/editor?kind='+kind+'">＋ Soạn báo cáo</a>':'')+'<div id="fb"></div><div id="res" class="wj-report-collection"></div>'+(isD?dailyCarryPanel(today()):''));
     const f = F[kind];
     const draw = () => {
       const ts = terms(f.q);

@@ -333,7 +333,7 @@
     setActive(kind);
     const all = kind === 'daily' ? daily : weekly;
     const isD = kind === 'daily';
-    view(collectionHero(isD?'Báo cáo ngày':'Báo cáo tuần',isD?'Theo dõi kết quả và nội dung công việc từng ngày.':'Tổng hợp kết quả, tiến độ và kế hoạch theo tuần.','NHẬT KÝ CÔNG VIỆC',isD?'daily':'weekly', [['Báo cáo',all.length],['Dự án liên quan',new Set(all.flatMap(r=>r.projects||[])).size]],localEdit?'<a class="btn wj-collection-action" href="#/editor?kind='+kind+'">＋ Soạn báo cáo</a>':'')+(isD?dailyDatePicker():'')+'<div id="fb"></div><div id="res" class="wj-report-collection"></div>'+(isD?dailyCarryPanel(today()):''));
+    view((isD?dailyDatePicker():'')+collectionHero(isD?'Báo cáo ngày':'Báo cáo tuần',isD?'Theo dõi kết quả và nội dung công việc từng ngày.':'Tổng hợp kết quả, tiến độ và kế hoạch theo tuần.','NHẬT KÝ CÔNG VIỆC',isD?'daily':'weekly', [['Báo cáo',all.length],['Dự án liên quan',new Set(all.flatMap(r=>r.projects||[])).size]],localEdit?'<a class="btn wj-collection-action" href="#/editor?kind='+kind+'">＋ Soạn báo cáo</a>':'')+'<div id="fb"></div><div id="res" class="wj-report-collection"></div>'+(isD?dailyCarryPanel(today()):''));
     if(isD)bindDailyDatePicker();
     const f = F[kind];
     const draw = () => {
@@ -825,7 +825,7 @@
     const dest=destinations[page];
     if(dest){const link=document.createElement('a');link.className='world-portal';link.href='#/'+(dest[0]==='dashboard'?'':dest[0]);link.textContent=dest[1]+' ↗';panel.append(link);}
     if(hero){hero.classList.add('quest-expanded');hero.dataset.scene=page;const progress=hero.querySelector('.neo-hero-progress,.wj-collection-stats');hero.insertBefore(panel,progress||null);}
-    else {const strip=document.createElement('section');strip.className='quest-chapter no-print';strip.dataset.scene=page;strip.innerHTML='<div class="quest-chapter-copy"><small>'+scene[1]+' · '+scene[0]+'</small><h2>'+scene[2]+'</h2><a class="btn" href="#/today">Về nhiệm vụ hôm nay ↗</a></div>';strip.append(panel);el.prepend(strip);}
+    else {if(page==='daily'&&el.querySelector('#wj-daily-date'))return;const strip=document.createElement('section');strip.className='quest-chapter no-print';strip.dataset.scene=page;strip.innerHTML='<div class="quest-chapter-copy"><small>'+scene[1]+' · '+scene[0]+'</small><h2>'+scene[2]+'</h2><a class="btn" href="#/today">Về nhiệm vụ hôm nay ↗</a></div>';strip.append(panel);el.prepend(strip);}
   }
   function questCompanion(done, total){
     const mood=total>0&&done===total?'victory':done>0?'happy':'ready';

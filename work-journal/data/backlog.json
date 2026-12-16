@@ -603,8 +603,8 @@
     "status": "done",
     "resolved": "2026-12-16",
     "text": "TGD: Sửa 6 Missing Meta Descriptions theo SEMrush",
-    "details": "Tối ưu meta description cho 6 URL được chọn trong báo cáo audit; không ưu tiên trang Cart.",
-    "result": "6/6 PASS theo kiểm tra sau chỉnh sửa; chưa recrawl SEMrush.",
+    "details": "Tối ưu 4 trang SEMrush và 2 trang bổ sung; /, /blogs/news, /blogs/contractor-resources, /pages/trade-program, /collections, /collections/all. Cập nhật theme.liquid cho Contractor Resources và Collections All; không ưu tiên Cart.",
+    "result": "6/6 PASS; HTTP 200, mỗi trang 1 meta description, độ dài lần lượt 168/140/148/151/149/146. Chưa recrawl. Báo cáo HTML: work-journal/reports/tgd-technical-audit-2026-12-16.html",
     "url": "https://admin.shopify.com/"
   },
   {
@@ -614,8 +614,8 @@
     "status": "done",
     "resolved": "2026-12-16",
     "text": "TGD: Sửa 5 Links With No Anchor Text theo SEMrush",
-    "details": "Rà soát và chỉnh anchor text; kiểm tra liên kết Aluminum Doors và Door Swing Direction Guide.",
-    "result": "5/5 PASS theo kiểm tra sau chỉnh sửa; chưa recrawl SEMrush. Chưa xác nhận đầy đủ cả 8 lựa chọn Door Swing.",
+    "details": "Sửa liên kết Door Swing Direction Guide và 4 liên kết Privacy Policy: Texas Glass Door (2), SMS Terms and Conditions, Shopify Privacy Policy.",
+    "result": "5/5 PASS theo kiểm tra sau sửa; chưa xác nhận đủ 8 lựa chọn Door Swing. Báo cáo HTML: work-journal/reports/tgd-technical-audit-2026-12-16.html",
     "url": "https://texasglassdoor.com/"
   },
   {
@@ -626,7 +626,7 @@
     "resolved": "2026-12-16",
     "text": "TGD: Sửa 2 SEO Title quá dài theo SEMrush",
     "details": "Rút ngắn SEO Page title của Door Swing Direction Guide và Single-Pane Tempered Glass trên Shopify; giữ nguyên URL handle, H1 và meta description.",
-    "result": "2/2 đã chỉnh sửa và lưu theo xác nhận người dùng; chưa recrawl SEMrush.",
+    "result": "2/2 đã sửa theo xác nhận: Door Swing Direction Guide | Texas Glass Door; Single-Pane Tempered Glass | Texas Glass Door. Chưa recrawl. Báo cáo HTML: work-journal/reports/tgd-technical-audit-2026-12-16.html",
     "url": "https://texasglassdoor.com/products/tempered-glass"
   },
   {
@@ -637,7 +637,7 @@
     "resolved": "2026-12-16",
     "text": "TGD: Đánh giá cảnh báo Robots.txt và Low Text-HTML Ratio trong SEMrush",
     "details": "Đánh giá hai nhóm cảnh báo trong báo cáo hiện có: Robots.txt (86) và Low Text-HTML Ratio (86).",
-    "result": "Tạm không can thiệp robots.txt hoặc code theme; đã đánh giá, không ghi nhận là lỗi đã sửa.",
+    "result": "86 blocked internal resources là checkout preload Shopify; 86 Low Text-HTML Ratio tạm bỏ qua. Đánh giá hoàn thành, không tính là lỗi đã sửa. Báo cáo HTML: work-journal/reports/tgd-technical-audit-2026-12-16.html",
     "url": "https://texasglassdoor.com/robots.txt"
   },
   {
@@ -647,7 +647,19 @@
     "priority": "normal",
     "text": "TGD: Rerun SEMrush Site Audit để xác minh các chỉnh sửa ngày 15–16/12",
     "details": "Xác minh lại 29 Broken internal images (15/12), 6 Missing Meta Descriptions, 5 Links With No Anchor Text và 2 Long Title Tags (16/12). Tổng lũy kế 42 mục đã chỉnh sửa; riêng 16/12 là 13.",
-    "result": "BLOCKED: SEMrush yêu cầu nâng cấp gói/hết quota; chưa thể recrawl. Không đánh dấu hoàn thành hoặc cập nhật Site Health khi chưa có dữ liệu mới.",
-    "url": "https://www.semrush.com/"
+    "result": "BLOCKED: SEMrush yêu cầu nâng cấp/hết quota; chỉ chờ xác minh độc lập, không phải công việc sửa SEO đang làm. Site Health gần nhất 91%; không có điểm mới.",
+    "url": "https://www.semrush.com/",
+    "planned": true
+  },
+  {
+    "text": "TGD: Sửa liên kết Aluminum Doors trên 3 template Service Areas",
+    "project": "texas-glass-door",
+    "date": "2026-12-16",
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-16",
+    "details": "Thay aluminum-swing-door bằng aluminum-doors tại 3 section tgd-service-state/region/city.liquid.",
+    "result": "PASS trên Texas, Dallas–Fort Worth, Allen: OldLinks=0, NewLinks=3 mỗi trang; Explore more PASS. Không cộng trùng vào tổng 13 mục SEO. Báo cáo HTML: work-journal/reports/tgd-technical-audit-2026-12-16.html",
+    "url": "https://texasglassdoor.com/collections/aluminum-doors"
   }
 ]

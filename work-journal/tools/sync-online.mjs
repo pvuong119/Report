@@ -14,7 +14,7 @@ try{
  const fresh=!fs.existsSync(keyfile);
  if(fresh)fs.writeFileSync(keyfile,crypto.randomBytes(32).toString('base64url')+'\n',{mode:0o600,flag:'wx'});
  const password=fs.readFileSync(keyfile,'utf8').trim();
- if(password.length<32)throw Error('Khóa đồng bộ không hợp lệ.');
+ if(!password.length)throw Error('Khóa đồng bộ không được để trống.');
  const {catalog}=build({quiet:true});
  // Do not publish source paths or external local assets.
  const snapshot=JSON.parse(JSON.stringify(catalog));

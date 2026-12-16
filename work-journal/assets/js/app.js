@@ -235,7 +235,7 @@
     $$('#sb [data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
     $$('#sb [data-pn]').forEach(a => a.classList.toggle('on', a.dataset.pn === pid));
   }
-  const view = html => { const el=$('#view');el.onchange=null;el.innerHTML=html;decorateQuestPage(el);el.classList.remove('wj-enter');void el.offsetWidth;el.classList.add('wj-enter'); };
+  const view = html => { const el=$('#view');el.onchange=null;el.ondragstart=null;el.innerHTML=html;decorateQuestPage(el);el.classList.remove('wj-enter');void el.offsetWidth;el.classList.add('wj-enter'); };
   const crumbs = list => `<nav class="crumbs">${list.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join('<i>/</i>')}</nav>`;
 
   // ---------- Trang: Tổng quan ----------
@@ -326,7 +326,7 @@
   }
   function bindDailyDatePicker(){
     const select=$('#wj-daily-date');if(!select)return;
-    select.addEventListener('change',()=>{if(!daily.some(d=>d.id===select.value))return;location.hash='#/daily/'+encodeURIComponent(select.value)+(select.dataset.mode==='html'?'?mode=html':'');});
+    select.addEventListener('change',()=>{if(!daily.some(d=>d.id===select.value))return;navigate('#/daily/'+encodeURIComponent(select.value)+(select.dataset.mode==='html'?'?mode=html':''));});
   }
 
   function reportList(kind) {
@@ -1081,10 +1081,22 @@
 
   // ---------- Router ----------
   let lastRoute='';
-  function route() {
-    if(backlogBusy&&lastRoute&&location.hash!==lastRoute){location.hash=lastRoute;return;}
-    if(backlogDraft.size&&lastRoute.startsWith('#/backlog')&&!location.hash.startsWith('#/backlog')){if(!confirm('Quản lý công việc còn thay đổi chưa lưu. Rời trang? Bản nháp được giữ trên trình duyệt này.')){location.hash=lastRoute;return;}}
+  let renderedRoute=null;
+  function navigate(hash){
+    if(typeof hash!=='string'||!hash.startsWith('#/'))return;
+    if(localEdit&&backlogBusy&&lastRoute&&hash!==lastRoute){toast('Đang lưu công việc, chưa thể chuyển trang');return;}
+    if(localEdit&&backlogDraft.size&&lastRoute.startsWith('#/backlog')&&!hash.startsWith('#/backlog')&&!confirm('Quản lý công việc còn thay đổi chưa lưu. Rời trang? Bản nháp được giữ trên trình duyệt này.'))return;
+    if(location.hash!==hash)history.pushState(null,'',hash);
+    // Explicitly render on every menu click; do not depend on a delayed hashchange.
     lastRoute=location.hash;
+    route();
+  }
+  function onLocationChange(){if(renderedRoute!==location.hash)route();}
+  function route() {
+    if(localEdit&&backlogBusy&&lastRoute&&location.hash!==lastRoute){location.hash=lastRoute;return;}
+    if(localEdit&&backlogDraft.size&&lastRoute.startsWith('#/backlog')&&!location.hash.startsWith('#/backlog')){if(!confirm('Quản lý công việc còn thay đổi chưa lưu. Rời trang? Bản nháp được giữ trên trình duyệt này.')){location.hash=lastRoute;return;}}
+    lastRoute=location.hash;
+    renderedRoute=location.hash;
     document.body.classList.remove('wj-html-view');
     setPresentation(false);
     const raw = location.hash.replace(/^#\/?/, '');
@@ -1180,7 +1192,10 @@
       } else if (t.dataset.act === 'copy-md') {
         const item = $('.doc') && $('.doc').__item;
         if (item) copyText(item.body.trim() + '\n', 'Đã sao chép Markdown');
-      } else if (t.matches('a[href^="#/"]') && location.hash === t.getAttribute('href')) route();
+      } else if (t.matches('a[href^="#/"]')) {
+        if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||t.target==='_blank')return;
+        e.preventDefault();navigate(t.getAttribute('href'));
+      }
     });
     let timer;
     $('#q').addEventListener('input', e => {
@@ -1196,7 +1211,8 @@
       if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
       else if (e.key === 'Escape') { if (document.body.classList.contains('vj-presenting')) { setPresentation(false); return; } closeMenu(); if (document.activeElement === $('#q')) $('#q').blur(); }
     });
-    window.addEventListener('hashchange', route);
+    window.addEventListener('hashchange', onLocationChange);
+    window.addEventListener('popstate', onLocationChange);
     window.addEventListener('beforeunload',e=>{if(backlogDraft.size||backlogBusy){e.preventDefault();e.returnValue='';}});
   }
 

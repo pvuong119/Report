@@ -595,5 +595,59 @@
     "details": "Phân tích địa lý North DFW, thu nhập ACS, tăng trưởng dân số, nhà mới và remodeling; phân nhóm khách in-stock, custom và builder; lập ưu tiên, keyword và CTA.",
     "result": "Đã xuất 2 workbook TGD_20_Local_SEO_Cities.xlsx và TGD_20_Local_SEO_Market_Strategy.xlsx trong chat. Anna là mốc tạm; chưa xác minh kho mới, search volume/conversion và chưa triển khai landing page. Tổng hợp tại mục 08 báo cáo HTML.",
     "url": "https://texasglassdoor.com/"
+  },
+  {
+    "project": "texas-glass-door",
+    "date": "2026-12-16",
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-16",
+    "text": "TGD: Sửa 6 Missing Meta Descriptions theo SEMrush",
+    "details": "Tối ưu meta description cho 6 URL được chọn trong báo cáo audit; không ưu tiên trang Cart.",
+    "result": "6/6 PASS theo kiểm tra sau chỉnh sửa; chưa recrawl SEMrush.",
+    "url": "https://admin.shopify.com/"
+  },
+  {
+    "project": "texas-glass-door",
+    "date": "2026-12-16",
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-16",
+    "text": "TGD: Sửa 5 Links With No Anchor Text theo SEMrush",
+    "details": "Rà soát và chỉnh anchor text; kiểm tra liên kết Aluminum Doors và Door Swing Direction Guide.",
+    "result": "5/5 PASS theo kiểm tra sau chỉnh sửa; chưa recrawl SEMrush. Chưa xác nhận đầy đủ cả 8 lựa chọn Door Swing.",
+    "url": "https://texasglassdoor.com/"
+  },
+  {
+    "project": "texas-glass-door",
+    "date": "2026-12-16",
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-16",
+    "text": "TGD: Sửa 2 SEO Title quá dài theo SEMrush",
+    "details": "Rút ngắn SEO Page title của Door Swing Direction Guide và Single-Pane Tempered Glass trên Shopify; giữ nguyên URL handle, H1 và meta description.",
+    "result": "2/2 đã chỉnh sửa và lưu theo xác nhận người dùng; chưa recrawl SEMrush.",
+    "url": "https://texasglassdoor.com/products/tempered-glass"
+  },
+  {
+    "project": "texas-glass-door",
+    "date": "2026-12-16",
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-16",
+    "text": "TGD: Đánh giá cảnh báo Robots.txt và Low Text-HTML Ratio trong SEMrush",
+    "details": "Đánh giá hai nhóm cảnh báo trong báo cáo hiện có: Robots.txt (86) và Low Text-HTML Ratio (86).",
+    "result": "Tạm không can thiệp robots.txt hoặc code theme; đã đánh giá, không ghi nhận là lỗi đã sửa.",
+    "url": "https://texasglassdoor.com/robots.txt"
+  },
+  {
+    "project": "texas-glass-door",
+    "date": "2026-12-16",
+    "private": true,
+    "priority": "normal",
+    "text": "TGD: Rerun SEMrush Site Audit để xác minh các chỉnh sửa ngày 15–16/12",
+    "details": "Xác minh lại 29 Broken internal images (15/12), 6 Missing Meta Descriptions, 5 Links With No Anchor Text và 2 Long Title Tags (16/12). Tổng lũy kế 42 mục đã chỉnh sửa; riêng 16/12 là 13.",
+    "result": "BLOCKED: SEMrush yêu cầu nâng cấp gói/hết quota; chưa thể recrawl. Không đánh dấu hoàn thành hoặc cập nhật Site Health khi chưa có dữ liệu mới.",
+    "url": "https://www.semrush.com/"
   }
 ]

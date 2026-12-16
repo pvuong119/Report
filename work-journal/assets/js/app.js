@@ -316,13 +316,14 @@
     return `<header class="wj-collection-hero wj-collection-${theme}"><div class="wj-collection-art" aria-hidden="true"></div><div class="wj-collection-copy"><span class="wj-collection-kicker">${esc(eyebrow)}</span><h1>${esc(title)}</h1><p>${esc(description)}</p>${action}</div><div class="wj-collection-stats">${stats.map(([label,value])=>`<div><b>${esc(String(value))}</b><small>${esc(label)}</small></div>`).join('')}</div></header>`;
   }
   // Keep date selection visible before the report content, in both reading modes.
+  function latestDaily(){return [...daily].sort((a,b)=>b.date.localeCompare(a.date))[0];}
   function dailyDatePicker(id='',htmlMode=false){
     const dates=[...daily].sort((a,b)=>b.date.localeCompare(a.date));
     if(!dates.length)return '';
     const i=dates.findIndex(d=>d.id===id),current=dates[i],older=dates[i+1],newer=i>0?dates[i-1]:null;
     const url=d=>'#/daily/'+encodeURIComponent(d.id)+(htmlMode?'?mode=html':'');
     const link=(d,label)=>d?`<a class="btn" href="${esc(url(d))}">${esc(label)}</a>`:`<span class="btn" aria-disabled="true" style="opacity:.45;cursor:default">${esc(label)}</span>`;
-    return `<nav class="card no-print" aria-label="Chọn ngày báo cáo" style="margin:0 0 16px;padding:12px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;max-width:100%"><div style="flex:1 1 190px;min-width:0"><small class="muted sm">${current?'ĐANG XEM BÁO CÁO NGÀY':'CHỌN BÁO CÁO NGÀY'}</small><div style="font-weight:700;font-size:18px">${current?esc(wd(current.date)+', '+dmy(current.date)):'Mở báo cáo theo ngày'}</div></div><label class="fld" style="flex:1 1 190px;min-width:0">Chọn ngày<select id="wj-daily-date" aria-label="Chọn ngày báo cáo" data-mode="${htmlMode?'html':'text'}" style="width:100%">${current?'':'<option value="">— Chọn ngày —</option>'}${dates.map(d=>`<option value="${esc(d.id)}" ${d.id===id?'selected':''}>${esc(dmy(d.date))}${d.date===today()?' · Hôm nay':''}</option>`).join('')}</select></label><div style="display:flex;flex-wrap:wrap;gap:6px">${current?link(older,'← Ngày cũ hơn')+link(newer,'Ngày mới hơn →')+'<a class="btn" href="#/daily">Tất cả ngày</a>':link(dates[0],'Mở báo cáo mới nhất →')}</div></nav>`;
+    return `<nav class="card no-print wj-day-picker" aria-label="Chọn ngày báo cáo" style="margin:0 0 16px;padding:12px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;max-width:100%"><div style="flex:1 1 190px;min-width:0"><small class="muted sm">${current?'ĐANG XEM BÁO CÁO NGÀY':'CHỌN BÁO CÁO NGÀY'}</small><div style="font-weight:700;font-size:18px">${current?esc(wd(current.date)+', '+dmy(current.date)):'Mở báo cáo theo ngày'}</div></div><label class="fld" style="flex:1 1 190px;min-width:0">Chọn ngày<select id="wj-daily-date" aria-label="Chọn ngày báo cáo" data-mode="${htmlMode?'html':'text'}" style="width:100%">${current?'':'<option value="">— Chọn ngày —</option>'}${dates.map(d=>`<option value="${esc(d.id)}" ${d.id===id?'selected':''}>${esc(dmy(d.date))}${d.date===today()?' · Hôm nay':''}</option>`).join('')}</select></label><div style="display:flex;flex-wrap:wrap;gap:6px">${current?link(older,'← Ngày cũ hơn')+link(newer,'Ngày mới hơn →')+'<a class="btn" href="#/daily">Ngày mới nhất</a>':link(dates[0],'Mở báo cáo mới nhất →')}</div></nav>`;
   }
   function bindDailyDatePicker(){
     const select=$('#wj-daily-date');if(!select)return;
@@ -361,13 +362,37 @@
     return /<head(?:\s[^>]*)?>/i.test(html)?html.replace(/<head(?:\s[^>]*)?>/i,m=>m+policy):policy+html;
   }
   function dailyFallbackHtml(item,body,overview){
-    return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(item.title)}</title><style>body{font:15px/1.65 system-ui,sans-serif;color:#263246;background:#f0f3f8;margin:0}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:30px}h2{font-size:21px}section,details{background:white;border:1px solid #dbe2ec;padding:16px;border-radius:12px;margin:12px 0}button{padding:9px 14px}a{color:#234b8c}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe2ec;padding:9px;text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere}.wj-day-metrics,.wj-day-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.wj-day-metric{border:1px solid #dbe2ec;padding:12px;border-radius:8px}.wj-day-metric strong{display:block;font-size:25px}.wj-day-track{height:9px;background:#e5e9f1;border-radius:5px;overflow:hidden}.wj-day-track i{display:block;height:100%;background:#577ab5}.wj-day-track i[data-tone=late]{background:#c23b50}.wj-day-track i[data-tone=due]{background:#b47520}.wj-day-barrow{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;align-items:center;margin:8px 0}.wj-day-columns{display:flex;gap:8px}.wj-day-columns>div{flex:1;text-align:center}.wj-day-column{height:80px;display:flex;align-items:end;background:#edf1f7}.wj-day-column i{width:100%;background:#29916d}.wj-day-task{border-bottom:1px solid #dbe2ec;padding:10px 0}.wj-day-task dl{display:flex;flex-wrap:wrap;gap:12px}.wj-day-task dd{margin:0}.wj-day-task dt,.muted{color:#59657a;font-size:12px}.wj-day-badges span{display:inline-block;margin:2px 5px 2px 0;padding:2px 7px;background:#edf1f7;border-radius:5px;font-size:12px}.wj-day-task-title{display:block;font-weight:bold}.wj-day-group summary{cursor:pointer}.wj-day-group summary strong{float:right}.wj-day-group[data-tone=late] summary{color:#a82a40}.wj-day-group[data-tone=done] summary{color:#14754c}.wj-day-note{font-size:12px;color:#59657a}@media print{body{background:white}button,.no-print{display:none}details{break-inside:auto}}</style></head><body><main><header><small>FLOW · DAILY REPORT</small><h1>${esc(item.title)}</h1><button onclick="window.print()">In / lưu PDF</button></header>${overview}<section>${body}</section></main></body></html>`;
+    return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(item.title)}</title><style>body{font:15px/1.65 system-ui,sans-serif;color:#263246;background:#f0f3f8;margin:0}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:clamp(22px,4vw,30px);overflow-wrap:anywhere}h2{font-size:21px;overflow-wrap:anywhere}main,section,details{min-width:0;overflow-wrap:anywhere}details>summary{cursor:pointer;white-space:normal;overflow-wrap:anywhere}.wj-day-content-section>summary{font-weight:650;display:flex;gap:10px;justify-content:space-between}.wj-day-content-section>summary small{color:#59657a;flex:none}.wj-day-content-inner>h2:first-child,.wj-day-content-inner>h1:first-child{margin-top:14px}.wj-day-task-title{overflow-wrap:anywhere;word-break:normal}section,details{background:white;border:1px solid #dbe2ec;padding:16px;border-radius:12px;margin:12px 0}button{padding:9px 14px}a{color:#234b8c}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe2ec;padding:9px;text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere}.wj-day-metrics,.wj-day-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.wj-day-metric{border:1px solid #dbe2ec;padding:12px;border-radius:8px}.wj-day-metric strong{display:block;font-size:25px}.wj-day-track{height:9px;background:#e5e9f1;border-radius:5px;overflow:hidden}.wj-day-track i{display:block;height:100%;background:#577ab5}.wj-day-track i[data-tone=late]{background:#c23b50}.wj-day-track i[data-tone=due]{background:#b47520}.wj-day-barrow{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;align-items:center;margin:8px 0}.wj-day-columns{display:flex;gap:8px}.wj-day-columns>div{flex:1;text-align:center}.wj-day-column{height:80px;display:flex;align-items:end;background:#edf1f7}.wj-day-column i{width:100%;background:#29916d}.wj-day-task{border-bottom:1px solid #dbe2ec;padding:10px 0}.wj-day-task dl{display:flex;flex-wrap:wrap;gap:12px}.wj-day-task dd{margin:0}.wj-day-task dt,.muted{color:#59657a;font-size:12px}.wj-day-badges span{display:inline-block;margin:2px 5px 2px 0;padding:2px 7px;background:#edf1f7;border-radius:5px;font-size:12px}.wj-day-task-title{display:block;font-weight:bold}.wj-day-group summary{cursor:pointer}.wj-day-group summary strong{float:right}.wj-day-group[data-tone=late] summary{color:#a82a40}.wj-day-group[data-tone=done] summary{color:#14754c}.wj-day-note{font-size:12px;color:#59657a}@media print{body{background:white}button,.no-print{display:none}details{break-inside:auto}}</style></head><body><main><header><small>FLOW · DAILY REPORT</small><h1>${esc(item.title)}</h1><button onclick="window.print()">In / lưu PDF</button></header>${overview}<section>${body}</section></main></body></html>`;
+  }
+  // Collapse long Markdown sections without deleting any nodes or changing their IDs.
+  function compactDailyBody(html){
+    const template=document.createElement('template');template.innerHTML=html;
+    const result=document.createElement('div');
+    let heading=null,nodes=[];
+    const flush=()=>{
+      if(!heading){for(const node of nodes)result.append(node);nodes=[];return;}
+      const length=nodes.reduce((n,node)=>n+(node.textContent||'').length,0);
+      const items=nodes.reduce((n,node)=>n+(node.querySelectorAll?node.querySelectorAll('li').length:0),0);
+      const section=document.createElement('details');section.className='wj-day-content-section';section.open=length<=500&&items<=4;
+      const summary=document.createElement('summary');
+      const title=document.createElement('span');title.className='wj-day-section-label';title.textContent=heading.textContent;
+      const count=document.createElement('small');count.textContent=items?items+' mục':(length>500?'Nội dung dài':'Chi tiết');
+      summary.append(title,count);section.append(summary);
+      const body=document.createElement('div');body.className='wj-day-content-inner';
+      body.append(heading,...nodes);section.append(body);result.append(section);heading=null;nodes=[];
+    };
+    for(const node of Array.from(template.content.childNodes)){
+      if(node.nodeType===1&&/^H[12]$/.test(node.tagName)){flush();heading=node;}
+      else nodes.push(node);
+    }
+    flush();return result.innerHTML;
   }
   function docPage(o) {
     const r = MD.render(o.item.body, { dropFirstH1: true });
     const toc = tocHtml(r.toc);
+    if(o.item.type==='daily')r.html=compactDailyBody(r.html);
     const params=new URLSearchParams(location.hash.split('?')[1]||'');
-    const reportRoute=location.hash.split('?')[0];
+    const reportRoute=o.item.type==='daily'?'#/daily/'+encodeURIComponent(o.item.id):location.hash.split('?')[0];
     const safeVisual=p=>typeof p==='string'&&/^assets\/visual\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html$/.test(p);
     const localVisual=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
     const docs=WJ.visualDocuments||{};
@@ -388,7 +413,7 @@
       document.body.classList.add('wj-html-view');
       return;
     }
-    view(`${o.item.type==='daily'?dailyDatePicker(o.item.id):''}<div class="doc-wrap${toc.side ? ' has-toc' : ''}"><article class="doc">
+    view(`${o.item.type==='daily'?dailyDatePicker(o.item.id):''}<div class="doc-wrap${o.item.type==='daily'?' wj-day-document':''}${toc.side ? ' has-toc' : ''}"><article class="doc">
       ${crumbs(o.crumbs)}
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
@@ -477,10 +502,10 @@
       const phase=complete?'done':b.reportPhase, due=b.reportDue||'', label=complete?'Hoàn thành':phase==='historical'?'Còn mở (lịch sử)':PHASE[phase]||'Chưa làm';
       const lastWork=complete?b.resolved:b.reportLastWork;
       const lastRecord=[b.firstSeen,b.lastSeen,String(b.updated||'').slice(0,10)].filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')&&x<=date).sort().at(-1)||'';
-      return `<article class="wj-day-task" data-tone="${esc(complete?'done':due)}"><div class="wj-day-task-main"><div class="wj-day-badges"><span data-tone="${esc(phase)}">${esc(label)}</span>${!complete?`<span data-tone="${esc(due)}">${esc(dueLabels.find(x=>x[0]===due)?.[1]||'')}</span>`:''}${b.priority==='high'?'<span data-tone="high">Ưu tiên cao</span>':''}${!complete&&b.firstSeen<date?'<span>Chuyển tiếp</span>':''}</div><a class="wj-day-task-title" href="#/backlog?task=${encodeURIComponent(b.id)}">${esc(MD.plain(b.text))}</a><small>${esc(b.project?pName(b.project):'Chưa gán dự án')}</small></div><dl><div><dt>Phát sinh</dt><dd>${esc(dmy(b.firstSeen))}</dd></div><div><dt>Deadline</dt><dd>${b.deadline?esc(dmy(b.deadline)):'Chưa đặt hạn'}${!complete&&due==='late'?' · trễ '+daysBetween(b.deadline,date)+' ngày':''}</dd></div><div><dt>Làm gần nhất</dt><dd>${lastWork?esc(dmy(lastWork)):'Chưa có nhật ký'}</dd></div><div><dt>Ghi nhận gần nhất</dt><dd>${lastRecord?esc(dmy(lastRecord)):'—'}</dd></div></dl>${complete&&b.result?`<p class="wj-day-result"><b>Kết quả:</b> ${esc(b.result)}</p>`:''}</article>`;
+      return `<article class="wj-day-task" data-tone="${esc(complete?'done':due)}"><div class="wj-day-task-main"><div class="wj-day-badges"><span data-tone="${esc(phase)}">${esc(label)}</span>${!complete?`<span data-tone="${esc(due)}">${esc(dueLabels.find(x=>x[0]===due)?.[1]||'')}</span>`:''}${b.priority==='high'?'<span data-tone="high">Ưu tiên cao</span>':''}${!complete&&b.firstSeen<date?'<span>Chuyển tiếp</span>':''}</div><a class="wj-day-task-title" href="#/backlog?task=${encodeURIComponent(b.id)}">${esc(MD.plain(b.text))}</a><small>${esc(b.project?pName(b.project):'Chưa gán dự án')}</small></div><dl><div><dt>Phát sinh</dt><dd>${esc(dmy(b.firstSeen))}</dd></div><div><dt>Deadline</dt><dd>${b.deadline?esc(dmy(b.deadline)):'Chưa đặt hạn'}${!complete&&due==='late'?' · trễ '+daysBetween(b.deadline,date)+' ngày':''}</dd></div><div><dt>Làm gần nhất</dt><dd>${lastWork?esc(dmy(lastWork)):'Chưa có nhật ký'}</dd></div><div><dt>Ghi nhận gần nhất</dt><dd>${lastRecord?esc(dmy(lastRecord)):'—'}</dd></div></dl>${complete&&b.result?`<details class="wj-day-result"><summary>Kết quả công việc</summary><p>${esc(b.result)}</p></details>`:''}</article>`;
     };
     const group=(title,list,tone,expand=false,complete=false)=>`<details class="wj-day-group" data-tone="${tone}" ${expand?'open':''}><summary><b>${title}</b><strong>${list.length}</strong></summary><div>${list.length?list.map(b=>row(b,complete)).join(''):empty('Không có công việc.')}</div></details>`;
-    return `<section class="wj-day-board"><div class="wj-section-head"><div><h2>Tình trạng công việc · ${esc(dmy(date))}</h2><p class="muted sm">Tổng hợp từ Backlog, không tạo lại task.</p></div><a class="btn no-print" href="#/backlog">Quản lý công việc</a></div><div class="wj-day-metrics">${card('Hoàn thành ngày này',done.length,'done')}${card('Còn mở',open.length,'todo')}${card('Quá hạn',groups.late.length,'late')}${card('Đến hạn',groups.due.length,'due')}${card('Chuyển tiếp',carry.length,'upcoming')}${card('Mới, còn mở',newOpen.length,'unset')}</div><div class="wj-day-charts">${chart('Trạng thái việc còn mở',phases.filter(x=>historical?x[0]==='historical':x[0]!=='historical').map(([k,l])=>[l,countPhase(k),k]))}${chart('Tình trạng deadline',dueLabels.map(([k,l])=>[l,groups[k].length,k]))}${trend}</div><p class="wj-day-note">Chưa làm và quá hạn là hai trạng thái khác nhau. Việc chưa hoàn thành chỉ quá hạn khi deadline nhỏ hơn ngày chốt. “Làm gần nhất” lấy từ nhật ký đang làm/hoàn thành; “Ghi nhận gần nhất” là lần ghi hoặc cập nhật task, không khẳng định đã làm. ${historical?'Báo cáo cũ suy ra tồn đọng theo ngày phát sinh/hoàn thành; deadline và ưu tiên theo dữ liệu hiện có, không khôi phục được lịch sử từng lần sửa.':''}</p><div class="wj-day-groups">${group('Quá hạn — cần xử lý',groups.late,'late',groups.late.length>0)}${group('Đến hạn ngày này',groups.due,'due',groups.due.length>0)}${group('Chưa đến hạn',groups.upcoming,'upcoming')}${group('Chưa đặt deadline',groups.unset,'unset')}${group('Hoàn thành trong ngày',done,'done',done.length>0,true)}</div></section>`;
+    return `<section class="wj-day-board"><div class="wj-section-head"><div><h2>Tình trạng công việc · ${esc(dmy(date))}</h2><p class="muted sm">Tổng hợp từ Backlog, không tạo lại task.</p></div><a class="btn no-print" href="#/backlog">Quản lý công việc</a></div><div class="wj-day-metrics">${card('Hoàn thành ngày này',done.length,'done')}${card('Còn mở',open.length,'todo')}${card('Quá hạn',groups.late.length,'late')}${card('Đến hạn',groups.due.length,'due')}${card('Chuyển tiếp',carry.length,'upcoming')}${card('Mới, còn mở',newOpen.length,'unset')}</div><div class="wj-day-charts">${chart('Trạng thái việc còn mở',phases.filter(x=>historical?x[0]==='historical':x[0]!=='historical').map(([k,l])=>[l,countPhase(k),k]))}${chart('Tình trạng deadline',dueLabels.map(([k,l])=>[l,groups[k].length,k]))}${trend}</div><p class="wj-day-note">Chưa làm và quá hạn là hai trạng thái khác nhau. Việc chưa hoàn thành chỉ quá hạn khi deadline nhỏ hơn ngày chốt. “Làm gần nhất” lấy từ nhật ký đang làm/hoàn thành; “Ghi nhận gần nhất” là lần ghi hoặc cập nhật task, không khẳng định đã làm. ${historical?'Báo cáo cũ suy ra tồn đọng theo ngày phát sinh/hoàn thành; deadline và ưu tiên theo dữ liệu hiện có, không khôi phục được lịch sử từng lần sửa.':''}</p><div class="wj-day-groups">${group('Quá hạn — cần xử lý',groups.late,'late',false)}${group('Đến hạn ngày này',groups.due,'due',false)}${group('Chưa đến hạn',groups.upcoming,'upcoming')}${group('Chưa đặt deadline',groups.unset,'unset')}${group('Hoàn thành trong ngày',done,'done',false,true)}</div></section>`;
   }
 
   function dailyDoc(id, q) {
@@ -493,7 +518,7 @@
     docPage({
       item: d, q, beforeBody: dailyCarryPanel(cutoff), crumbs: [['#/daily', 'Báo cáo ngày'], ['', dmy(d.date)]],
       meta: `<span>${esc(wd(d.date))}, ${dmy(d.date)}</span><a href="#/weekly/${esc(d.week)}">Tuần ${esc(d.week)}</a>${statusPill(d.status)}${privBadge(d)}<span class="muted">Nhật ký: ${esc(counts(d.counts))}</span>${chips(d.projects)}${tagChips(d.tags)}`,
-      extra: '<section class="review"><h2>Công việc liên kết ngày này</h2>'+ (WJ.backlog.filter(b=>!shownIds.has(b.id)&&(b.source===d.id||b.firstSeen===d.date||b.resolved===d.date||b.deadline===d.date)).map(backlogRow).join('')||empty('Chưa có công việc liên kết.'))+'</section>',
+      extra: '<details class="wj-day-content-section review"><summary>Công việc liên kết ngày này</summary>'+ (WJ.backlog.filter(b=>!shownIds.has(b.id)&&(b.source===d.id||b.firstSeen===d.date||b.resolved===d.date||b.deadline===d.date)).map(backlogRow).join('')||empty('Chưa có công việc liên kết.'))+'</details>',
       // Date navigation is at the top, above content and charts.
     });
   }
@@ -814,7 +839,7 @@
   }
   function decorateQuestPage(el){
     const page=document.body.dataset.neoPage||'dashboard';
-    if(el.querySelector('.wj-html-workspace')||el.querySelector('.quest-hero'))return;
+    if(el.querySelector('.wj-html-workspace')||el.querySelector('.quest-hero')||el.querySelector('.wj-day-document'))return;
     const scenes={dashboard:['旅の拠点','HOME BASE','Tổng quan hành trình'],backlog:['任務','QUEST BOARD','Bảng nhiệm vụ'],daily:['日記','DAILY CHRONICLE','Nhật ký ngày'],weekly:['週間','WEEKLY JOURNEY','Hành trình tuần'],projects:['冒険','ADVENTURE MAP','Hành trình dự án'],kb:['知識','WISDOM LIBRARY','Kho kiến thức'],changelog:['記録','MEMORY TRAIL','Dấu mốc hành trình'],editor:['筆記','INK STUDIO','Soạn báo cáo'],builder:['創作','CREATIVE ATELIER','Xưởng sáng tạo'],search:['探索','DISCOVERY','Khám phá']};
     const scene=scenes[page];if(!scene)return;
     const hero=el.querySelector('.neo-hero,.wj-collection-hero');
@@ -1120,7 +1145,7 @@
         case 'analytics': flowAnalyticsPage(); break;
         case 'alerts': flowAlertsPage(); break;
         case 'settings': flowSettingsPage(); break;
-        case 'daily': seg[1] ? dailyDoc(seg[1], q) : reportList('daily'); break;
+        case 'daily': {const selected=seg[1]||latestDaily()?.id;if(selected)dailyDoc(selected,q);else reportList('daily');break;}
         case 'weekly': seg[1] ? weeklyDoc(seg[1], q) : reportList('weekly'); break;
         case 'projects': seg[1]==='new' ? projectEditor() : seg[1]==='edit'&&seg[2] ? projectEditor(seg[2]) : seg[1] ? projectDoc(seg[1]) : projectList(); break;
         case 'backlog': backlogPage(); break;
@@ -1177,7 +1202,7 @@
       else if (t.dataset.goto !== undefined) {
         e.preventDefault();
         const el = document.getElementById(t.dataset.goto);
-        if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        if(el){for(let parent=el.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });}
         const d = t.closest('details'); if (d) d.open = false;
       } else if (t.id === 'scrim') closeMenu();
       else if (t.dataset.act === 'neo-motion') {const off=document.documentElement.dataset.neoMotion!=='off';document.documentElement.dataset.neoMotion=off?'off':'on';try{localStorage.setItem('neo-motion',off?'off':'on');}catch(e){}t.setAttribute('aria-pressed',String(!off));t.lastElementChild.textContent=off?'Bật hiệu ứng':'Tắt hiệu ứng';}
@@ -1187,7 +1212,8 @@
         const old = document.title;
         const item = $('.doc') && $('.doc').__item;
         if (item) document.title = item.title;
-        window.addEventListener('afterprint', () => { document.title = old; }, { once: true });
+        const collapsed=document.querySelectorAll('.wj-day-document details:not([open])');collapsed.forEach(d=>d.open=true);
+        window.addEventListener('afterprint', () => { document.title = old;collapsed.forEach(d=>d.open=false); }, { once: true });
         window.print();
       } else if (t.dataset.act === 'copy-md') {
         const item = $('.doc') && $('.doc').__item;

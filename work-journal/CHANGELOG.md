@@ -2,6 +2,9 @@
 
 Mỗi mục: `- [loại @dự-án] nội dung`. Loại: `added` (thêm), `fixed` (sửa lỗi), `improved` (nâng cấp). Phần `@dự-án` không bắt buộc.
 
+## 2026-12-16
+- [improved] Flow: tự hiển thị công việc chuyển tiếp từ ngày trước trong Báo cáo ngày và Công việc hôm nay; giữ nguyên ngày phát sinh, deadline và ID; không nhân bản task hoặc cộng vào KPI hoàn thành. Báo cáo cũ suy ra trạng thái theo ngày chốt từ dữ liệu hiện có.
+
 ## 2026-12-12 · v1.0
 - [added] Work Journal: nhật ký ngày/tuần bằng Markdown, dashboard, backlog tự gom, knowledge base, in PDF.
 - [added @texas-glass-door] Giao diện Giáng sinh trang chủ: hero nền đêm, cây thông và quà, tuyết rơi nhẹ; tự tắt ngày 07/01/2027.

@@ -361,6 +361,11 @@
     const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; frame-src \'none\'">';
     return /<head(?:\s[^>]*)?>/i.test(html)?html.replace(/<head(?:\s[^>]*)?>/i,m=>m+policy):policy+html;
   }
+  function staticDailyOverview(html){
+    const t=document.createElement('template');t.innerHTML=html;
+    for(const a of t.content.querySelectorAll('a.wj-day-metric-link')){const div=document.createElement('div');div.className=a.className.replace('wj-day-metric-link','').trim();if(a.dataset.tone)div.dataset.tone=a.dataset.tone;div.append(...a.childNodes);div.querySelector('.wj-day-link-hint')?.remove();a.replaceWith(div);}
+    return t.innerHTML;
+  }
   function dailyFallbackHtml(item,body,overview){
     return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(item.title)}</title><style>body{font:15px/1.65 system-ui,sans-serif;color:#263246;background:#f0f3f8;margin:0}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:clamp(22px,4vw,30px);overflow-wrap:anywhere}h2{font-size:21px;overflow-wrap:anywhere}main,section,details{min-width:0;overflow-wrap:anywhere}details>summary{cursor:pointer;white-space:normal;overflow-wrap:anywhere}.wj-day-content-section>summary{font-weight:650;display:flex;gap:10px;justify-content:space-between}.wj-day-content-section>summary small{color:#59657a;flex:none}.wj-day-content-inner>h2:first-child,.wj-day-content-inner>h1:first-child{margin-top:14px}.wj-day-task-title{overflow-wrap:anywhere;word-break:normal}section,details{background:white;border:1px solid #dbe2ec;padding:16px;border-radius:12px;margin:12px 0}button{padding:9px 14px}a{color:#234b8c}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe2ec;padding:9px;text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere}.wj-day-metrics,.wj-day-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.wj-day-metric{border:1px solid #dbe2ec;padding:12px;border-radius:8px}.wj-day-metric strong{display:block;font-size:25px}.wj-day-track{height:9px;background:#e5e9f1;border-radius:5px;overflow:hidden}.wj-day-track i{display:block;height:100%;background:#577ab5}.wj-day-track i[data-tone=late]{background:#c23b50}.wj-day-track i[data-tone=due]{background:#b47520}.wj-day-barrow{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;align-items:center;margin:8px 0}.wj-day-columns{display:flex;gap:8px}.wj-day-columns>div{flex:1;text-align:center}.wj-day-column{height:80px;display:flex;align-items:end;background:#edf1f7}.wj-day-column i{width:100%;background:#29916d}.wj-day-task{border-bottom:1px solid #dbe2ec;padding:10px 0}.wj-day-task dl{display:flex;flex-wrap:wrap;gap:12px}.wj-day-task dd{margin:0}.wj-day-task dt,.muted{color:#59657a;font-size:12px}.wj-day-badges span{display:inline-block;margin:2px 5px 2px 0;padding:2px 7px;background:#edf1f7;border-radius:5px;font-size:12px}.wj-day-task-title{display:block;font-weight:bold}.wj-day-group summary{cursor:pointer}.wj-day-group summary strong{float:right}.wj-day-group[data-tone=late] summary{color:#a82a40}.wj-day-group[data-tone=done] summary{color:#14754c}.wj-day-note{font-size:12px;color:#59657a}@media print{body{background:white}button,.no-print{display:none}details{break-inside:auto}}</style></head><body><main><header><small>FLOW · DAILY REPORT</small><h1>${esc(item.title)}</h1><button onclick="window.print()">In / lưu PDF</button></header>${overview}<section>${body}</section></main></body></html>`;
   }
@@ -403,12 +408,12 @@
     const localPath=localVisual&&visualPath?visualPath:'';
     const hasVisual=Boolean(embedded||localPath||o.item.type==='daily');
     if(hasVisual && params.get('mode')==='html'){
-      view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo nội dung</a>${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'HTML tự tổng hợp từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo trực quan" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
+      view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo nội dung / xem số liệu tương tác</a>${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'HTML tự tổng hợp từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo trực quan" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
       bindDailyDatePicker();
       const frame=$('#wj-html-canvas');
       if(embedded)frame.srcdoc=secureReportHtml(embedded);
       else if(localPath)frame.src=localPath;
-      else frame.srcdoc=secureReportHtml(dailyFallbackHtml(o.item,r.html,o.beforeBody||''));
+      else frame.srcdoc=secureReportHtml(dailyFallbackHtml(o.item,r.html,staticDailyOverview(o.beforeBody||'')));
       document.title=o.item.title+' · HTML';
       document.body.classList.add('wj-html-view');
       return;
@@ -427,6 +432,7 @@
     present.addEventListener('click', () => setPresentation(!document.body.classList.contains('vj-presenting')));
     if (o.q) markIn($('.md'), terms(o.q));
     watchToc(r.toc);
+    const drill=$('#wj-day-drilldown');if(drill)requestAnimationFrame(()=>{if(drill.isConnected){drill.focus({preventScroll:true});drill.scrollIntoView({block:'start'});}});
   }
   function setPresentation(on) {
     document.body.classList.toggle('vj-presenting', on);
@@ -488,24 +494,42 @@
    open.sort((a,b)=>rank[a.reportDue]-rank[b.reportDue]||(a.deadline||'9999').localeCompare(b.deadline||'9999')||(priority[a.priority]??1)-(priority[b.priority]??1)||a.firstSeen.localeCompare(b.firstSeen));
    return {open,done,groups:Object.fromEntries(Object.keys(rank).map(k=>[k,open.filter(b=>b.reportDue===k)])),carry:open.filter(b=>b.firstSeen<date),newOpen:open.filter(b=>b.firstSeen===date)};
   }
-  function dailyCarryPanel(date) {
+  // Use the same task sets for chart totals and linked detail views.
+  function dailyMetricGroups(state){
+    const {open,done,groups,carry,newOpen}=state;
+    return {done,open,late:groups.late,due:groups.due,upcoming:groups.upcoming,unset:groups.unset,carry,new:newOpen,
+      todo:open.filter(b=>b.reportPhase==='todo'),doing:open.filter(b=>b.reportPhase==='doing'),blocked:open.filter(b=>b.reportPhase==='blocked'),historical:open.filter(b=>b.reportPhase==='historical')};
+  }
+  function dailyCarryPanel(date,reportId='') {
     const state=dailyState(WJ.backlog,date,today()), {open,done,groups,carry,newOpen}=state, historical=date<today();
     const phases=[['todo','Chưa làm'],['doing','Đang làm'],['blocked','Bị chặn'],['historical','Còn mở (lịch sử)']];
     const dueLabels=[['late','Quá hạn'],['due','Đến hạn ngày này'],['upcoming','Chưa đến hạn'],['unset','Chưa có deadline']];
-    const countPhase=k=>open.filter(b=>b.reportPhase===k).length;
-    const chart=(title,items)=>`<section class="wj-day-chart"><h3>${esc(title)}</h3>${items.map(([label,n,k])=>`<div class="wj-day-barrow"><span>${esc(label)}</span><div class="wj-day-track"><i data-tone="${esc(k)}" style="width:${100*n/Math.max(1,open.length)}%"></i></div><b>${n}</b></div>`).join('')}</section>`;
+    const metricGroups=dailyMetricGroups(state);
+    const metricLabels={done:'Hoàn thành',open:'Còn mở',late:'Quá hạn',due:'Đến hạn',upcoming:'Chưa đến hạn',unset:'Chưa đặt deadline',carry:'Chuyển tiếp',new:'Mới, còn mở',todo:'Chưa làm',doing:'Đang làm',blocked:'Bị chặn',historical:'Còn mở (lịch sử)'};
+    const countPhase=k=>metricGroups[k].length;
+    const baseRoute='#/daily/'+encodeURIComponent(reportId||date);
+    const metricHref=(key,asof=date)=>baseRoute+'?metric='+encodeURIComponent(key)+'&asof='+encodeURIComponent(asof);
+    const query=new URLSearchParams(location.hash.split('?')[1]||'');
+    const selected=query.get('metric')||'', requestedDate=query.get('asof')||date;
+    const selectedDate=selected==='done'&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)&&requestedDate>=addDays(date,-6)&&requestedDate<=date?requestedDate:date;
+    const selectedGroups=selectedDate===date?metricGroups:dailyMetricGroups(dailyState(WJ.backlog,selectedDate,today()));
+    const selectedList=Object.hasOwn(selectedGroups,selected)?selectedGroups[selected]:null;
+    const linkLabel=(key,n,asof=date)=>metricLabels[key]+' · '+n+' công việc · '+dmy(asof);
+    const chart=(title,items)=>`<section class="wj-day-chart"><h3>${esc(title)}</h3>${items.map(([label,n,k])=>`<a class="wj-day-barrow wj-day-metric-link" href="${esc(metricHref(k))}" aria-label="${esc(linkLabel(k,n))}" ${selected===k&&selectedDate===date?'aria-current="true"':''}><span>${esc(label)}</span><div class="wj-day-track"><i data-tone="${esc(k)}" style="width:${100*n/Math.max(1,open.length)}%"></i></div><b>${n}</b></a>`).join('')}</section>`;
     const dates=Array.from({length:7},(_,i)=>addDays(date,i-6));
     const finished=dates.map(d=>dailyState(WJ.backlog,d,today()).done.length), max=Math.max(1,...finished);
-    const trend=`<section class="wj-day-chart wj-day-trend"><h3>Hoàn thành theo ngày · 7 ngày</h3><div class="wj-day-columns">${dates.map((d,i)=>`<div><b>${finished[i]}</b><div class="wj-day-column"><i style="height:${finished[i]*100/max}%"></i></div><small>${esc(dm(d))}</small></div>`).join('')}</div><p class="muted sm">Số task duy nhất có ngày hoàn thành, không tính lại việc chuyển tiếp.</p></section>`;
-    const card=(label,n,tone)=>`<div class="wj-day-metric" data-tone="${tone}"><small>${label}</small><strong>${n}</strong></div>`;
-    const row=(b,complete=false)=>{
+    const trend=`<section class="wj-day-chart wj-day-trend"><h3>Hoàn thành theo ngày · 7 ngày</h3><div class="wj-day-columns">${dates.map((d,i)=>`<a class="wj-day-trend-link wj-day-metric-link" href="${esc(metricHref('done',d))}" aria-label="${esc(linkLabel('done',finished[i],d))}" ${selected==='done'&&selectedDate===d?'aria-current="true"':''}><b>${finished[i]}</b><div class="wj-day-column"><i style="height:${finished[i]*100/max}%"></i></div><small>${esc(dm(d))}</small></a>`).join('')}</div><p class="muted sm">Số task duy nhất có ngày hoàn thành, không tính lại việc chuyển tiếp.</p></section>`;
+    const card=(label,n,tone,key)=>`<a class="wj-day-metric wj-day-metric-link" data-tone="${tone}" href="${esc(metricHref(key))}" aria-label="${esc(linkLabel(key,n))}" ${selected===key&&selectedDate===date?'aria-current="true"':''}><small>${label}</small><strong>${n}</strong><small class="wj-day-link-hint">Xem chi tiết ↗</small></a>`;
+    const row=(b,complete=false,dateOverride=date)=>{
+      const date=dateOverride;
       const phase=complete?'done':b.reportPhase, due=b.reportDue||'', label=complete?'Hoàn thành':phase==='historical'?'Còn mở (lịch sử)':PHASE[phase]||'Chưa làm';
       const lastWork=complete?b.resolved:b.reportLastWork;
       const lastRecord=[b.firstSeen,b.lastSeen,String(b.updated||'').slice(0,10)].filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')&&x<=date).sort().at(-1)||'';
       return `<article class="wj-day-task" data-tone="${esc(complete?'done':due)}"><div class="wj-day-task-main"><div class="wj-day-badges"><span data-tone="${esc(phase)}">${esc(label)}</span>${!complete?`<span data-tone="${esc(due)}">${esc(dueLabels.find(x=>x[0]===due)?.[1]||'')}</span>`:''}${b.priority==='high'?'<span data-tone="high">Ưu tiên cao</span>':''}${!complete&&b.firstSeen<date?'<span>Chuyển tiếp</span>':''}</div><a class="wj-day-task-title" href="#/backlog?task=${encodeURIComponent(b.id)}">${esc(MD.plain(b.text))}</a><small>${esc(b.project?pName(b.project):'Chưa gán dự án')}</small></div><dl><div><dt>Phát sinh</dt><dd>${esc(dmy(b.firstSeen))}</dd></div><div><dt>Deadline</dt><dd>${b.deadline?esc(dmy(b.deadline)):'Chưa đặt hạn'}${!complete&&due==='late'?' · trễ '+daysBetween(b.deadline,date)+' ngày':''}</dd></div><div><dt>Làm gần nhất</dt><dd>${lastWork?esc(dmy(lastWork)):'Chưa có nhật ký'}</dd></div><div><dt>Ghi nhận gần nhất</dt><dd>${lastRecord?esc(dmy(lastRecord)):'—'}</dd></div></dl>${complete&&b.result?`<details class="wj-day-result"><summary>Kết quả công việc</summary><p>${esc(b.result)}</p></details>`:''}</article>`;
     };
+    const drill=selectedList!==null?`<section id="wj-day-drilldown" class="wj-day-drilldown" tabindex="-1" aria-label="Chi tiết số liệu"><div class="wj-section-head"><div><h3>${esc(metricLabels[selected])} · ${esc(dmy(selectedDate))}</h3><p class="muted sm">${selectedList.length} công việc tương ứng với số liệu đã chọn.</p></div><a class="btn" href="${esc(baseRoute)}">Bỏ lọc</a></div>${selectedList.length?selectedList.map(b=>row(b,selected==='done',selectedDate)).join(''):empty('Không có công việc trong nhóm này.')}</section>`:'';
     const group=(title,list,tone,expand=false,complete=false)=>`<details class="wj-day-group" data-tone="${tone}" ${expand?'open':''}><summary><b>${title}</b><strong>${list.length}</strong></summary><div>${list.length?list.map(b=>row(b,complete)).join(''):empty('Không có công việc.')}</div></details>`;
-    return `<section class="wj-day-board"><div class="wj-section-head"><div><h2>Tình trạng công việc · ${esc(dmy(date))}</h2><p class="muted sm">Tổng hợp từ Backlog, không tạo lại task.</p></div><a class="btn no-print" href="#/backlog">Quản lý công việc</a></div><div class="wj-day-metrics">${card('Hoàn thành ngày này',done.length,'done')}${card('Còn mở',open.length,'todo')}${card('Quá hạn',groups.late.length,'late')}${card('Đến hạn',groups.due.length,'due')}${card('Chuyển tiếp',carry.length,'upcoming')}${card('Mới, còn mở',newOpen.length,'unset')}</div><div class="wj-day-charts">${chart('Trạng thái việc còn mở',phases.filter(x=>historical?x[0]==='historical':x[0]!=='historical').map(([k,l])=>[l,countPhase(k),k]))}${chart('Tình trạng deadline',dueLabels.map(([k,l])=>[l,groups[k].length,k]))}${trend}</div><p class="wj-day-note">Chưa làm và quá hạn là hai trạng thái khác nhau. Việc chưa hoàn thành chỉ quá hạn khi deadline nhỏ hơn ngày chốt. “Làm gần nhất” lấy từ nhật ký đang làm/hoàn thành; “Ghi nhận gần nhất” là lần ghi hoặc cập nhật task, không khẳng định đã làm. ${historical?'Báo cáo cũ suy ra tồn đọng theo ngày phát sinh/hoàn thành; deadline và ưu tiên theo dữ liệu hiện có, không khôi phục được lịch sử từng lần sửa.':''}</p><div class="wj-day-groups">${group('Quá hạn — cần xử lý',groups.late,'late',false)}${group('Đến hạn ngày này',groups.due,'due',false)}${group('Chưa đến hạn',groups.upcoming,'upcoming')}${group('Chưa đặt deadline',groups.unset,'unset')}${group('Hoàn thành trong ngày',done,'done',false,true)}</div></section>`;
+    return `<section class="wj-day-board"><div class="wj-section-head"><div><h2>Tình trạng công việc · ${esc(dmy(date))}</h2><p class="muted sm">Tổng hợp từ Backlog. Bấm vào số liệu hoặc cột biểu đồ để xem công việc.</p></div><a class="btn no-print" href="#/backlog">Quản lý công việc</a></div><div class="wj-day-metrics">${card('Hoàn thành ngày này',done.length,'done','done')}${card('Còn mở',open.length,'todo','open')}${card('Quá hạn',groups.late.length,'late','late')}${card('Đến hạn',groups.due.length,'due','due')}${card('Chuyển tiếp',carry.length,'upcoming','carry')}${card('Mới, còn mở',newOpen.length,'unset','new')}</div>${drill}<div class="wj-day-charts">${chart('Trạng thái việc còn mở',phases.filter(x=>historical?x[0]==='historical':x[0]!=='historical').map(([k,l])=>[l,countPhase(k),k]))}${chart('Tình trạng deadline',dueLabels.map(([k,l])=>[l,groups[k].length,k]))}${trend}</div><p class="wj-day-note">Chưa làm và quá hạn là hai trạng thái khác nhau. Việc chưa hoàn thành chỉ quá hạn khi deadline nhỏ hơn ngày chốt. “Làm gần nhất” lấy từ nhật ký đang làm/hoàn thành; “Ghi nhận gần nhất” là lần ghi hoặc cập nhật task, không khẳng định đã làm. ${historical?'Báo cáo cũ suy ra tồn đọng theo ngày phát sinh/hoàn thành; deadline và ưu tiên theo dữ liệu hiện có, không khôi phục được lịch sử từng lần sửa.':''}</p><div class="wj-day-groups">${group('Quá hạn — cần xử lý',groups.late,'late',false)}${group('Đến hạn ngày này',groups.due,'due',false)}${group('Chưa đến hạn',groups.upcoming,'upcoming')}${group('Chưa đặt deadline',groups.unset,'unset')}${group('Hoàn thành trong ngày',done,'done',false,true)}</div></section>`;
   }
 
   function dailyDoc(id, q) {
@@ -516,7 +540,7 @@
     const cutoff=d.date>today()?today():d.date;
     const state=dailyState(WJ.backlog,cutoff,today()), shownIds=new Set([...state.open,...state.done].map(b=>b.id));
     docPage({
-      item: d, q, beforeBody: dailyCarryPanel(cutoff), crumbs: [['#/daily', 'Báo cáo ngày'], ['', dmy(d.date)]],
+      item: d, q, beforeBody: dailyCarryPanel(cutoff,d.id), crumbs: [['#/daily', 'Báo cáo ngày'], ['', dmy(d.date)]],
       meta: `<span>${esc(wd(d.date))}, ${dmy(d.date)}</span><a href="#/weekly/${esc(d.week)}">Tuần ${esc(d.week)}</a>${statusPill(d.status)}${privBadge(d)}<span class="muted">Nhật ký: ${esc(counts(d.counts))}</span>${chips(d.projects)}${tagChips(d.tags)}`,
       extra: '<details class="wj-day-content-section review"><summary>Công việc liên kết ngày này</summary>'+ (WJ.backlog.filter(b=>!shownIds.has(b.id)&&(b.source===d.id||b.firstSeen===d.date||b.resolved===d.date||b.deadline===d.date)).map(backlogRow).join('')||empty('Chưa có công việc liên kết.'))+'</details>',
       // Date navigation is at the top, above content and charts.

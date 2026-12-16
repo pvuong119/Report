@@ -1090,3 +1090,15 @@ body[data-neo-page=daily] .wj-day-picker{display:grid!important;grid-template-co
 @container daily-content (max-width:850px){.wj-day-document .doc{grid-column:1/-1}.wj-day-document>.toc{display:none}.wj-day-document .toc-m{display:block}}
 @container daily-board (max-width:400px){.wj-day-document .wj-day-charts{grid-template-columns:minmax(0,1fr)}.wj-day-document .wj-day-columns{gap:4px}.wj-day-document .wj-day-barrow{gap:5px}.wj-day-document .wj-day-chart{padding:10px}}
 @media print{body[data-neo-page=daily] #view{max-width:none}.wj-day-picker{display:none!important}.wj-day-document,.wj-day-document .wj-day-board{container-type:normal}}
+
+
+/* Clickable daily KPIs and chart drill-down; preserve full labels and keyboard focus. */
+.wj-day-board a.wj-day-metric-link{color:var(--tx);text-decoration:none;min-width:0;border-radius:9px}
+.wj-day-board a.wj-day-metric-link:hover,.wj-day-board a.wj-day-metric-link[aria-current=true]{background:var(--ac-s);outline:1px solid var(--ac);outline-offset:0}
+.wj-day-board a.wj-day-metric-link:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.wj-day-link-hint{font-size:10px!important;color:var(--ac-t)!important;margin-top:6px}
+.wj-day-board a.wj-day-barrow{padding:5px;margin:5px -5px}
+.wj-day-columns>.wj-day-trend-link{display:flex;flex-direction:column;align-items:center;gap:5px;font-variant-numeric:tabular-nums;padding:4px 0;min-width:0}
+.wj-day-drilldown{margin:14px 0 20px;padding:12px;border:1px solid var(--ac);border-radius:11px;scroll-margin-top:88px;background:var(--panel);min-width:0;overflow-wrap:anywhere}
+.wj-day-drilldown .wj-section-head h3{line-height:1.45}
+@media print{.wj-day-link-hint{display:none!important}.wj-day-board a.wj-day-metric-link{outline:none!important}}

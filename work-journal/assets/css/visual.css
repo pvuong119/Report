@@ -1166,3 +1166,26 @@ body[data-neo-page=daily] .wj-day-picker{display:grid!important;grid-template-co
 .flow-cal-detail-group summary b{min-width:0;overflow-wrap:anywhere}
 .flow-cal-detail-group>div{padding:0 10px}
 @media(max-width:650px){.flow-cal-shell{padding:8px}.flow-cal-cell-link{padding:4px}.flow-cal-cell-link span{font-size:10px;padding:2px}.flow-cal-date-input{margin-left:0;width:100%}.flow-cal-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#flow-calendar-grid .flow-cal-compact{min-height:58px}}
+
+
+/* Focused task reading and consistent list/Kanban filters. */
+#cal-detail{scroll-margin-top:88px;outline:none}
+#cal-detail:focus-visible{outline:2px solid var(--ac)}
+#view.flow-task-focused>.neo-hero,#view.flow-task-focused>#bl-stats,#view.flow-task-focused>#bl-week-plan,#view.flow-task-focused>.wj-bl-filters,#view.flow-task-focused>.wj-bl-mode,#view.flow-task-focused>.flow-edit-notice{display:none!important}
+#view.flow-task-focused>#bl-list{display:block}
+#view.flow-task-focused>#bl-list>.wj-bl-bulk{display:none}
+.flow-task-focus-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px}
+.flow-task-focus-head h2{margin:4px 0}
+#view #bl-list .flow-compact-tasks{grid-column:1/-1;display:grid;gap:6px;min-width:0}
+.flow-compact-task{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.42fr) auto;align-items:center;gap:12px;padding:12px 14px;background:var(--panel);border:1px solid var(--bd);border-radius:10px;color:var(--tx);min-width:0;overflow-wrap:anywhere}
+.flow-compact-task>div{display:flex;align-items:flex-start;flex-direction:column;gap:4px;min-width:0}
+.flow-compact-task small{font-size:12px;color:var(--mut);line-height:1.5}
+.flow-compact-task:hover{border-color:var(--ac);background:var(--hover);text-decoration:none}
+.flow-compact-task:focus-visible{outline:2px solid var(--ac)}
+#view .wj-kanban{align-items:stretch}
+#view .wj-kanban-col{display:flex;flex-direction:column;min-width:0;max-height:clamp(300px,64vh,720px);overflow:hidden}
+.flow-kanban-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:3px;scrollbar-width:thin}
+#view .wj-kanban-task{min-width:0;overflow-wrap:anywhere;word-break:normal}
+#view .wj-kanban-task small.flow-kanban-late,.flow-compact-task small.flow-kanban-late{color:var(--er);font-weight:650}
+#view .wj-kanban-task small.flow-kanban-done{color:var(--ok)}
+@media(max-width:600px){.flow-compact-task{grid-template-columns:minmax(0,1fr) auto}.flow-compact-task>div:nth-child(2){grid-column:1}.flow-compact-task>span{grid-column:2;grid-row:1}}

@@ -315,11 +315,26 @@
   function collectionHero(title,description,eyebrow,theme,stats,action=''){
     return `<header class="wj-collection-hero wj-collection-${theme}"><div class="wj-collection-art" aria-hidden="true"></div><div class="wj-collection-copy"><span class="wj-collection-kicker">${esc(eyebrow)}</span><h1>${esc(title)}</h1><p>${esc(description)}</p>${action}</div><div class="wj-collection-stats">${stats.map(([label,value])=>`<div><b>${esc(String(value))}</b><small>${esc(label)}</small></div>`).join('')}</div></header>`;
   }
+  // Keep date selection visible before the report content, in both reading modes.
+  function dailyDatePicker(id='',htmlMode=false){
+    const dates=[...daily].sort((a,b)=>b.date.localeCompare(a.date));
+    if(!dates.length)return '';
+    const i=dates.findIndex(d=>d.id===id),current=dates[i],older=dates[i+1],newer=i>0?dates[i-1]:null;
+    const url=d=>'#/daily/'+encodeURIComponent(d.id)+(htmlMode?'?mode=html':'');
+    const link=(d,label)=>d?`<a class="btn" href="${esc(url(d))}">${esc(label)}</a>`:`<span class="btn" aria-disabled="true" style="opacity:.45;cursor:default">${esc(label)}</span>`;
+    return `<nav class="card no-print" aria-label="Chọn ngày báo cáo" style="margin:0 0 16px;padding:12px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;max-width:100%"><div style="flex:1 1 190px;min-width:0"><small class="muted sm">${current?'ĐANG XEM BÁO CÁO NGÀY':'CHỌN BÁO CÁO NGÀY'}</small><div style="font-weight:700;font-size:18px">${current?esc(wd(current.date)+', '+dmy(current.date)):'Mở báo cáo theo ngày'}</div></div><label class="fld" style="flex:1 1 190px;min-width:0">Chọn ngày<select id="wj-daily-date" aria-label="Chọn ngày báo cáo" data-mode="${htmlMode?'html':'text'}" style="width:100%">${current?'':'<option value="">— Chọn ngày —</option>'}${dates.map(d=>`<option value="${esc(d.id)}" ${d.id===id?'selected':''}>${esc(dmy(d.date))}${d.date===today()?' · Hôm nay':''}</option>`).join('')}</select></label><div style="display:flex;flex-wrap:wrap;gap:6px">${current?link(older,'← Ngày cũ hơn')+link(newer,'Ngày mới hơn →')+'<a class="btn" href="#/daily">Tất cả ngày</a>':link(dates[0],'Mở báo cáo mới nhất →')}</div></nav>`;
+  }
+  function bindDailyDatePicker(){
+    const select=$('#wj-daily-date');if(!select)return;
+    select.addEventListener('change',()=>{if(!daily.some(d=>d.id===select.value))return;location.hash='#/daily/'+encodeURIComponent(select.value)+(select.dataset.mode==='html'?'?mode=html':'');});
+  }
+
   function reportList(kind) {
     setActive(kind);
     const all = kind === 'daily' ? daily : weekly;
     const isD = kind === 'daily';
-    view(collectionHero(isD?'Báo cáo ngày':'Báo cáo tuần',isD?'Theo dõi kết quả và nội dung công việc từng ngày.':'Tổng hợp kết quả, tiến độ và kế hoạch theo tuần.','NHẬT KÝ CÔNG VIỆC',isD?'daily':'weekly', [['Báo cáo',all.length],['Dự án liên quan',new Set(all.flatMap(r=>r.projects||[])).size]],localEdit?'<a class="btn wj-collection-action" href="#/editor?kind='+kind+'">＋ Soạn báo cáo</a>':'')+'<div id="fb"></div><div id="res" class="wj-report-collection"></div>'+(isD?dailyCarryPanel(today()):''));
+    view(collectionHero(isD?'Báo cáo ngày':'Báo cáo tuần',isD?'Theo dõi kết quả và nội dung công việc từng ngày.':'Tổng hợp kết quả, tiến độ và kế hoạch theo tuần.','NHẬT KÝ CÔNG VIỆC',isD?'daily':'weekly', [['Báo cáo',all.length],['Dự án liên quan',new Set(all.flatMap(r=>r.projects||[])).size]],localEdit?'<a class="btn wj-collection-action" href="#/editor?kind='+kind+'">＋ Soạn báo cáo</a>':'')+(isD?dailyDatePicker():'')+'<div id="fb"></div><div id="res" class="wj-report-collection"></div>'+(isD?dailyCarryPanel(today()):''));
+    if(isD)bindDailyDatePicker();
     const f = F[kind];
     const draw = () => {
       const ts = terms(f.q);
@@ -363,7 +378,8 @@
     const localPath=localVisual&&visualPath?visualPath:'';
     const hasVisual=Boolean(embedded||localPath||o.item.type==='daily');
     if(hasVisual && params.get('mode')==='html'){
-      view(`<section class="wj-html-workspace"><div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo nội dung</a>${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'HTML tự tổng hợp từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo trực quan" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
+      view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo nội dung</a>${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'HTML tự tổng hợp từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo trực quan" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
+      bindDailyDatePicker();
       const frame=$('#wj-html-canvas');
       if(embedded)frame.srcdoc=secureReportHtml(embedded);
       else if(localPath)frame.src=localPath;
@@ -372,13 +388,14 @@
       document.body.classList.add('wj-html-view');
       return;
     }
-    view(`<div class="doc-wrap${toc.side ? ' has-toc' : ''}"><article class="doc">
+    view(`${o.item.type==='daily'?dailyDatePicker(o.item.id):''}<div class="doc-wrap${toc.side ? ' has-toc' : ''}"><article class="doc">
       ${crumbs(o.crumbs)}
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
         <button type="button" class="btn ghost" id="vj-present" aria-pressed="false">Chế độ trình bày</button><button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button>${o.editLink?`<a class="btn" href="${esc(o.editLink)}">Sửa báo cáo tuần</a>`:""}</div></header>
       ${hasVisual ? `<div class="vj-switch no-print" role="group" aria-label="Kiểu báo cáo"><span class="btn" id="vj-text-mode" aria-current="page">Báo cáo nội dung</span><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">Báo cáo trực quan (HTML)</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview && !o.beforeBody ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
+    bindDailyDatePicker();
     $('.doc').__item = o.item;
     if(!localVisual)$('.doc a').forEach(a=>{const p=a.getAttribute('href');if(safeVisual(p)&&Object.hasOwn(docs,p)){a.href=reportRoute+'?mode=html&visual='+encodeURIComponent(p);a.removeAttribute('target');}});
     const present = document.getElementById('vj-present');
@@ -477,7 +494,7 @@
       item: d, q, beforeBody: dailyCarryPanel(cutoff), crumbs: [['#/daily', 'Báo cáo ngày'], ['', dmy(d.date)]],
       meta: `<span>${esc(wd(d.date))}, ${dmy(d.date)}</span><a href="#/weekly/${esc(d.week)}">Tuần ${esc(d.week)}</a>${statusPill(d.status)}${privBadge(d)}<span class="muted">Nhật ký: ${esc(counts(d.counts))}</span>${chips(d.projects)}${tagChips(d.tags)}`,
       extra: '<section class="review"><h2>Công việc liên kết ngày này</h2>'+ (WJ.backlog.filter(b=>!shownIds.has(b.id)&&(b.source===d.id||b.firstSeen===d.date||b.resolved===d.date||b.deadline===d.date)).map(backlogRow).join('')||empty('Chưa có công việc liên kết.'))+'</section>',
-      nav: prevNext(daily, i, x => '#/daily/' + x.id, x => dmy(x.date)),
+      // Date navigation is at the top, above content and charts.
     });
   }
 

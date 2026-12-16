@@ -1104,7 +1104,7 @@
     const params=new URLSearchParams(location.hash.split('?')[1]||'');
     const start=weekRange(weekKey(today())).start, end=addDays(start,6);
     setActive('backlog');
-    let scope=['open','week','carry','future','late','done','all','archived'].includes(params.get('scope'))?params.get('scope'):params.get('carry')==='1'?'carry':params.get('week')==='1'?'week':'open', task=params.get('task')||'', q=params.get('q')||'', project=params.get('project')||'', phase=params.get('phase')||'', priority=params.get('priority')||'', board=params.get('mode')==='kanban'&&!params.get('task');const picked=new Set();
+    let scope=['open','week','carry','future','late','done','all','archived'].includes(params.get('scope'))?params.get('scope'):params.get('carry')==='1'?'carry':params.get('week')==='1'?'week':'open', task=params.get('task')||'', q=params.get('q')||'', project=params.get('project')||'', phase=params.get('phase')||'', priority=params.get('priority')||'', board=params.get('mode')==='kanban';const picked=new Set();
     const merged=()=>[...WJ.backlog,...(WJ.archivedBacklog||[])].map(b=>({...b,...backlogDraft.get(b.id)})).concat([...backlogDraft.values()].filter(x=>x.create));
     const opt=(arr,val)=>arr.map(([k,v])=>`<option value="${esc(k)}" ${k===val?'selected':''}>${esc(v)}</option>`).join('');
     const projects=()=>[['','Chưa gán dự án'],...WJ.projects.map(p=>[p.id,p.title])];

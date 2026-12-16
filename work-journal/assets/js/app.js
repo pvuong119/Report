@@ -319,7 +319,7 @@
     setActive(kind);
     const all = kind === 'daily' ? daily : weekly;
     const isD = kind === 'daily';
-    view(collectionHero(isD?'Báo cáo ngày':'Báo cáo tuần',isD?'Theo dõi kết quả và nội dung công việc từng ngày.':'Tổng hợp kết quả, tiến độ và kế hoạch theo tuần.','NHẬT KÝ CÔNG VIỆC',isD?'daily':'weekly', [['Báo cáo',all.length],['Dự án liên quan',new Set(all.flatMap(r=>r.projects||[])).size]],localEdit?'<a class="btn wj-collection-action" href="#/editor?kind='+kind+'">＋ Soạn báo cáo</a>':'')+'<div id="fb"></div><div id="res" class="wj-report-collection"></div>');
+    view(collectionHero(isD?'Báo cáo ngày':'Báo cáo tuần',isD?'Theo dõi kết quả và nội dung công việc từng ngày.':'Tổng hợp kết quả, tiến độ và kế hoạch theo tuần.','NHẬT KÝ CÔNG VIỆC',isD?'daily':'weekly', [['Báo cáo',all.length],['Dự án liên quan',new Set(all.flatMap(r=>r.projects||[])).size]],localEdit?'<a class="btn wj-collection-action" href="#/editor?kind='+kind+'">＋ Soạn báo cáo</a>':'')+(isD?dailyCarryPanel(today()):'')+'<div id="fb"></div><div id="res" class="wj-report-collection"></div>');
     const f = F[kind];
     const draw = () => {
       const ts = terms(f.q);
@@ -357,7 +357,7 @@
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
         <button type="button" class="btn ghost" id="vj-present" aria-pressed="false">Chế độ trình bày</button><button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button>${o.editLink?`<a class="btn" href="${esc(o.editLink)}">Sửa báo cáo tuần</a>`:""}</div></header>
-      ${visualPath ? `<div class="vj-switch no-print" role="group" aria-label="Kiểu báo cáo"><span class="btn" id="vj-text-mode" aria-current="page">Báo cáo nội dung</span><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">Báo cáo trực quan (HTML)</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
+      ${visualPath ? `<div class="vj-switch no-print" role="group" aria-label="Kiểu báo cáo"><span class="btn" id="vj-text-mode" aria-current="page">Báo cáo nội dung</span><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">Báo cáo trực quan (HTML)</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     $('.doc').__item = o.item;
     const present = document.getElementById('vj-present');
@@ -397,15 +397,38 @@
     return `<nav class="pn no-print">${p ? `<a href="${href(p)}"><small>${nm[0]}</small><b>${esc(label(p))}</b></a>` : '<span></span>'}${n ? `<a class="r" href="${href(n)}"><small>${nm[1]}</small><b>${esc(label(n))}</b></a>` : '<span></span>'}</nav>`;
   }
 
+  function dailyCarryTasks(tasks, cutoff) {
+    const seen=new Set();
+    return tasks.filter(b=>{
+      if(!b||b.archived||!b.firstSeen||b.firstSeen>=cutoff||seen.has(b.id))return false;
+      if(b.status==='done'&&(!b.resolved||b.resolved<=cutoff))return false;
+      if(b.status!=='open'&&b.status!=='done')return false;
+      seen.add(b.id);return true;
+    }).sort((a,b)=>{
+      const rank=x=>x.deadline&&x.deadline<cutoff?0:x.deadline===cutoff?1:x.priority==='high'?2:3;
+      return rank(a)-rank(b)||(a.deadline||'9999').localeCompare(b.deadline||'9999')||a.firstSeen.localeCompare(b.firstSeen);
+    });
+  }
+  function dailyCarryPanel(date, tasks=dailyCarryTasks(WJ.backlog,date)) {
+    const overdue=tasks.filter(b=>b.deadline&&b.deadline<date).length;
+    const due=tasks.filter(b=>b.deadline===date).length;
+    const unset=tasks.filter(b=>!b.deadline).length;
+    const historical=date<today();
+    const rows=tasks.map(b=>`<div class="wj-carry-row"><div class="wj-carry-copy"><b>${esc(MD.plain(b.text))}</b><small>${esc(b.project?pName(b.project):'Chưa gán dự án')} · Từ ${esc(dmy(b.firstSeen))} · ${daysBetween(b.firstSeen,date)} ngày</small><span class="wj-carry-tags">${b.deadline&&b.deadline<date?'<span class="wj-late">Quá hạn</span>':b.deadline===date?'<span>Đến hạn hôm nay</span>':''}${b.priority==='high'?'<span>Ưu tiên cao</span>':''}${b.deadline?'<span>Hạn '+esc(dmy(b.deadline))+'</span>':'<span>Chưa đặt hạn</span>'}<span>${historical?'Còn mở tại ngày chốt':esc(PHASE[b.phase]||BSTATUS[b.status])}</span></span></div><div class="wj-carry-actions"><a class="btn" href="#/backlog?task=${encodeURIComponent(b.id)}">${localEdit?'Xem / cập nhật':'Xem chi tiết'}</a>${b.source?`<a class="more" href="#/daily/${esc(b.source)}">Báo cáo gốc</a>`:''}</div></div>`);
+    return `<section class="card wj-carry"><div class="wj-section-head"><h2>Công việc chuyển tiếp từ ngày trước</h2><a class="btn no-print" href="#/backlog">Quản lý công việc</a></div><p class="muted sm">Tính đến ${esc(dmy(date))}. Giữ nguyên ngày phát sinh và deadline; không tạo task mới, không cộng vào số việc mới hoặc hoàn thành trong ngày.${historical?' Trạng thái lịch sử suy ra từ ngày phát sinh và ngày hoàn thành hiện lưu; deadline, ưu tiên là thông tin hiện tại.':''}</p><div class="wj-carry-stats"><div><strong>${tasks.length}</strong><span>Còn chuyển tiếp</span></div><div><strong>${overdue}</strong><span>Quá hạn</span></div><div><strong>${due}</strong><span>Đến hạn</span></div><div><strong>${unset}</strong><span>Chưa đặt hạn</span></div></div>${rows.length?rows.slice(0,5).join('')+(rows.length>5?`<details class="wj-carry-more"><summary>Xem thêm ${rows.length-5} công việc</summary>${rows.slice(5).join('')}</details>`:''):empty('Không có công việc tồn đọng từ ngày trước.')}</section>`;
+  }
+
   function dailyDoc(id, q) {
     setActive('daily');
     const i = daily.findIndex(d => d.id === id);
     if (i < 0) return notFound('Không có báo cáo ngày ' + id);
     const d = daily[i];
+    const cutoff=d.date>today()?today():d.date;
+    const carried=dailyCarryTasks(WJ.backlog,cutoff), carriedIds=new Set(carried.map(b=>b.id));
     docPage({
-      item: d, q, crumbs: [['#/daily', 'Báo cáo ngày'], ['', dmy(d.date)]],
+      item: d, q, beforeBody: dailyCarryPanel(cutoff,carried), crumbs: [['#/daily', 'Báo cáo ngày'], ['', dmy(d.date)]],
       meta: `<span>${esc(wd(d.date))}, ${dmy(d.date)}</span><a href="#/weekly/${esc(d.week)}">Tuần ${esc(d.week)}</a>${statusPill(d.status)}${privBadge(d)}<span class="muted">${esc(counts(d.counts))}</span>${chips(d.projects)}${tagChips(d.tags)}`,
-      extra: '<section class="review"><h2>Công việc liên kết ngày này</h2>'+ (WJ.backlog.filter(b=>b.source===d.id||b.firstSeen===d.date||b.resolved===d.date||b.deadline===d.date).map(backlogRow).join('')||empty('Chưa có công việc liên kết.'))+'</section>',
+      extra: '<section class="review"><h2>Công việc liên kết ngày này</h2>'+ (WJ.backlog.filter(b=>!carriedIds.has(b.id)&&(b.source===d.id||b.firstSeen===d.date||b.resolved===d.date||b.deadline===d.date)).map(backlogRow).join('')||empty('Chưa có công việc liên kết.'))+'</section>',
       nav: prevNext(daily, i, x => '#/daily/' + x.id, x => dmy(x.date)),
     });
   }
@@ -498,7 +521,7 @@
     if(b.archived)return 'Lưu trữ';
     if((b.phase|| (b.status==='done'?'done':'todo'))==='done')return b.resolved===t?'Đã hoàn thành hôm nay':'Đã hoàn thành';
     if(b.deadline&&b.deadline<=t)return b.deadline<t?'Quá hạn':'Đến hạn hôm nay';
-    if(b.firstSeen<start)return 'Chuyển tiếp từ tuần trước';
+    if(b.firstSeen<t)return 'Chuyển tiếp từ ngày trước';
     if(b.firstSeen===tomorrow||b.deadline===tomorrow)return 'Kế hoạch ngày mai';
     if(b.firstSeen<=end&&(!b.deadline||b.deadline<=end))return 'Còn lại trong tuần';
     return 'Công việc các tuần sau';
@@ -781,14 +804,14 @@
     const t=today(),start=weekRange(weekKey(t)).start;
     const open=WJ.backlog.filter(b=>b.status==='open');
     const due=open.filter(b=>b.deadline&&b.deadline<=t);
-    const carry=open.filter(b=>b.firstSeen<start&&!due.includes(b));
+    const carry=dailyCarryTasks(open,t).filter(b=>!due.includes(b));
     const tomorrow=addDays(t,1), next=open.filter(b=>b.firstSeen===tomorrow||b.deadline===tomorrow).filter(b=>!due.includes(b)&&!carry.includes(b));
     const weekEnd=addDays(start,6);
     const weekTasks=open.filter(b=>!due.includes(b)&&!carry.includes(b)&&!next.includes(b)&&b.firstSeen<=weekEnd&&(!b.deadline||b.deadline<=weekEnd));
     const rest=open.filter(b=>!due.includes(b)&&!carry.includes(b)&&!next.includes(b)&&!weekTasks.includes(b));
     const done=WJ.backlog.filter(b=>b.status==='done'&&b.resolved===t);
     const displayDue=[...due,...done.filter(b=>b.deadline&&b.deadline<=t)];
-    const displayCarry=[...carry,...done.filter(b=>!(b.deadline&&b.deadline<=t)&&b.firstSeen<start)];
+    const displayCarry=[...carry,...done.filter(b=>!(b.deadline&&b.deadline<=t)&&b.firstSeen<t)];
     const remainingDone=done.filter(b=>!displayDue.includes(b)&&!displayCarry.includes(b));
     const displayNext=[...next,...remainingDone.filter(b=>b.firstSeen===tomorrow||b.deadline===tomorrow)];
     const displayWeek=[...weekTasks,...remainingDone.filter(b=>!displayNext.includes(b)&&b.firstSeen<=weekEnd&&(!b.deadline||b.deadline<=weekEnd))];
@@ -798,9 +821,9 @@
     const group=(title,sub,list,cls)=>`<section class="card neo-mission ${cls}"><header><div><small>${sub}</small><h2>${title}</h2></div><strong>${cls==='complete'?list.length:list.filter(b=>b.status!=='done').length}</strong></header>${rows(list)}</section>`;
     const total=open.length+done.length, percent=total?Math.round(done.length/total*100):0;
     view(`<header class="neo-hero quest-hero"><div class="neo-hero-art" aria-hidden="true"></div><div class="neo-hero-content"><span class="neo-kicker">DAILY QUEST · 今日の冒険</span><h1>Công việc hôm nay</h1><p>${esc(wd(t))}, ${dmy(t)} · ${esc(weekKey(t))}</p><div class="neo-hero-actions">${localEdit?'<a class="btn neo-primary" href="#/backlog?new=1">＋ Thêm công việc</a>':''}<a class="btn neo-secondary" href="#/backlog">Quản lý công việc</a></div></div>${questCompanion(done.length,total)}<div class="neo-hero-progress"><small>TIẾN ĐỘ CÔNG VIỆC</small><b>${percent}<sup>%</sup></b><div class="neo-meter"><i style="width:${percent}%"></i></div><span>${done.length} / ${total} việc đã xong hôm nay hoặc còn mở</span></div></header>`+
-      '<section class="stats neo-stats">'+stat('Đến hạn / quá hạn',due.length)+stat('Chuyển tiếp',carry.length)+stat('Đang mở',open.length)+stat('Xong hôm nay',done.length)+'</section>'+
+      '<section class="stats neo-stats">'+stat('Đến hạn / quá hạn',due.length)+stat('Chuyển tiếp chưa đến hạn',carry.length)+stat('Đang mở',open.length)+stat('Xong hôm nay',done.length)+'</section>'+
       (backlogDraft.size?'<p><a href="#/backlog">Có '+backlogDraft.size+' bản nháp chưa lưu · Mở Quản lý công việc</a></p>':'')+
-      '<div class="neo-today-layout"><div class="neo-mission-stack">'+group('Đến hạn / quá hạn','01 / ƯU TIÊN',displayDue,'urgent')+group('Chuyển tiếp từ tuần trước','02 / TIẾP TỤC',displayCarry,'carry')+group('Kế hoạch ngày mai · '+dmy(tomorrow),'03 / KẾ HOẠCH',displayNext,'normal')+group('Công việc còn lại trong tuần','04 / TUẦN HIỆN TẠI',displayWeek,'normal')+group('Công việc các tuần sau','05 / KẾ HOẠCH',displayRest,'normal')+'</div>'+
+      '<div class="neo-today-layout"><div class="neo-mission-stack">'+group('Đến hạn / quá hạn','01 / ƯU TIÊN',displayDue,'urgent')+group('Chuyển tiếp từ ngày trước','02 / TIẾP TỤC',displayCarry,'carry')+group('Kế hoạch ngày mai · '+dmy(tomorrow),'03 / KẾ HOẠCH',displayNext,'normal')+group('Công việc còn lại trong tuần','04 / TUẦN HIỆN TẠI',displayWeek,'normal')+group('Công việc các tuần sau','05 / KẾ HOẠCH',displayRest,'normal')+'</div>'+
       '<aside class="neo-today-side"><section class="card neo-sidecard"><h2>Tóm tắt hôm nay</h2><p class="muted sm">Tổng hợp công việc đang mở và hoàn thành hôm nay. Không thay thế báo cáo ngày đã lưu.</p><button class="btn neo-primary" id="today-copy">Sao chép bản tóm tắt</button></section><section class="card neo-sidecard"><h2>Tiến độ dự án</h2>'+WJ.projects.filter(p=>p.status==='active').map(p=>`<a class="prow" href="#/projects/${esc(p.id)}"><div><b>${esc(p.title)}</b><small>${(p.tasks||[]).filter(t=>!t.done).length} việc chưa xong</small></div>${progress(p)}</a>`).join('')+'</section></aside></div>');
     const focusId=new URLSearchParams(location.hash.split('?')[1]||'').get('task');
     if(focusId){const target=Array.from(document.querySelectorAll('[data-today-task]')).find(el=>el.dataset.todayTask===focusId);

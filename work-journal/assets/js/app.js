@@ -397,7 +397,7 @@
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     bindDailyDatePicker();
     $('.doc').__item = o.item;
-    if(!localVisual)$('.doc a').forEach(a=>{const p=a.getAttribute('href');if(safeVisual(p)&&Object.hasOwn(docs,p)){a.href=reportRoute+'?mode=html&visual='+encodeURIComponent(p);a.removeAttribute('target');}});
+    if(!localVisual)document.querySelectorAll('.doc a').forEach(a=>{const p=a.getAttribute('href');if(safeVisual(p)&&Object.hasOwn(docs,p)){a.href=reportRoute+'?mode=html&visual='+encodeURIComponent(p);a.removeAttribute('target');}});
     const present = document.getElementById('vj-present');
     present.addEventListener('click', () => setPresentation(!document.body.classList.contains('vj-presenting')));
     if (o.q) markIn($('.md'), terms(o.q));

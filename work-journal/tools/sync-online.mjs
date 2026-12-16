@@ -16,11 +16,28 @@ try{
  const password=fs.readFileSync(keyfile,'utf8').trim();
  if(!password.length)throw Error('Khóa đồng bộ không được để trống.');
  const {catalog}=build({quiet:true});
- // Do not publish source paths or external local assets.
+ // Include approved visual HTML only inside the encrypted snapshot; never copy it to public Pages.
  const snapshot=JSON.parse(JSON.stringify(catalog));
- for(const item of [...snapshot.reports,...snapshot.projects,...snapshot.knowledge]){
-   delete item.visualPath;delete item.path;
+ const visualDir=path.join(ROOT,'assets','visual');
+ const visualRoot=fs.existsSync(visualDir)?fs.realpathSync(visualDir):visualDir;
+ const visualDocuments=Object.create(null);
+ const visualPattern=/^assets\/visual\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html$/;
+ function includeVisual(candidate){
+   if(typeof candidate!=='string'||!visualPattern.test(candidate))return;
+   if(Object.hasOwn(visualDocuments,candidate))return;
+   const file=path.resolve(ROOT,candidate);
+   if(!fs.existsSync(file))return;
+   const real=fs.realpathSync(file),relative=path.relative(visualRoot,real);
+   if(!relative||relative.startsWith('..'+path.sep)||relative==='..'||path.isAbsolute(relative)||!fs.statSync(real).isFile())throw Error('Đường dẫn HTML không hợp lệ.');
+   visualDocuments[candidate]=fs.readFileSync(real,'utf8');
  }
+ for(const item of [...snapshot.reports,...snapshot.projects,...snapshot.knowledge]){
+   includeVisual(item.visualPath);
+   for(const match of String(item.body||'').matchAll(/\]\((assets\/visual\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html)\)/g))includeVisual(match[1]);
+   if(!Object.hasOwn(visualDocuments,item.visualPath))delete item.visualPath;
+   delete item.path;
+ }
+ snapshot.visualDocuments=visualDocuments;
  const salt=crypto.randomBytes(16),iv=crypto.randomBytes(12),iterations=600000;
  const key=crypto.pbkdf2Sync(password,salt,iterations,32,'sha256');
  const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);

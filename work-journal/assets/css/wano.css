@@ -314,8 +314,68 @@ html[data-skin=crimson] body #view .flow-map > svg > g:nth-of-type(2) { fill: #3
 html[data-skin=crimson] body #view .flow-map { border-color: #b3202a !important; }
 html[data-skin=crimson] body #view .flow-map-pin { background: linear-gradient(180deg, #3a0d16, #200810) !important; border-color: #b3202a !important; }
 .jfx-skin { width: 100%; }
-html[data-skin=crimson] [data-act=theme] { display: none !important; }
+html[data-skin=crimson] [data-act=theme], html[data-skin=ninja] [data-act=theme] { display: none !important; }
 html[data-skin=crimson] body, html[data-skin=crimson][data-theme=dark] body { --bg:#120508 !important; --panel:#1d0a0f !important; --bd:#4a1a22 !important; --bd2:#33121a !important; --tx:#f6e7e1 !important; --mut:#b99896 !important; --ac:#ff6a58 !important; --ac-t:#ff9a88 !important; --ac-s:#3a1218 !important; }
+
+/* ===== 16b. Chủ đề Ninja hồng đen (gốc, luôn tối) ===== */
+html[data-skin=ninja] { color-scheme: dark; }
+html[data-skin=ninja] body {
+  --bg:#0a0610; --panel:#160b1d; --side:#08040d; --bd:#5a1f48; --bd2:#3a1430;
+  --tx:#fdeaf4; --mut:#c8a2bc; --ac:#ff3d9a; --ac-t:#ff8cc6; --ac-s:#3a1030;
+  --ok:#74d6a4; --ok-s:#10301f; --wa:#ffb35c; --wa-s:#3a2412; --er:#ff8a8a; --er-s:#40141a;
+  --code:#2a0f15; --sh:0 1px 2px #00000066, 0 12px 28px #00000066;
+  --gold:#a8452f; --gold2:#d27a5a; --vermil:#ff2d8a;
+  background-color: #0a0610 !important;
+  background-image:
+    radial-gradient(circle at 78% -10%, #ff3d9a55 0, transparent 46%),
+    radial-gradient(circle at 0% 110%, #4a0b4455 0, transparent 40%) !important;
+  background-attachment: fixed !important;
+}
+html[data-skin=ninja] body #sb {
+  --tx:#fdeaf4; --mut:#c4a2a0; --bd:#ffffff22; --ac:#ff8cc6; --ac-t:#ffc2e0;
+  background: linear-gradient(180deg, #240818 0%, #0e0510 50%, #07030a 100%) !important;
+  box-shadow: inset -1px 0 0 #ff3d9a99, 6px 0 24px #00000066;
+}
+html[data-skin=ninja] body #sb .brand small, html[data-skin=ninja] body #sb .sb-sec { color: #ff8cc6; }
+html[data-skin=ninja] body #sb .logo { background: radial-gradient(circle at 35% 30%, #ff3d9a, #a8106a 70%); border-color: #ff3d9a; box-shadow: 0 0 0 3px #0e0510, 0 0 16px #ff3d9a88; }
+html[data-skin=ninja] body #sb nav a.on { background: linear-gradient(90deg, #c4147a, #6a0f4a) !important; box-shadow: 0 0 0 1px #ff3d9a77, 0 6px 14px #00000077 !important; }
+html[data-skin=ninja] body #sb nav a.on .ic { color: #ffc2e0 !important; }
+html[data-skin=ninja] body #sb nav a em { background: #ff3d9a !important; color: #0e0510 !important; }
+html[data-skin=ninja] body #sb nav a.on:before { background: radial-gradient(circle at 40% 35%, #fff0f8, #ff5cae 60%, #c4147a) !important; box-shadow: 0 0 12px #ff5cae, 0 0 3px #fff !important; }
+html[data-skin=ninja] body .jfx-pond, html[data-skin=ninja] body .jfx-fox-wrap { display: none !important; }
+html[data-skin=ninja] body .jfx-burst, html[data-skin=ninja] body .jfx-trail { background: linear-gradient(135deg, #ffb3da, #ff2d8a); }
+html[data-skin=ninja] body .jfx-ripple { border-color: #ff6cb4; }
+html[data-skin=ninja] body .jfx-firefly { background: #ff8cc6 !important; box-shadow: 0 0 8px #ff3d9a !important; }
+html[data-skin=ninja] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) {
+  background: radial-gradient(ellipse at 100% 20%, #ff3d9a77 0, transparent 60%), linear-gradient(120deg, #0b0510 0%, #2a0a26 55%, #4e1042 100%) !important;
+  border: 1.5px solid #ff3d9a !important; box-shadow: 0 18px 40px #00000088, 0 0 40px #ff3d9a22 !important;
+}
+html[data-skin=ninja] body #view .wano-scene svg { box-shadow: 0 0 0 1.5px #ff3d9a, 0 12px 28px #000000aa !important; }
+html[data-skin=ninja] body #view .quest-scene-tag { background: #0b0510dd !important; color: #ff8cc6 !important; border-color: #ff3d9a !important; }
+html[data-skin=ninja] body #view :is(.neo-hero, .quest-hero) :is(.neo-hero-progress, .wj-collection-stats) { background: #0b051088 !important; border-color: #ff3d9a77 !important; }
+html[data-skin=ninja] body #view :is(.neo-hero, .flow-feature-hero, .quest-hero, .wj-collection-hero) .btn:not(.neo-primary) { border-color: #ff3d9a88 !important; }
+html[data-skin=ninja] body #view :is(.neo-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) :is(h1, h2) { text-shadow: 0 2px 16px #ff3d9a55; }
+html[data-skin=ninja] body #view :is(.neo-metric b, .stat b, .flow-report-kpi strong) { color: #ff8cc6; }
+html[data-skin=ninja] body #view :is(.card, .stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile) { background: var(--panel) !important; border-color: var(--bd) !important; }
+html[data-skin=ninja] body #view :is(a.stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile):hover { border-color: #ff3d9a !important; box-shadow: 0 14px 28px #ff2d8a33, var(--sh) !important; }
+html[data-skin=ninja] body :is(textarea, input:not([type=checkbox]):not([type=radio]), select, .wj-select-trigger) { background: #14060a !important; border-color: var(--bd) !important; color: var(--tx); }
+html[data-skin=ninja] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start), html[data-skin=ninja] body #view .neo-primary { background: #ff2d8a !important; border-color: #ff3d9a !important; box-shadow: 0 2px 0 #7a0f55, 0 0 18px #ff2d8a55 !important; }
+html[data-skin=ninja] body ::selection { background: #ff2d8a; color: #fff; }
+html[data-skin=ninja] body #view .flow-map > svg > rect { fill: #2a0a26; }
+html[data-skin=ninja] body #view .flow-map > svg > g:nth-of-type(1) { fill: #4a1a48; stroke: #ff3d9a; }
+html[data-skin=ninja] body #view .flow-map > svg > g:nth-of-type(2) { fill: #2a0a26; }
+html[data-skin=ninja] body #view .flow-map { border-color: #ff3d9a !important; }
+html[data-skin=ninja] body #view .flow-map-pin { background: linear-gradient(180deg, #2a0a26, #14061a) !important; border-color: #ff3d9a !important; }
+.jfx-skin { width: 100%; }
+html[data-skin=ninja] [data-act=theme] { display: none !important; }
+html[data-skin=ninja] body, html[data-skin=ninja][data-theme=dark] body { --bg:#0a0610 !important; --panel:#160b1d !important; --bd:#5a1f48 !important; --bd2:#3a1430 !important; --tx:#fdeaf4 !important; --mut:#c8a2bc !important; --ac:#ff3d9a !important; --ac-t:#ff8cc6 !important; --ac-s:#3a1030 !important; }
+
+
+html[data-skin=ninja] body { background-image: radial-gradient(circle at 80% -10%, #ff3d9a44 0, transparent 46%), radial-gradient(circle at 0% 110%, #7a0f5a55 0, transparent 40%), repeating-linear-gradient(45deg, #ff3d9a08 0 2px, transparent 2px 22px) !important; }
+html[data-skin=ninja] body #view :is(.card, .stat, .neo-metric, .flow-report-kpi, .pcard, .ccard) { box-shadow: 0 0 0 1px #ff3d9a22, 0 10px 24px #000000aa !important; }
+html[data-skin=ninja] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start), html[data-skin=ninja] body #view .neo-primary { color: #fff !important; }
+html[data-skin=ninja] body #view .px-scene svg { box-shadow: 0 0 0 2px #ff3d9a, 0 0 22px #ff3d9a66, 0 12px 28px #000000cc !important; }
+html[data-skin=ninja] body #sb .logo { background: radial-gradient(circle at 35% 30%, #ff8cc6, #a8106a 70%); }
 
 /* ===== 17. Pixel scenes ===== */
 html body #view .px-scene svg { aspect-ratio: 160/87 !important; border-radius: 14px; image-rendering: pixelated; box-shadow: 0 0 0 2px #1b1747, 0 0 0 4px #f6b93b, 0 12px 26px #1b174788 !important; }

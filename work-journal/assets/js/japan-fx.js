@@ -195,13 +195,16 @@
   function skinBtn() {
     const foot = document.querySelector('#sb .sb-foot');
     if (!foot || foot.querySelector('.jfx-skin')) return;
-    const cur = document.documentElement.dataset.skin === 'crimson' ? 'crimson' : 'wano';
+    const order = ['wano', 'crimson', 'ninja'], names = { wano: 'Wano', crimson: 'Trăng đỏ', ninja: 'Ninja hồng đen' };
+    const d = document.documentElement.dataset.skin;
+    const cur = order.indexOf(d) >= 0 ? d : 'wano';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'btn ghost jfx-skin';
-    b.innerHTML = '<span aria-hidden="true">◐</span><span>Chủ đề: ' + (cur === 'crimson' ? 'Trăng đỏ' : 'Wano') + '</span>';
-    b.title = 'Đổi giữa chủ đề Wano và Trăng đỏ';
+    b.innerHTML = '<span aria-hidden="true">◐</span><span>Chủ đề: ' + names[cur] + '</span>';
+    b.title = 'Đổi sang chủ đề ' + names[next];
     b.addEventListener('click', () => {
-      try { localStorage.setItem('flow-skin', cur === 'crimson' ? 'wano' : 'crimson'); } catch (e) { /* bỏ qua */ }
+      try { localStorage.setItem('flow-skin', next); } catch (e) { /* bỏ qua */ }
       location.reload();
     });
     foot.prepend(b);

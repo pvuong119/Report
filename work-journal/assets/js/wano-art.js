@@ -4,7 +4,7 @@
   'use strict';
   let serial = 0;
   try { document.documentElement.dataset.skin = localStorage.getItem('flow-skin') || 'wano'; } catch (e) { document.documentElement.dataset.skin = 'wano'; }
-  if (document.documentElement.dataset.skin === 'crimson') {
+  if (document.documentElement.dataset.skin === 'crimson' || document.documentElement.dataset.skin === 'ninja') {
     const force = () => { if (document.documentElement.dataset.theme !== 'dark') document.documentElement.dataset.theme = 'dark'; };
     force();
     new MutationObserver(force).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

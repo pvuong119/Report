@@ -110,11 +110,11 @@
       R(x + 2, by - h + 3, 3, 3, lit, ' class="px-flick"') + R(x + w - 5, by - h + 3, 3, 3, lit, ' class="px-flick" style="animation-delay:-1.1s"') + R(x + (w >> 1) - 1, by - 5, 3, 5, '#5a3a2e') +
       R(x - 2, by - h - 1, w + 4, 1, roof) + R(x - 1, by - h - 2, w + 2, 1, roof) + R(x + 1, by - h - 3, w - 2, 1, roof) + R(x + 3, by - h - 4, Math.max(2, w - 6), 1, roof) + R(x - 3, by - h - 2, 1, 1, roof) + R(x + w + 2, by - h - 2, 1, 1, roof);
   }
-  function pagoda(cx, by, n, roof, wall) {
+  function pagoda(cx, by, n, roof, wall, lit) {
     let s = '';
     for (let i = 0; i < n; i++) {
       const y = by - i * 8, w = 13 - i * 2, x = cx - (w >> 1);
-      s += R(x, y - 5, w, 5, wall) + R(x, y - 5, w, 1, '#8a6a52') + R(cx - 1, y - 4, 3, 3, '#ffd36a', ' class="px-flick"') +
+      s += R(x, y - 5, w, 5, wall) + R(x, y - 5, w, 1, '#8a6a52') + R(cx - 1, y - 4, 3, 3, lit || '#ffd36a', ' class="px-flick"') +
         R(x - 4, y - 6, w + 8, 1, roof) + R(x - 3, y - 7, w + 6, 1, roof) + R(x - 1, y - 8, w + 2, 1, roof) + R(x - 5, y - 7, 1, 1, roof) + R(x + w + 4, y - 7, 1, 1, roof);
     }
     return s + R(cx, by - n * 8 - 4, 1, 5, '#e0ae3c') + R(cx - 1, by - n * 8 - 2, 3, 1, '#e0ae3c');
@@ -430,6 +430,181 @@
     return s;
   };
 
+
+  /* ================= CHỦ ĐỀ NINJA HỒNG ĐEN (nhân vật gốc) ================= */
+  SPR.ninja = {
+    pal: { k: '#1a1224', K: '#2e2040', p: '#ff3d9a', P: '#ff8cc6', s: '#f3c9a2', e: '#1a1224', g: '#8a8aa0' },
+    rows: ['...kkkkkkkk...', '..kkkkkkkkkk..', '..kppppppppk..', '..kkkkkkkkkk..', '..kksesseskk..', '..kkkkkkkkkk..', '...pppppppp...', '..kkkpppkkkkpp', '.kkkkkkkkkkkpP', '.kkkkkkkkkkkk.', '.kkppppppppkk.', '.kkkkkkkkkkkk.', '..kkkkkkkkkk..', '..kkkKkkKkkk..', '..kkk....kkk..', '..kKk....kKk..', '..kkk....kkk..', '..ppp....ppp..', '.pppp....pppp.'],
+    alt: ['...kkkkkkkk...', '..kkkkkkkkkk..', '..kppppppppk..', '..kkkkkkkkkk..', '..kksesseskk..', '..kkkkkkkkkk..', '...pppppppp...', '..kkkpppkkkkpP', '.kkkkkkkkkkkp.', '.kkkkkkkkkkkk.', '.kkppppppppkk.', '.kkkkkkkkkkkk.', '..kkkkkkkkkk..', '..kkkKkkKkkk..', '..kkk....kkk..', '.kKk......kKk.', '.kkk......kkk.', '.ppp......ppp.', 'pppp......pppp']
+  };
+  SPR.nsit = { pal: SPR.ninja.pal, rows: SPR.ninja.rows.slice(0, 13).concat(['.kkkkkkkkkkkk.', 'kkKkkkkkkkKkkk', '.KKKKKKKKKKKK.']) };
+  SPR.ncat = {
+    pal: { k: '#241a34', K: '#3a2850', p: '#ff3d9a', P: '#ff8cc6', y: '#ff8cc6' },
+    rows: ['.kk......kk.', '.kKk....kKk.', '.kkkkkkkkkk.', '.kkykkkkykk.', '.kkkkppkkkk.', '..kkkkkkkk..', '..pppppppp..', '.kkkkkkkkkk.', '.kKkkkkkkKk.', '.kkkkkkkkkk.'],
+    alt: ['.kk......kk.', '.kKk....kKk.', '.kkkkkkkkkk.', '.kkkkkkkkkk.', '.kkkkppkkkk.', '..kkkkkkkk..', '..pppppppp..', '.kkkkkkkkkk.', '.kKkkkkkkKk.', '.kkkkkkkkkk.']
+  };
+  SPR.star = {
+    pal: { P: '#ff3d9a', h: '#1a1224', L: '#ffb3da' },
+    rows: ['....P....', '....P....', '...PPP...', '...PLP...', 'PPPPhPPPP', '...PLP...', '...PPP...', '....P....', '....P....'],
+    alt: ['P.......P', '.PP...PP.', '..PP.PP..', '...PLP...', '....h....', '...PLP...', '..PP.PP..', '.PP...PP.', 'P.......P']
+  };
+  SPR.bat = { pal: { b: '#2e2040', p: '#ff8cc6' }, rows: ['b.....b', 'bb.p.bb', '.bbbbb.'], alt: ['.b...b.', 'bbbpbbb', '..bbb..'] };
+
+  const NSKY = ['#07030f', '#10061c', '#1a0a2e', '#2a0e40', '#44124e', '#6a1860'];
+  const nsky = () => sky(NSKY, 58);
+  const nmoon = (x, y, r) => orb(x, y, r, '#ffd6ec', '#ff3d9a', .28) + P('#ffb0d8', disc(x - Math.round(r * .3), y - Math.round(r * .2), Math.max(1, r >> 2)) + disc(x + Math.round(r * .3), y + Math.round(r * .3), Math.max(1, r >> 2)));
+  function towers(seed, by, col, lit, hmin, hmax, wmin, wmax) {
+    const r = rng(seed); let s = '', x = -2;
+    while (x < W) {
+      const w = wmin + Math.floor(r() * (wmax - wmin)), h = hmin + Math.floor(r() * (hmax - hmin));
+      s += R(x, by - h, w, h, col); if (r() < .4) s += R(x + (w >> 1), by - h - 4, 1, 4, col);
+      let d = ''; for (let yy = by - h + 3; yy < by - 2; yy += 4) for (let xx = x + 2; xx < x + w - 2; xx += 3) if (r() < .42) d += box(xx, yy, 1, 2);
+      s += P(lit, d, ' class="px-flick" style="animation-duration:' + (2 + r() * 3).toFixed(1) + 's"'); x += w + (r() < .3 ? 1 : 0);
+    }
+    return s;
+  }
+  const nground = (y, c) => R(0, y, W, H - y, c || '#0a0510') + R(0, y, W, 1, '#ff3d9a') + R(0, y + 1, W, 1, '#ff3d9a', ' opacity=".25"');
+  const neonSign = (x, y, w, h, c) => G(R(x - 1, y - 1, w + 2, h + 2, c, ' opacity=".28"') + R(x, y, w, h, '#10061c') + R(x, y, w, 1, c) + R(x, y + h - 1, w, 1, c) + R(x, y, 1, h, c) + R(x + w - 1, y, 1, h, c) + R(x + 3, y + 3, Math.max(2, w - 6), 1, c) + R(x + 3, y + (h >> 1) + 1, Math.max(2, (w >> 1)), 1, c), 'px-flick', 'animation-duration:' + (1.4 + (x % 5) * .3) + 's');
+  const nstar = (x, y, dur, del) => G(sp('star', x, y, { shadow: false, fps: .3 }), 'px-walk', 'animation-duration:' + dur + 's;animation-delay:-' + del + 's');
+  const batfly = (y, dur, del, dir) => G(sp('bat', 0, y, { shadow: false, flip: dir < 0, fps: .4 }), dir < 0 ? 'px-walkl' : 'px-walk', 'animation-duration:' + dur + 's;animation-delay:-' + del + 's');
+  const pk = '#ff3d9a', pk2 = '#ff8cc6', bk = '#0c0614', bk2 = '#1a0e26', bk3 = '#2e1c44';
+
+  const SN = {};
+  SN.roof = () => {
+    let s = nsky() + stars(24, 3, 30) + nmoon(118, 24, 12) + cloud(10, 30, 120, 30, '#3a1458', '#220a3a') + cloud(30, 24, 150, 100, '#44164e', '#2a0e40');
+    s += ridge('#2a0f40', 56, 20, 26, 0, 15, 7, '#3e1658') + ridge('#1a0a2c', 60, 14, 20, 9, 12, 2, '#2e1448');
+    s += pagoda(28, 64, 4, bk, bk2, pk) + pagoda(132, 62, 3, bk, bk2, pk2) + towers(5, 66, bk2, pk, 8, 16, 8, 14);
+    s += R(0, 68, W, H - 68, bk) + R(0, 68, W, 1, pk) + R(0, 69, W, 1, pk, ' opacity=".25"');
+    for (let y = 72; y < H; y += 4) for (let x = (y % 8 ? 0 : 4); x < W; x += 8) s += R(x, y, 6, 1, bk3);
+    s += R(58, 62, 44, 8, bk2) + R(58, 62, 44, 1, pk2) + R(52, 60, 56, 2, bk) + R(56, 58, 48, 2, bk) + R(64, 56, 32, 2, bk) + R(48, 61, 2, 2, bk) + R(110, 61, 2, 2, bk);
+    s += sp('ninja', 73, 38, { cls: 'px-bob', style: 'animation-duration:2.2s', shadow: false }) + sp('ncat', 100, 50, { fps: 1.8 }) + nstar(0, 42, 16, 4);
+    s += batfly(14, 34, 5, 1) + batfly(26, 46, 30, -1) + falling(14, 3, pk2, 14, 1, 160, 0);
+    return s;
+  };
+  SN.dojo = () => {
+    let s = R(0, 0, W, H, '#1c0f1a') + R(0, 0, W, 56, '#241426');
+    for (let x = 0; x < W; x += 10) s += R(x, 0, 1, 56, '#150a14');
+    s += R(0, 54, W, 3, '#3a1c34') + R(0, 57, W, H - 57, '#2a1626'); for (let x = 0; x < W; x += 24) s += R(x, 57, 1, H - 57, '#1a0c18'); for (let y = 64; y < H; y += 10) s += R(0, y, W, 1, '#1a0c18');
+    // cửa sổ + trăng hồng
+    s += R(56, 8, 48, 36, '#10061c') + nmoon(82, 22, 7).replace(/^/, '') + R(56, 8, 48, 36, '#10061c', ' opacity=".0"');
+    s += R(54, 6, 52, 3, '#3a1c34') + R(54, 44, 52, 3, '#3a1c34') + R(54, 6, 3, 41, '#3a1c34') + R(103, 6, 3, 41, '#3a1c34') + R(79, 9, 2, 35, '#3a1c34') + R(57, 26, 46, 2, '#3a1c34');
+    // biểu ngữ ngôi sao
+    s += R(14, 4, 20, 34, '#12071a') + R(14, 4, 20, 2, pk) + R(14, 36, 20, 2, pk) + sp('star', 19, 14, { shadow: false, fps: .6 });
+    // giá vũ khí
+    s += R(120, 16, 34, 2, '#5a3450') + sp('star', 124, 6, { shadow: false, fps: 5 }) + R(138, 8, 1, 14, '#c8c0d8') + R(138, 22, 1, 3, pk) + R(146, 8, 1, 14, '#c8c0d8') + R(146, 22, 1, 3, pk) + R(120, 28, 34, 2, '#5a3450');
+    s += lantern(40, 0, pk) + lantern(112, 0, pk2) + R(40, 0, 1, 1, '#000');
+    // cọc tập
+    s += R(124, 44, 4, 30, '#6a3c3a') + R(118, 50, 16, 3, '#6a3c3a') + R(118, 50, 16, 1, '#8a5a52') + R(123, 56, 6, 10, '#d8a860') + R(123, 56, 6, 1, '#b88840') + R(124, 74, 4, 2, '#4a2a2a');
+    s += R(26, 76, 30, 3, '#3a1c34') + R(26, 76, 30, 1, pk);
+    s += sp('ninja', 66, 48, { cls: 'px-bob', style: 'animation-duration:1s' }) + sp('ncat', 100, 70, { fps: 1.6 }) + nstar(0, 58, 12, 3);
+    return s;
+  };
+  SN.neon = () => {
+    let s = nsky() + stars(18, 9, 30) + nmoon(40, 26, 11) + cloud(12, 26, 140, 60, '#3a1458', '#220a3a');
+    s += towers(11, 66, '#1c0e2e', '#85196a', 20, 40, 8, 14) + towers(23, 72, bk, pk, 14, 34, 10, 18);
+    s += neonSign(14, 38, 20, 10, pk) + neonSign(126, 34, 22, 12, '#c06aff') + neonSign(84, 46, 16, 8, pk2) + P('#ff2a3a', dots([[22, 26], [100, 20], [140, 18]]), ' class="px-flick" style="animation-duration:1s"');
+    s += R(0, 76, W, H - 76, bk) + R(0, 76, W, 1, pk) + R(0, 77, W, 1, pk, ' opacity=".3"');
+    for (let x = 0; x < W; x += 20) s += R(x, 80, 10, 1, bk3);
+    s += walk('ninja', 56, 1, 28, 6, .35) + sp('ncat', 128, 66, { fps: 1.6 }) + nstar(0, 36, 14, 2) + batfly(10, 40, 12, -1);
+    s += rain(26, 4, '#c86ab4', 1.4);
+    return s;
+  };
+  SN.bridge = () => {
+    let s = nsky() + stars(22, 2, 30) + nmoon(76, 30, 15) + cloud(8, 28, 120, 70, '#3a1458', '#220a3a');
+    s += ridge('#2a0f40', 50, 18, 26, 5, 14, 2, '#40165a') + ridge('#150820', 54, 10, 18, 8, 10, 3, '#2a1040');
+    s += water(54, ['#2a0e40', '#220a36', '#1a082c', '#120622'], 9, '#ff6cb8') + P('#ffd6ec', run(70, 56, 12) + run(66, 59, 20) + run(68, 62, 16) + run(62, 65, 28), ' class="px-f1" style="animation-duration:2s" opacity=".5"') + P('#ffd6ec', run(72, 56, 8) + run(68, 59, 16) + run(66, 62, 20) + run(64, 65, 24), ' class="px-f2" style="animation-duration:2s" opacity=".5"');
+    let deck = '', rail = '';
+    for (let x = 22; x <= 138; x++) { const t = (x - 80) / 58, y = Math.round(50 - 14 * (1 - t * t)); deck += run(x, y, 1) + run(x, y + 1, 1); if (x % 6 === 0) rail += box(x, y - 3, 1, 3); }
+    s += P(bk, deck) + P(pk, rail) + R(22, 50, 3, 16, bk) + R(135, 50, 3, 16, bk);
+    for (let x = 22; x <= 138; x++) { const t = (x - 80) / 58, y = Math.round(50 - 14 * (1 - t * t)); s += R(x, y - 3, 1, 1, pk); }
+    s += lantern(60, 42, pk) + lantern(104, 42, pk2) + boat(100, 74, '#2e1c44', '#ff8cc6') + boat(14, 78, '#2e1c44', '#c8a0d8');
+    s += sp('ninja', 73, 17, { cls: 'px-bob', style: 'animation-duration:1.6s', shadow: false }) + batfly(12, 44, 3, 1) + flies(8, 5, 60, 82).replace(/#ffe27a/g, pk2);
+    return s;
+  };
+  SN.bamboo = () => {
+    let s = sky(['#07030f', '#10061c', '#1a0a2e', '#2a0e40'], 60) + nmoon(130, 16, 8) + stars(14, 4, 30);
+    s += ridge('#1a0a2c', 56, 16, 26, 0, 14, 8, '#2e1448') + R(0, 58, W, H - 58, '#0e0618');
+    const xs = [4, 20, 36, 100, 118, 136, 150, 68], cs = ['#2e1448', '#3a1858', '#241038'];
+    xs.forEach((x, i) => { s += bamboo(x, cs[i % 3], '#ff5cae', i * .7); });
+    s += leaves(22, 16, '#ff5cae') + leaves(120, 30, '#ff8cc6') + leaves(38, 40, '#c4147a') + leaves(150, 20, '#ff5cae');
+    s += toro(36, 82).replace(/#ffd36a/g, pk) + toro(112, 82).replace(/#ffd36a/g, pk) + R(0, 82, W, 5, '#07030c');
+    s += sp('nsit', 73, 62, { cls: 'px-bob', style: 'animation-duration:3s', shadow: false }).replace('translate(73 62)', 'translate(73 63)') + sp('ncat', 92, 74, { fps: 2 });
+    s += flies(14, 7, 36, 82).replace(/#ffe27a/g, pk2) + falling(8, 5, pk2, 18, 1, 160, 0);
+    return s;
+  };
+  SN.peak = () => {
+    let s = sky(['#12081f', '#2a0e40', '#5a1456', '#a01a78', '#e0308a', '#ff6cb4', '#ffb0d4'], 60);
+    s += stars(14, 8, 24) + orb(104, 54, 16, '#fff0f8', '#ff6cb4', .28) + R(0, 54, W, 2, '#ffd6ec', ' opacity=".4"');
+    s += cloud(10, 30, 130, 10, '#e0308a', '#8a1a68') + cloud(28, 24, 170, 110, '#ff8cc6', '#c4147a');
+    s += ridge('#6a1860', 56, 20, 22, 0, 13, 5, '#a02a84') + ridge('#3a0e48', 62, 16, 26, 11, 12, 4, '#5a1a68') + ridge('#1a0a2c', 68, 12, 20, 5, 10, 1, '#2e1448');
+    s += P('#0a0510', 'M0 50h6v1h4v2h4v3h4v2h6v3h8v3h8v3h8v3h10V87H0z') + pine(8, 50, '#14081e', '#2a1440') + pine(26, 54, '#14081e', '#2a1440');
+    s += sp('ninja', 40, 31, { cls: 'px-bob', style: 'animation-duration:2s', shadow: false }) + R(0, 80, W, 7, '#07030c');
+    s += batfly(14, 60, 5, 1) + batfly(24, 50, 30, 1) + batfly(18, 44, 44, 1) + torii(130, 70, 18, '#0a0510').replace(/#2a1a24/g, pk);
+    return s;
+  };
+  SN.storm = () => {
+    let s = sky(['#0a0612', '#120a1e', '#1c1030', '#2a1844', '#3e2058'], 56);
+    s += cloud(2, 44, 90, 10, '#2a1844', '#160c28') + cloud(12, 50, 120, 70, '#1e1034', '#10081e') + cloud(4, 40, 100, 40, '#34204e', '#1a0e2c');
+    s += G(R(0, 0, W, H, '#ffd6ec'), 'px-flash') + G(P('#ff8cc6', 'M96 14h3v6h-3zM93 20h3v6h-3zM96 26h3v6h-3zM92 32h3v5h-3zM89 37h3v6h-3z') + P('#fff', 'M97 14h1v6h-1z'), 'px-bolt');
+    s += ridge('#1a0e2c', 52, 12, 24, 4, 13, 3, '#2e1c44') + R(0, 56, W, H - 56, '#0c0614') + R(0, 56, W, 1, '#6a1860');
+    s += R(94, 46, 40, 14, bk2) + R(94, 46, 40, 1, pk2) + R(90, 44, 48, 2, bk) + R(93, 42, 42, 2, bk) + R(98, 40, 32, 2, bk) + R(104, 38, 20, 2, bk) + R(100, 50, 6, 6, pk, ' class="px-flick"') + R(116, 50, 6, 6, pk2, ' class="px-flick" style="animation-delay:-.7s"');
+    for (let y = 66; y < H; y += 4) for (let x = (y % 8 ? 0 : 4); x < W; x += 8) s += R(x, y, 6, 1, '#1a0e2a');
+    s += R(0, 60, W, 1, pk, ' opacity=".5"') + sp('ninja', 36, 41, { cls: 'px-bob', style: 'animation-duration:.8s' });
+    s += rain(70, 5, '#d86aa8', .7) + rain(40, 9, '#8a3a7a', 1.1);
+    return s;
+  };
+  SN.lake = () => {
+    let s = sky(['#07030f', '#10061c', '#1a0a2e', '#2a0e40'], 52) + stars(36, 6, 38) + nmoon(80, 20, 12);
+    s += cloud(8, 28, 140, 30, '#34124e', '#1c0a30') + ridge('#150820', 48, 16, 24, 3, 13, 8, '#2a1040') + ridge('#0c0414', 52, 10, 18, 0, 11, 4, '#1c0a2c');
+    s += water(52, ['#20093a', '#180630', '#120528', '#0c031e'], 14, '#ff6cb8') + P('#ffd6ec', run(74, 56, 12) + run(70, 59, 20) + run(72, 62, 16) + run(66, 65, 28) + run(70, 68, 20), ' class="px-f1" style="animation-duration:2s" opacity=".5"') + P('#ffd6ec', run(76, 56, 8) + run(72, 59, 16) + run(70, 62, 20) + run(72, 65, 16) + run(66, 68, 28), ' class="px-f2" style="animation-duration:2s" opacity=".5"');
+    s += P('#a01a78', disc(20, 76, 5) + disc(130, 80, 5) + disc(44, 82, 4)) + P('#ff8cc6', run(18, 74, 3)) + R(130, 77, 2, 2, '#fff') + R(20, 73, 2, 2, '#fff');
+    s += R(60, 62, 44, 4, '#1a0e26') + R(56, 66, 52, 3, '#120a1c') + R(52, 69, 60, 18, '#0a0510') + R(60, 62, 44, 1, pk);
+    s += sp('nsit', 73, 47, { cls: 'px-bob', style: 'animation-duration:3.2s', shadow: false }) + sp('ncat', 98, 62, { fps: 1.8 });
+    s += toro(130, 66).replace(/#ffd36a/g, pk) + toro(24, 66).replace(/#ffd36a/g, pk) + flies(14, 3, 40, 84).replace(/#ffe27a/g, pk2);
+    return s;
+  };
+  SN.forge = () => {
+    let s = R(0, 0, W, H, '#140a18') + R(0, 0, W, 60, '#1c0e22');
+    for (let y = 0; y < 60; y += 6) { s += R(0, y, W, 1, '#10081a'); for (let x = (y / 6 % 2) * 8; x < W; x += 16) s += R(x, y, 1, 6, '#10081a'); }
+    s += R(0, 60, W, H - 60, '#2a1630') + R(0, 60, W, 2, pk);
+    s += R(10, 26, 46, 38, '#3a2244') + R(10, 26, 46, 2, '#5a3a66') + R(18, 34, 30, 26, '#0a0410');
+    s += G(P('#a01a78', box(20, 54, 26, 6) + box(22, 50, 22, 4)) + P(pk, box(24, 52, 18, 8) + box(26, 48, 14, 4) + box(29, 45, 8, 3)) + P('#ffd6ec', box(28, 55, 10, 5) + box(30, 51, 6, 4)), 'px-flick', 'animation-duration:.5s');
+    s += P(pk, disc(33, 50, 30), ' opacity=".09"') + P(pk, disc(33, 50, 22), ' opacity=".09"');
+    s += R(30, 8, 6, 18, '#3a2444') + G(P('#8a7090', disc(33, 6, 3) + disc(36, 2, 2)), 'px-smoke', 'animation-duration:4s');
+    s += R(80, 58, 30, 3, '#6a6a80') + R(84, 55, 22, 3, '#8a8aa0') + R(104, 56, 8, 2, '#8a8aa0') + R(88, 61, 14, 8, '#3a3a50') + R(84, 69, 22, 3, '#2a2a40') + R(86, 54, 12, 1, pk);
+    s += sp('ninja', 112, 40, { cls: 'px-bob', style: 'animation-duration:.6s' }) + G(R(108, 44, 7, 4, '#8a8aa0') + R(110, 47, 1, 8, '#6a4a60'), 'px-bob', 'animation-duration:.6s;animation-delay:-.3s');
+    s += G(P('#ffd6ec', dots([[90, 52], [94, 50], [98, 52], [92, 48], [96, 46]])), 'px-spark', 'animation-duration:1.2s') + G(P(pk, dots([[88, 50], [100, 50], [94, 44]])), 'px-spark', 'animation-duration:1.2s;animation-delay:-.6s');
+    s += R(66, 12, 22, 1, '#5a3a66') + sp('star', 68, 14, { shadow: false, fps: 4 }) + sp('star', 79, 14, { shadow: false, fps: 4 }) + R(124, 12, 20, 1, '#5a3a66') + R(128, 13, 1, 14, '#c8c0d8') + R(128, 27, 1, 3, pk) + R(136, 13, 1, 14, '#c8c0d8') + R(136, 27, 1, 3, pk);
+    s += R(12, 72, 20, 8, '#3a2244') + R(12, 72, 20, 1, '#5a3a66') + sp('ncat', 144, 76, { fps: 2 });
+    return s;
+  };
+  SN.market = () => {
+    let s = nsky() + stars(20, 4, 30) + nmoon(130, 20, 9);
+    s += firework(36, 22, pk, 0) + firework(80, 16, '#ffd6ec', 2) + firework(120, 34, '#c06aff', 3.5);
+    s += ridge('#1a0a2c', 58, 14, 26, 0, 14, 5, '#2e1448') + R(0, 62, W, H - 62, '#0e0618');
+    s += house(6, 66, 18, 14, '#0c0614', '#1e1030', pk) + house(130, 66, 20, 16, '#0c0614', '#1e1030', pk2) + house(100, 66, 14, 11, '#0c0614', '#1e1030', pk);
+    s += R(0, 70, W, H - 70, '#1a0e26') + R(0, 70, W, 1, pk);
+    for (let x = 0; x < W; x += 12) s += R(x, 74 + (x % 24 ? 3 : 0), 8, 1, '#2a1a3a');
+    s += lanternString(0, 40, 80, 38, 7, 6) + lanternString(80, 38, 160, 42, 7, 6) + lanternString(0, 52, 80, 50, 6, 5) + lanternString(80, 50, 160, 52, 6, 5);
+    s += stripeAwning(34, 62, 22, pk, bk2) + R(36, 67, 18, 6, '#1a0e26') + P(pk2, dots([[39, 69], [43, 70], [47, 69], [50, 70]]), ' class="px-flick"') + stripeAwning(70, 62, 22, '#c06aff', bk2) + R(72, 67, 18, 6, '#1a0e26');
+    s += walk('ninja', 52, 1, 40, 10, .4) + sp('ncat', 124, 77, { fps: 1.6 }) + walk('ncat', 76, -1, 52, 24, .6);
+    return s;
+  };
+  SN.stairs = () => {
+    let s = nsky() + stars(22, 7, 34) + nmoon(30, 20, 10) + cloud(8, 28, 130, 20, '#3a1458', '#220a3a');
+    s += ridge('#2a0f40', 46, 24, 30, 0, 18, 6, '#40165a') + ridge('#150820', 52, 16, 22, 8, 14, 1, '#2a1040') + R(0, 54, W, H - 54, '#0c0614') + R(0, 52, W, 5, '#ff3d9a', ' opacity=".12"');
+    for (let i = 0; i < 28; i++) { const x = 4 + i * 4, y = 84 - i * 2; s += R(x, y, 18, 2, i % 2 ? '#2e1c44' : '#241436') + R(x, y + 2, 18, 1, i % 4 ? '#12081c' : pk); }
+    s += R(112, 28, 36, 14, bk2) + R(112, 28, 36, 1, pk2) + R(118, 32, 8, 10, '#0a0510') + R(132, 32, 10, 6, pk, ' class="px-flick"') + R(106, 26, 48, 2, bk) + R(109, 24, 42, 2, bk) + R(114, 22, 32, 2, bk) + R(122, 20, 16, 2, bk) + R(104, 25, 2, 2, bk) + R(154, 25, 2, 2, bk);
+    s += torii(100, 34, 18, pk) + toro(50, 62).replace(/#ffd36a/g, pk) + toro(78, 48).replace(/#ffd36a/g, pk);
+    s += G(sp('ninja', 0, -18, { fps: .6 }), 'px-climb', 'animation-duration:20s') + falling(18, 4, pk2, 9, 1, 160, 0) + batfly(10, 44, 10, 1);
+    return s;
+  };
+  const MAPN = {
+    dashboard: 'roof', today: 'dojo', calendar: 'neon', weekly: 'bridge', daily: 'market', editor: 'dojo', builder: 'forge', kb: 'bamboo',
+    projects: 'neon', backlog: 'market', changelog: 'stairs', analytics: 'peak', alerts: 'storm', focus: 'lake', world: 'peak', achievements: 'roof', settings: 'forge', search: 'bamboo'
+  };
+  const FLIPN = { editor: 1, projects: 1, backlog: 1, world: 1, achievements: 1, settings: 1, search: 1 };
+
   const MAP = {
     dashboard: 'village', today: 'dawn', calendar: 'seasons', weekly: 'bridge', daily: 'festival', editor: 'study', builder: 'forge',
     kb: 'bamboo', projects: 'harbor', backlog: 'market', changelog: 'stairs', analytics: 'sunset', alerts: 'storm', focus: 'moonlake', world: 'voyage',
@@ -437,9 +612,18 @@
   };
 
   window.wanoScene = function (page) {
-    const key = MAP[page] || 'village';
+    const skinName = document.documentElement.dataset.skin;
     const id = 'pxv' + (++uid);
-    const crimson = document.documentElement.dataset.skin === 'crimson';
+    if (skinName === 'ninja') {
+      const nk = MAPN[page] || 'roof';
+      let ni = SN[nk]();
+      ni = ni.replace(/#d9382e/g, '#ff3d9a').replace(/#f08a3c/g, '#c06aff').replace(/#ffd36a/g, '#ff8cc6').replace(/#2f6a3a/g, '#7a0f5a').replace(/#e0ae3c/g, '#ff5cae').replace(/#ffe27a/g, '#ff8cc6');
+      if (FLIPN[page]) ni = G(ni, '', '', 'translate(' + W + ' 0) scale(-1 1)');
+      ni += vignette(id);
+      return '<div class="quest-world world-illustration wano-scene px-scene px-ninja" data-scene="n-' + nk + '" aria-hidden="true"><svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">' + ni + '</svg></div>';
+    }
+    const key = MAP[page] || 'village';
+    const crimson = skinName === 'crimson';
     let inner = SC[key]();
     if (crimson) inner += R(0, 0, W, H, '#9a1024', ' opacity=".42" style="mix-blend-mode:multiply"') + R(0, 0, W, H, '#14040a', ' opacity=".22"');
     inner += vignette(id);

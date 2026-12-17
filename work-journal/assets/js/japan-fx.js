@@ -47,7 +47,7 @@
     const el = document.createElement('div');
     el.className = 'jfx-pond';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = pondSvg;
+    el.innerHTML = '<span class="jfx-fox-wrap">' + FOX + '</span>' + pondSvg;
     const foot = sb.querySelector('.sb-foot');
     foot ? sb.insertBefore(el, foot) : sb.append(el);
   }
@@ -88,6 +88,35 @@
 
   // ---------- 3. Hero: sóng seigaiha trôi + ánh sáng quét ----------
   const HERO = '.neo-hero,.flow-feature-hero,.wj-collection-hero,.quest-hero,.page-h.flow-hero-heading';
+  const CAT = `<svg class="jfx-cat" viewBox="0 0 64 52" aria-hidden="true"><g class="jfx-cat-b">
+<path class="jfx-scarf" d="M38 20 C28 18 20 24 8 20 C16 28 26 24 38 27 Z" fill="#d8344b"/>
+<g class="jfx-leg jfx-l1"><rect x="24" y="36" width="6" height="12" rx="3" fill="#1d2142"/></g>
+<g class="jfx-leg jfx-l2"><rect x="38" y="36" width="6" height="12" rx="3" fill="#1d2142"/></g>
+<path d="M22 22 Q34 16 46 24 L46 40 Q34 44 22 40 Z" fill="#2b3160"/>
+<path d="M22 30 Q10 28 6 16" stroke="#2b3160" stroke-width="5" fill="none" stroke-linecap="round" class="jfx-tail"/>
+<rect x="22" y="31" width="24" height="3" fill="#d8344b"/>
+<g class="jfx-leg jfx-l3"><rect x="30" y="36" width="6" height="12" rx="3" fill="#2b3160"/></g>
+<path d="M36 8 L40 -1 L47 6 Q52 8 54 16 Q54 25 45 27 L36 27 Q28 25 28 16 Q29 10 36 8 Z" fill="#2b3160"/>
+<path d="M35 5 L37 -2 L42 4 Z" fill="#2b3160"/>
+<rect x="31" y="13" width="23" height="8" rx="4" fill="#f4dcc0"/>
+<ellipse cx="38" cy="17" rx="2.1" ry="2.6" fill="#1a1a2e"/><ellipse cx="48" cy="17" rx="2.1" ry="2.6" fill="#1a1a2e"/>
+<circle cx="38.7" cy="16.2" r=".7" fill="#fff"/><circle cx="48.7" cy="16.2" r=".7" fill="#fff"/>
+<path d="M30 11 L54 11" stroke="#d8344b" stroke-width="2.6"/>
+<path d="M30 11 Q22 8 16 12 Q22 15 30 14 Z" fill="#d8344b"/>
+</g></svg>`;
+  const FOX = `<svg class="jfx-fox" viewBox="0 0 70 70" aria-hidden="true">
+<g class="jfx-fox-tail"><path d="M48 58 Q70 54 66 30 Q58 44 44 46 Z" fill="#f08a3c"/><path d="M62 38 Q67 32 66 30 Q58 36 56 42 Z" fill="#fff6e8"/></g>
+<path d="M20 66 Q18 44 34 40 Q50 44 48 66 Z" fill="#f08a3c"/>
+<path d="M28 66 Q34 50 40 66 Z" fill="#fff6e8"/>
+<path d="M18 30 L14 8 L30 18 L40 18 L56 8 L52 30 Q50 46 34 46 Q20 46 18 30 Z" fill="#f08a3c"/>
+<path d="M17 12 L21 22 L26 18 Z M53 12 L49 22 L44 18 Z" fill="#2b1b2e"/>
+<path d="M24 34 Q34 30 46 34 Q42 46 34 46 Q26 46 24 34 Z" fill="#fff6e8"/>
+<path class="jfx-fox-eye" d="M24 28 Q28 24 31 28 M39 28 Q42 24 46 28" stroke="#2b1b2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M32 36 L36 36 L34 39 Z" fill="#2b1b2e"/>
+<path d="M27 26 L31 24 M43 26 L39 24" stroke="#d8344b" stroke-width="2" stroke-linecap="round"/>
+<path d="M30 12 Q34 9 38 12" stroke="#d8344b" stroke-width="2" fill="none"/>
+</svg>`;
+
   function decorateHeroes() {
     document.querySelectorAll('#view ' + HERO.split(',').join(',#view ')).forEach(h => {
       if (h.querySelector(':scope > .jfx-hero-fx')) return;
@@ -95,7 +124,7 @@
       const fx = document.createElement('div');
       fx.className = 'jfx-hero-fx';
       fx.setAttribute('aria-hidden', 'true');
-      fx.innerHTML = (h.matches('.page-h.flow-hero-heading,.flow-feature-hero') ? edoSvg() : '') + '<i class="jfx-waves"></i><i class="jfx-sheen"></i>';
+      fx.innerHTML = (h.matches('.page-h.flow-hero-heading,.flow-feature-hero') ? edoSvg() : '') + '<i class="jfx-waves"></i><i class="jfx-sheen"></i>' + (h.matches('.page-h.flow-hero-heading,.flow-feature-hero') ? '<span class="jfx-cat-run">' + CAT + '</span>' : '');
       h.append(fx);
     });
   }

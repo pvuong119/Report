@@ -231,7 +231,8 @@
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
     n.alerts=alertGroups(WJ.backlog,today()).late.length;
     const cfg = WJ.config || {};
-    const navLink=([h,ic,label])=>`<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h]!==undefined?`<em class="${['backlog','alerts'].includes(h)&&n[h]?'warn':''}">${n[h]}</em>`:''}</a>`;
+    const NAV_JA={'':'概要',daily:'日報',weekly:'週報',analytics:'分析',alerts:'警報',projects:'案件',calendar:'暦',kb:'知識',changelog:'履歴',world:'世界',achievements:'功績',today:'今日',backlog:'任務',editor:'筆記',builder:'創作',focus:'集中',settings:'設定'};
+    const navLink=([h,ic,label])=>`<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${NAV_JA[h]?`<small class="ja" lang="ja" aria-hidden="true">${NAV_JA[h]}</small>`:''}${n[h]!==undefined?`<em class="${['backlog','alerts'].includes(h)&&n[h]?'warn':''}">${n[h]}</em>`:''}</a>`;
     $('#sb').innerHTML = `
       <a class="brand" href="#/" aria-label="Work Journal — trang tổng quan"><span class="logo wj-brand-logo" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g fill="#f5b8ce"><ellipse cx="16" cy="16" rx="5" ry="13" transform="rotate(45 16 16)"/><ellipse cx="16" cy="16" rx="5" ry="13" transform="rotate(-45 16 16)"/></g><circle cx="16" cy="16" r="3.1" fill="#3c2535"/></svg></span><span><b>flow<span style="color:var(--ac)">.</span></b><small>Personal workspace</small></span></a>
       <nav class="flow-nav-group" aria-label="Theo dõi và báo cáo"><div class="sb-sec">${NAV_GROUPS[0][0]}</div>${NAV_GROUPS[0][1].map(navLink).join('')}</nav>
@@ -1028,6 +1029,7 @@
     const foreground='<g class="world-foreground" fill="#eab0b8" opacity=".8">'+Array.from({length:9},(_,i)=>'<ellipse class="world-drift" cx="'+(14+(i*57)%460)+'" cy="'+(18+(i*37)%215)+'" rx="3.5" ry="2" style="animation-delay:-'+i*.8+'s"/>').join('')+'</g>';
     return '<div class="quest-world world-illustration" aria-hidden="true"><svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" fill="none">'+art+ambient+(enhanced?'':foreground+flowSceneDetails(page))+'</svg></div>';
   }
+  const FLOW_EYEBROW={calendar:['暦','CALENDAR'],analytics:['分析','INSIGHTS'],alerts:['警報','ALERTS'],focus:['集中','FOCUS'],daily:['日報','DAILY REPORT']};
   function decorateQuestPage(el){
     const page=document.body.dataset.neoPage||'dashboard';
     if(el.querySelector('.wj-html-workspace')||el.querySelector('.quest-hero'))return;
@@ -1038,6 +1040,9 @@
       if(header&&!header.querySelector('.flow-mini-scene')){
         const miniature=document.createElement('div');miniature.className='flow-mini-scene no-print';miniature.dataset.scene=page;miniature.setAttribute('aria-hidden','true');miniature.innerHTML=flowWorldScene(page);
         header.classList.add('flow-living-heading');header.append(miniature);
+        const tag=FLOW_EYEBROW[page];
+        if(tag&&page!=='daily'){header.classList.add('flow-hero-heading');const h1=header.querySelector('h1');if(h1&&!header.querySelector('.flow-eyebrow'))h1.insertAdjacentHTML('beforebegin','<small class="flow-eyebrow"><span lang="ja">'+tag[0]+'</span> · '+tag[1]+'</small>');}
+        else if(tag&&page==='daily'){const h1=header.querySelector('h1');if(h1&&!header.querySelector('.flow-eyebrow'))h1.insertAdjacentHTML('beforebegin','<small class="flow-eyebrow"><span lang="ja">'+tag[0]+'</span> · '+tag[1]+'</small>');}
         return;
       }
       if(page==='daily'||page==='focus')return;

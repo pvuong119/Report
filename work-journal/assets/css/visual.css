@@ -1321,3 +1321,50 @@ body[data-neo-page=daily] .wj-day-picker{display:grid!important;grid-template-co
 .flow-alert-kpis .flow-report-kpi{text-wrap:balance}
 @media(min-width:900px){.flow-alert-kpis .flow-report-kpi{display:grid;grid-template-rows:4.5em auto auto;align-content:start;gap:4px}}
 .flow-evidence-row b,.flow-evidence-row small{text-wrap:pretty}
+
+/* ===== FLOW · Nhật Bản đồng bộ (和): chữ Hán, hero thống nhất, chuyển động chậm mượt ===== */
+:root{
+  --jp:"Noto Serif JP","Shippori Mincho","Yu Mincho","Hiragino Mincho ProN","MS PMincho",serif;
+  --wave-ink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28' fill='none' stroke='%23f5cbd9' stroke-opacity='.16' stroke-width='1'%3E%3Cg id='a'%3E%3Ccircle cx='0' cy='28' r='28'/%3E%3Ccircle cx='0' cy='28' r='22'/%3E%3Ccircle cx='0' cy='28' r='16'/%3E%3Ccircle cx='0' cy='28' r='10'/%3E%3Ccircle cx='0' cy='28' r='4'/%3E%3C/g%3E%3Cuse href='%23a' x='56'/%3E%3Cuse href='%23a' x='28' y='0'/%3E%3C/svg%3E");
+}
+.ja,.flow-eyebrow span,[lang=ja]{font-family:var(--jp)}
+
+/* Menu: chữ Hán nhỏ cạnh nhãn */
+#sb nav a .ja{margin-left:auto;flex:none;white-space:nowrap;font-size:11px;letter-spacing:.04em;font-weight:500;color:var(--mut);opacity:.72;transition:opacity .4s,color .4s}
+#sb nav a em{margin-left:6px}
+#sb nav a:hover .ja,#sb nav a.on .ja{opacity:1;color:var(--ac-t)}
+
+/* Tiêu đề trang: eyebrow chữ Hán + hero giống Today / Kho kiến thức */
+.flow-eyebrow{display:block;margin:0 0 6px;font-size:11px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.flow-eyebrow span{color:var(--ac);font-weight:700;letter-spacing:.1em}
+body #view .page-h.flow-hero-heading{position:relative;overflow:hidden;gap:24px;padding:26px 32px;margin-bottom:22px;border:1px solid #d8b6c46b;border-radius:24px;color:#fff0f0;
+  background:radial-gradient(ellipse at 84% 20%,#a47791,transparent 60%),linear-gradient(120deg,#34283e,#69516b);box-shadow:0 12px 32px #2a1b3038}
+body #view .page-h.flow-hero-heading::before{content:"";position:absolute;inset:0;background:var(--wave-ink) left bottom/56px 28px repeat-x;pointer-events:none}
+body #view .page-h.flow-hero-heading>*{position:relative}
+body #view .page-h.flow-hero-heading h1{margin:4px 0 6px;color:#fff5ed;text-shadow:0 1px 6px #201524a0}
+body #view .page-h.flow-hero-heading .sub{margin:0;color:#f4dce6;line-height:1.6}
+body #view .page-h.flow-hero-heading .flow-eyebrow{color:#f5cbd9}
+body #view .page-h.flow-hero-heading .flow-eyebrow span{color:#ffd9e4}
+body #view .page-h.flow-hero-heading .flow-mini-scene{width:clamp(190px,27vw,310px)}
+body #view .page-h.flow-hero-heading .flow-mini-scene svg{max-height:160px;border-radius:16px;box-shadow:0 8px 22px #1d122540}
+@media(max-width:600px){body #view .page-h.flow-hero-heading{padding:20px}}
+/* Báo cáo ngày: eyebrow dùng màu chủ đạo */
+.doc-h .flow-eyebrow{margin-bottom:8px}
+
+/* Bỏ gạch chân màu dưới tiêu đề mục */
+#view .neo-mission>header:after{display:none}
+
+/* Chuyển động chậm, mượt (nút bấm giữ phản hồi nhanh) */
+@media(prefers-reduced-motion:no-preference){
+  :root:not([data-neo-motion=off]) #view :is(a.wj-day-metric,.flow-report-kpi,.neo-metric,.stat,.row,.pcard,.ccard,.flow-compact-task,.neo-mission,.neo-dash-row,.flow-evidence-row){transition:translate .55s var(--flow-polish-ease),box-shadow .55s var(--flow-polish-ease),background .45s,border-color .45s}
+  :root:not([data-neo-motion=off]) #view.wj-enter :is(.wj-day-picker,.wj-day-board,.flow-cal-agenda,.flow-cal-shell,.flow-report-filter,.flow-task-focus-head,.page-h){animation-duration:.8s}
+  :root:not([data-neo-motion=off]) #sb nav a{transition:background .4s,color .4s,transform .4s}
+}
+#sb nav a>span:not(.ic){min-width:0}
+#sb nav a em{flex:none}
+#sb nav a{gap:8px;padding-left:10px;padding-right:9px}
+#sb nav a em{padding-left:6px;padding-right:6px}
+#sb nav a>span:not(.ic):not(.ja){white-space:nowrap}
+#sb nav a[data-nav=alerts] .ja,#sb nav a[data-nav=backlog] .ja{display:none}
+/* Cảnh báo: bảy thẻ trên một hàng khi đủ rộng, không để thẻ lẻ rớt xuống */
+@media(min-width:1280px){.flow-alert-kpis{grid-template-columns:repeat(7,minmax(0,1fr))}}

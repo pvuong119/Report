@@ -1455,7 +1455,9 @@
     window.addEventListener('beforeunload',e=>{if(backlogDraft.size||backlogBusy){e.preventDefault();e.returnValue='';}});
   }
 
+  let started=false;
   function start() {
+    if(started)return;started=true;
     try{document.documentElement.dataset.neoMotion=localStorage.getItem('neo-motion')||'on';}catch(e){}
     const layer=document.createElement('div');layer.className='neo-atmosphere';layer.setAttribute('aria-hidden','true');
     layer.innerHTML='<div class="fluid-mist"></div><div class="fluid-moon"></div><svg class="fluid-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none"><path d="M-50 260 Q120 170 270 242 T600 220 T950 230 T1490 180" stroke="currentColor" stroke-width="2"/><path d="M-50 285 Q120 195 270 267 T600 245 T950 255 T1490 205" stroke="currentColor"/><path d="M-50 310 Q120 220 270 292 T600 270 T950 280 T1490 230" stroke="currentColor" stroke-width="2"/></svg><div class="fluid-petals">'+Array.from({length:24},(_,i)=>'<i class="fluid-petal" style="--x:'+((i*37+9)%100)+'%;--s:'+(9+i%8)+'px;--d:'+(13+i%11)+'s;--delay:-'+((i*7)%23)+'s"></i>').join('')+'</div>';document.body.prepend(layer);
@@ -1474,7 +1476,7 @@
     route();
   }
 
-  window.WJOpenSnapshot = function(catalog) { if(localEdit) return; WJ=window.WJ=catalog; prepare(); buildSidebar(); route(); };
+  window.WJOpenSnapshot = function(catalog) { if(localEdit) return; WJ=window.WJ=catalog; if(!started){start();return;} prepare(); buildSidebar(); route(); };
 
   // ---------- Khởi động ----------
   if (WJ) start();

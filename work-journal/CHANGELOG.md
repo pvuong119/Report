@@ -2,6 +2,9 @@
 
 Mỗi mục: `- [loại @dự-án] nội dung`. Loại: `added` (thêm), `fixed` (sửa lỗi), `improved` (nâng cấp). Phần `@dự-án` không bắt buộc.
 
+## 2026-12-17
+- [improved] Work Journal: giao diện phong cách Nhật Bản (giấy washi, chàm và đỏ hanko, chữ Hán, hiệu ứng chậm mượt), có Sáng/Tối.
+
 ## 2026-12-12 · v1.0
 - [added] Work Journal: nhật ký ngày/tuần bằng Markdown, dashboard, backlog tự gom, knowledge base, in PDF.
 - [added @texas-glass-door] Giao diện Giáng sinh trang chủ: hero nền đêm, cây thông và quà, tuyết rơi nhẹ; tự tắt ngày 07/01/2027.

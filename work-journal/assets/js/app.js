@@ -117,8 +117,16 @@
   const statusPill = s => pill('s-' + s, STATUS[s] || s);
   const privBadge = it => (it.private ? pill('s-priv', 'Riêng tư') : '');
   const empty = html => `<div class="empty">${html}</div>`;
+  // Chữ Hán đi kèm từng trang: [chữ Hán, phiên âm]
+  const KANJI = {
+    'Tổng quan': ['概要', 'Gaiyō'], 'Daily Report': ['日報', 'Nippō'], 'Weekly Report': ['週報', 'Shūhō'],
+    'Projects': ['案件', 'Anken'], 'Backlog': ['課題', 'Kadai'], 'Knowledge Base': ['知識', 'Chishiki'],
+    'Changelog': ['履歴', 'Rireki'], 'Tìm kiếm': ['検索', 'Kensaku'],
+  };
+  const WD_JA = ['日', '月', '火', '水', '木', '金', '土'];
   function pageHead(title, sub, actions) {
-    return `<header class="page-h"><div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${actions ? `<div class="acts">${actions}</div>` : ''}</header>`;
+    const k = KANJI[title] || (title.indexOf('Kết quả') === 0 ? KANJI['Tìm kiếm'] : null);
+    return `<header class="page-h">${k ? `<span class="kj" aria-hidden="true">${k[0]}</span>` : ''}<div>${k ? `<p class="eyebrow"><span lang="ja">${k[0]}</span> · ${k[1]}</p>` : ''}<h1>${esc(title)}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${actions ? `<div class="acts">${actions}</div>` : ''}</header>`;
   }
   function counts(c) {
     const p = [];
@@ -215,16 +223,16 @@
 
   // ---------- Điều hướng & khung ----------
   const NAV = [
-    ['', 'dashboard', 'Dashboard'], ['daily', 'daily', 'Daily Report'], ['weekly', 'weekly', 'Weekly Report'],
-    ['projects', 'projects', 'Projects'], ['backlog', 'backlog', 'Backlog'], ['kb', 'kb', 'Knowledge Base'], ['changelog', 'changelog', 'Changelog'],
+    ['', 'dashboard', 'Dashboard', '概要'], ['daily', 'daily', 'Daily Report', '日報'], ['weekly', 'weekly', 'Weekly Report', '週報'],
+    ['projects', 'projects', 'Projects', '案件'], ['backlog', 'backlog', 'Backlog', '課題'], ['kb', 'kb', 'Knowledge Base', '知識'], ['changelog', 'changelog', 'Changelog', '履歴'],
   ];
   function buildSidebar() {
     const n = { daily: daily.length, weekly: weekly.length, projects: WJ.projects.length, backlog: WJ.backlog.filter(b => b.status === 'open').length, kb: WJ.knowledge.length, changelog: WJ.changelog.length };
     const cfg = WJ.config || {};
     $('#sb').innerHTML = `
-      <a class="brand" href="#/"><span class="logo">${icon('kb')}</span><span><b>${esc(cfg.title || 'Work Journal')}</b><small>${esc(cfg.subtitle || '')}</small></span></a>
-      <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label]) =>
-        `<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
+      <a class="brand" href="#/"><span class="logo" lang="ja" aria-hidden="true">記</span><span><b>${esc(cfg.title || 'Work Journal')}</b><small>${esc(cfg.subtitle || '')}</small></span></a>
+      <nav aria-label="Điều hướng chính">${NAV.map(([h, ic, label, ja]) =>
+        `<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span><small class="ja" lang="ja" aria-hidden="true">${ja}</small>${n[h] !== undefined ? `<em class="${h === 'backlog' && n[h] ? 'warn' : ''}">${n[h]}</em>` : ''}</a>`).join('')}</nav>
       <div class="sb-sec">Dự án</div>
       <nav class="pnav" aria-label="Dự án">${WJ.projects.map(p => `<a href="#/projects/${esc(p.id)}" data-pn="${esc(p.id)}"><i class="dot ${esc(p.status)}"></i><span>${esc(p.title)}</span></a>`).join('')}</nav>
       <div class="sb-foot"><button type="button" class="btn ghost" data-act="theme" title="Đổi giao diện sáng/tối">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}<span>Giao diện</span></button>
@@ -263,7 +271,7 @@
       .concat(WJ.changelog.map(c => ({ date: c.date, title: CTYPE[c.type] + (c.project ? ' · ' + pName(c.project) : ''), note: c.text, href: '#/changelog' })))
       .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
 
-    view(pageHead('Tổng quan', `${esc(wd(t))}, ${dmy(t)} · Tuần ${esc(wk)}`) + `
+    view(pageHead('Tổng quan', `${esc(wd(t))} <span lang="ja">(${WD_JA[parse(t).getDay()]}曜日)</span>, ${dmy(t)} · Tuần ${esc(wk)}`) + `
       <section class="stats">
         ${stat('Báo cáo tuần này', weekD.length, weekD.reduce((s, d) => s + d.counts.done, 0) + ' việc hoàn thành', '#/daily')}
         ${stat('Tồn đọng đang mở', open.length, open.length ? 'Lâu nhất ' + ageText(open[0]) : 'Không có', '#/backlog')}

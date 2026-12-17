@@ -173,3 +173,93 @@ html body #view .flow-map-pin { background: linear-gradient(180deg, #2a1d63, #1b
 html body #view .flow-map-pin:hover, html body #view .flow-map-pin:focus-visible { background: linear-gradient(180deg, #ee4a3a, #bd2420) !important; }
 html body #view .flow-map-pin > span { background: #f6b93b33; color: #ffd97a; }
 html body #view .flow-map-pin small { color: #ffd97a; }
+
+/* ===== 14. Khung tranh: lấp đầy, đúng tỉ lệ, không còn dải trống ===== */
+html body #view .wano-scene { width: 100% !important; max-width: none !important; align-self: center; }
+html body #view .wano-scene svg { width: 100% !important; height: auto !important; aspect-ratio: 480 / 260; max-height: none !important; object-fit: cover; display: block; border-radius: 20px; }
+.wano-scene .w-bird { animation: w-bird 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes w-bird { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(-.55) translateY(-2px); } }
+
+/* ===== 15. Phối màu lại: chàm (ai) + kem washi, chu sa chỉ dùng cho nút chính, vàng chỉ làm đường viền mảnh ===== */
+html:not([data-theme=dark]) body {
+  --bg:#f5eedf; --panel:#fffdf7; --side:#17214f; --bd:#e3d6b8; --bd2:#eee4cb;
+  --tx:#1d2347; --mut:#68688a; --ac:#2b4aa8; --ac-t:#1f3585; --ac-s:#e7edfb;
+  --code:#f3ead3; --sh:0 1px 2px #1d234710, 0 8px 22px #1d23470f;
+  --gold:#e0ae3c; --gold2:#f0c968; --vermil:#d9382e;
+}
+html[data-theme=dark] body {
+  --bg:#0b1230; --panel:#131c46; --side:#0a1030; --bd:#2c3a7a; --bd2:#212c66;
+  --tx:#eef1ff; --mut:#a9b3dc; --ac:#8fb0ff; --ac-t:#b6cbff; --ac-s:#1e2b66;
+  --sh:0 1px 2px #00000040, 0 10px 26px #00000044;
+  --gold:#e0ae3c; --gold2:#f0c968; --vermil:#e8473a;
+}
+html body {
+  background-image:
+    radial-gradient(circle at 100% 0%, #cfe0ff66 0, transparent 38%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cpath d='M0 22a22 22 0 0 1 44 0M11 22a11 11 0 0 1 22 0' fill='none' stroke='%231d2347' stroke-opacity='.045' stroke-width='1.2'/%3E%3C/svg%3E") !important;
+  background-attachment: fixed, scroll !important;
+}
+html[data-theme=dark] body {
+  background-image:
+    radial-gradient(circle at 100% 0%, #3a5ad033 0, transparent 40%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cpath d='M0 22a22 22 0 0 1 44 0M11 22a11 11 0 0 1 22 0' fill='none' stroke='%23ffffff' stroke-opacity='.04' stroke-width='1.2'/%3E%3C/svg%3E") !important;
+}
+
+/* thanh bên: chàm, viền vàng mảnh */
+html body #sb {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cpath d='M0 22a22 22 0 0 1 44 0M11 22a11 11 0 0 1 22 0' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.2'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #1f2e68 0%, #17214f 50%, #0f1738 100%) !important;
+  box-shadow: inset -1px 0 0 #e0ae3c88, 6px 0 24px #17214f22;
+}
+html body #sb nav a.on { background: linear-gradient(90deg, #3350ad, #29439a) !important; box-shadow: 0 0 0 1px #e0ae3c88, 0 6px 14px #0f173866 !important; }
+html body #sb nav a.on .ic { color: #f0c968 !important; }
+html body #sb .brand b { font-size: 17px; }
+html body #sb .sb-sec { color: #f0c968; }
+html body #sb nav a em { background: #f0c968 !important; color: #1d2347 !important; }
+
+/* thẻ: sạch, viền mảnh */
+html body #view :is(.card, .stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile) {
+  border: 1px solid var(--bd) !important; border-top: 1px solid var(--bd) !important; box-shadow: var(--sh) !important;
+}
+html body #view :is(a.stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile):hover {
+  border-color: var(--ac) !important; border-top-color: var(--ac) !important; box-shadow: 0 14px 28px #2b4aa822, var(--sh) !important;
+}
+html body #view .neo-metric b, html body #view .stat b, html body #view .flow-report-kpi strong { color: #1f3585; }
+html[data-theme=dark] body #view :is(.neo-metric b, .stat b, .flow-report-kpi strong) { color: #cfe0ff; }
+
+/* hero: chàm đậm, một viền vàng mảnh */
+html body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) {
+  background:
+    radial-gradient(ellipse at 100% 0%, #5f86e655 0, transparent 55%),
+    linear-gradient(120deg, #142052 0%, #1d2f72 55%, #2b4797 100%) !important;
+  border: 1.5px solid #e0ae3c !important; border-radius: 22px !important;
+  box-shadow: 0 16px 36px #14205040 !important;
+}
+html body #view :is(.neo-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) :is(h1, h2) { text-shadow: 0 2px 14px #0a1030aa; }
+html body #view .wano-scene svg { box-shadow: 0 0 0 1.5px #e0ae3c, 0 10px 24px #0a103066 !important; }
+html body #view .quest-scene-tag { background: #142052dd !important; color: #f0c968 !important; border: 1px solid #e0ae3c !important; }
+html body #view :is(.neo-hero, .quest-hero) :is(.neo-hero-progress, .wj-collection-stats) { background: #0d163f66 !important; border: 1px solid #e0ae3c66 !important; }
+html body #view :is(.neo-hero, .flow-feature-hero, .quest-hero, .wj-collection-hero) .btn:not(.neo-primary) { border-color: #e0ae3c99 !important; }
+
+/* nút chính: chu sa phẳng, gọn */
+html body :is(.neo-primary, .page-h .acts .btn:last-child, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start),
+html body #view :is(.neo-primary) {
+  background: #d9382e !important; border: 1px solid #b92a22 !important; box-shadow: 0 2px 0 #8d1d18 !important; text-shadow: none; color: #fff !important;
+}
+html body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start):hover:not(:disabled) { background: #e5463b !important; filter: none; }
+html body .btn:hover:not(:disabled) { border-color: var(--ac); background: var(--ac-s); color: var(--ac-t); }
+html body ::selection { background: #f0c968; color: #17214f; }
+html body ::-webkit-scrollbar-thumb { background: #2b4aa866; }
+html body ::-webkit-scrollbar-thumb:hover { background: #2b4aa8; background-clip: content-box; }
+
+/* bản đồ thế giới */
+html body #view .flow-map { border: 1.5px solid #e0ae3c !important; box-shadow: 0 16px 36px #14205033 !important; }
+html body #view .flow-map > svg > rect { fill: #3a9fd0; }
+html body #view .flow-map > svg > g:nth-of-type(1) { fill: #7fc277; stroke: #fff6dc; }
+html body #view .flow-map-pin { background: linear-gradient(180deg, #24367f, #17214f) !important; border: 1px solid #e0ae3c !important; }
+html body #view .flow-map-pin:hover, html body #view .flow-map-pin:focus-visible { background: linear-gradient(180deg, #3b5bc2, #2a46a0) !important; }
+
+/* tinh chỉnh cuối */
+html:not([data-theme=dark]) body { background-image: radial-gradient(circle at 100% 0%, #cfe0ff33 0, transparent 36%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cpath d='M0 22a22 22 0 0 1 44 0M11 22a11 11 0 0 1 22 0' fill='none' stroke='%231d2347' stroke-opacity='.045' stroke-width='1.2'/%3E%3C/svg%3E") !important; }
+html[data-theme=dark] body :is(textarea, input:not([type=checkbox]):not([type=radio]), select, .wj-select-trigger) { background: #0e1638 !important; border-color: var(--bd) !important; color: var(--tx); }

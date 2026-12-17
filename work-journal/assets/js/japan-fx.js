@@ -195,9 +195,9 @@
   function skinBtn() {
     const foot = document.querySelector('#sb .sb-foot');
     if (!foot || foot.querySelector('.jfx-skin')) return;
-    const order = ['wano', 'crimson', 'ninja'], names = { wano: 'Wano', crimson: 'Trăng đỏ', ninja: 'Ninja hồng đen' };
+    const order = ['fluid', 'wano', 'crimson', 'ninja'], names = { fluid: 'Fluid Studio', wano: 'Wano pixel', crimson: 'Trăng đỏ', ninja: 'Ninja pixel' };
     const d = document.documentElement.dataset.skin;
-    const cur = order.indexOf(d) >= 0 ? d : 'wano';
+    const cur = order.indexOf(d) >= 0 ? d : 'fluid';
     const next = order[(order.indexOf(cur) + 1) % order.length];
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'btn ghost jfx-skin';

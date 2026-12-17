@@ -314,7 +314,7 @@ html[data-skin=crimson] body #view .flow-map > svg > g:nth-of-type(2) { fill: #3
 html[data-skin=crimson] body #view .flow-map { border-color: #b3202a !important; }
 html[data-skin=crimson] body #view .flow-map-pin { background: linear-gradient(180deg, #3a0d16, #200810) !important; border-color: #b3202a !important; }
 .jfx-skin { width: 100%; }
-html[data-skin=crimson] [data-act=theme], html[data-skin=ninja] [data-act=theme] { display: none !important; }
+html[data-skin=crimson] [data-act=theme], html[data-skin=ninja] [data-act=theme], html[data-skin=fluid] [data-act=theme] { display: none !important; }
 html[data-skin=crimson] body, html[data-skin=crimson][data-theme=dark] body { --bg:#120508 !important; --panel:#1d0a0f !important; --bd:#4a1a22 !important; --bd2:#33121a !important; --tx:#f6e7e1 !important; --mut:#b99896 !important; --ac:#ff6a58 !important; --ac-t:#ff9a88 !important; --ac-s:#3a1218 !important; }
 
 /* ===== 16b. Chủ đề Ninja hồng đen (gốc, luôn tối) ===== */
@@ -367,7 +367,7 @@ html[data-skin=ninja] body #view .flow-map > svg > g:nth-of-type(2) { fill: #2a0
 html[data-skin=ninja] body #view .flow-map { border-color: #ff3d9a !important; }
 html[data-skin=ninja] body #view .flow-map-pin { background: linear-gradient(180deg, #2a0a26, #14061a) !important; border-color: #ff3d9a !important; }
 .jfx-skin { width: 100%; }
-html[data-skin=ninja] [data-act=theme] { display: none !important; }
+html[data-skin=ninja] [data-act=theme], html[data-skin=fluid] [data-act=theme] { display: none !important; }
 html[data-skin=ninja] body, html[data-skin=ninja][data-theme=dark] body { --bg:#0a0610 !important; --panel:#160b1d !important; --bd:#5a1f48 !important; --bd2:#3a1430 !important; --tx:#fdeaf4 !important; --mut:#c8a2bc !important; --ac:#ff3d9a !important; --ac-t:#ff8cc6 !important; --ac-s:#3a1030 !important; }
 
 
@@ -376,6 +376,108 @@ html[data-skin=ninja] body #view :is(.card, .stat, .neo-metric, .flow-report-kpi
 html[data-skin=ninja] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start), html[data-skin=ninja] body #view .neo-primary { color: #fff !important; }
 html[data-skin=ninja] body #view .px-scene svg { box-shadow: 0 0 0 2px #ff3d9a, 0 0 22px #ff3d9a66, 0 12px 28px #000000cc !important; }
 html[data-skin=ninja] body #sb .logo { background: radial-gradient(circle at 35% 30%, #ff8cc6, #a8106a 70%); }
+
+/* ===== 16c. Chủ đề Fluid Studio (rượu vang - hồng anh đào) ===== */
+html[data-skin=fluid] { color-scheme: dark; }
+html[data-skin=fluid] body {
+  --bg:#201920; --panel:#2b1f29; --side:#1a1318; --bd:#4d3345; --bd2:#3a2836;
+  --tx:#fff1f6; --mut:#cbaabd; --ac:#f5b8ce; --ac-t:#f5b8ce; --ac-s:#3d2636;
+  --ok:#a8dfc0; --ok-s:#24382d; --wa:#f2c58a; --wa-s:#3d3020; --er:#f2a0a8; --er-s:#432431;
+  --code:#2a1d28; --sh:0 1px 2px #00000066, 0 12px 28px #00000066;
+  --gold:#a8452f; --gold2:#d27a5a; --vermil:#a45a7a;
+  background-color: #201920 !important;
+  background-image:
+    radial-gradient(circle at 78% -10%, #a45a7a55 0, transparent 46%),
+    radial-gradient(circle at 0% 110%, #42283955 0, transparent 40%) !important;
+  background-attachment: fixed !important;
+}
+html[data-skin=fluid] body #sb {
+  --tx:#fff1f6; --mut:#c4a2a0; --bd:#ffffff22; --ac:#f5b8ce; --ac-t:#ffd3e2;
+  background: linear-gradient(180deg, #2a1d28 0%, #1c1419 50%, #150f13 100%) !important;
+  box-shadow: inset -1px 0 0 #a45a7a99, 6px 0 24px #00000066;
+}
+html[data-skin=fluid] body #sb .brand small, html[data-skin=fluid] body #sb .sb-sec { color: #f5b8ce; }
+html[data-skin=fluid] body #sb .logo { background: radial-gradient(circle at 35% 30%, #f5b8ce, #8a4a6a 70%); border-color: #a45a7a; box-shadow: 0 0 0 3px #1c1419, 0 0 16px #f5b8ce88; }
+html[data-skin=fluid] body #sb nav a.on { background: linear-gradient(90deg, #a45a7a, #6a3a56) !important; box-shadow: 0 0 0 1px #f5b8ce77, 0 6px 14px #00000077 !important; }
+html[data-skin=fluid] body #sb nav a.on .ic { color: #ffd3e2 !important; }
+html[data-skin=fluid] body #sb nav a em { background: #f5b8ce !important; color: #1c1419 !important; }
+html[data-skin=fluid] body #sb nav a.on:before { background: radial-gradient(circle at 40% 35%, #fff1f6, #f5b8ce 60%, #a45a7a) !important; box-shadow: 0 0 12px #f5b8ce, 0 0 3px #fff !important; }
+html[data-skin=fluid] body .jfx-pond, html[data-skin=fluid] body .jfx-fox-wrap { display: none !important; }
+html[data-skin=fluid] body .jfx-burst, html[data-skin=fluid] body .jfx-trail { background: linear-gradient(135deg, #f5b8ce, #a45a7a); }
+html[data-skin=fluid] body .jfx-ripple { border-color: #dca4b9; }
+html[data-skin=fluid] body .jfx-firefly { background: #f5b8ce !important; box-shadow: 0 0 8px #dca4b9 !important; }
+html[data-skin=fluid] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) {
+  background: radial-gradient(ellipse at 100% 20%, #a45a7a77 0, transparent 60%), linear-gradient(120deg, #2a1d28 0%, #352330 55%, #5a3250 100%) !important;
+  border: 1.5px solid #a45a7a !important; box-shadow: 0 18px 40px #00000088, 0 0 40px #a45a7a22 !important;
+}
+html[data-skin=fluid] body #view .wano-scene svg { box-shadow: 0 0 0 1.5px #a45a7a, 0 12px 28px #000000aa !important; }
+html[data-skin=fluid] body #view .quest-scene-tag { background: #2a1d28dd !important; color: #f5b8ce !important; border-color: #a45a7a !important; }
+html[data-skin=fluid] body #view :is(.neo-hero, .quest-hero) :is(.neo-hero-progress, .wj-collection-stats) { background: #2a1d2888 !important; border-color: #a45a7a77 !important; }
+html[data-skin=fluid] body #view :is(.neo-hero, .flow-feature-hero, .quest-hero, .wj-collection-hero) .btn:not(.neo-primary) { border-color: #f5b8ce88 !important; }
+html[data-skin=fluid] body #view :is(.neo-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) :is(h1, h2) { text-shadow: 0 2px 16px #f5b8ce55; }
+html[data-skin=fluid] body #view :is(.neo-metric b, .stat b, .flow-report-kpi strong) { color: #f5b8ce; }
+html[data-skin=fluid] body #view :is(.card, .stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile) { background: var(--panel) !important; border-color: var(--bd) !important; }
+html[data-skin=fluid] body #view :is(a.stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile):hover { border-color: #f5b8ce !important; box-shadow: 0 14px 28px #a45a7a33, var(--sh) !important; }
+html[data-skin=fluid] body :is(textarea, input:not([type=checkbox]):not([type=radio]), select, .wj-select-trigger) { background: #1c1419 !important; border-color: var(--bd) !important; color: var(--tx); }
+html[data-skin=fluid] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start), html[data-skin=fluid] body #view .neo-primary { background: #a45a7a !important; border-color: #f5b8ce !important; box-shadow: 0 2px 0 #7a3a5a, 0 0 18px #a45a7a55 !important; }
+html[data-skin=fluid] body ::selection { background: #a45a7a; color: #fff; }
+html[data-skin=fluid] body #view .flow-map > svg > rect { fill: #2b1f29; }
+html[data-skin=fluid] body #view .flow-map > svg > g:nth-of-type(1) { fill: #4d3345; stroke: #a45a7a; }
+html[data-skin=fluid] body #view .flow-map > svg > g:nth-of-type(2) { fill: #2b1f29; }
+html[data-skin=fluid] body #view .flow-map { border-color: #a45a7a !important; }
+html[data-skin=fluid] body #view .flow-map-pin { background: linear-gradient(180deg, #2b1f29, #1c1419) !important; border-color: #a45a7a !important; }
+.jfx-skin { width: 100%; }
+html[data-skin=fluid] [data-act=theme], html[data-skin=ninja] [data-act=theme], html[data-skin=fluid] [data-act=theme] { display: none !important; }
+html[data-skin=fluid] body, html[data-skin=fluid][data-theme=dark] body { --bg:#201920 !important; --panel:#2b1f29 !important; --bd:#4d3345 !important; --bd2:#3a2836 !important; --tx:#fff1f6 !important; --mut:#cbaabd !important; --ac:#f5b8ce !important; --ac-t:#f5b8ce !important; --ac-s:#3d2636 !important; }
+
+
+html[data-skin=fluid] body { background-image: radial-gradient(ellipse at 85% -10%, #a45a7a40 0, transparent 50%), radial-gradient(ellipse at 0% 105%, #42283988 0, transparent 50%) !important; background-attachment: fixed !important; }
+html[data-skin=fluid] body #sb { background: linear-gradient(180deg, #2a1d28 0%, #1f161d 55%, #1a1318 100%) !important; box-shadow: inset -1px 0 0 #a45a7a44, 6px 0 24px #00000055 !important; }
+html[data-skin=fluid] body #sb nav a.on { background: linear-gradient(90deg, #a45a7a, #6a3a56) !important; box-shadow: 0 6px 16px #00000066 !important; }
+html[data-skin=fluid] body #sb nav a.on:before { background: #fff1f6 !important; box-shadow: 0 0 10px #f5b8ce !important; }
+html[data-skin=fluid] body #sb nav a em { background: #f5b8ce !important; color: #201920 !important; }
+html[data-skin=fluid] body #sb .logo { background: linear-gradient(135deg, #f5b8ce, #a45a7a); border-color: #dca4b9; box-shadow: 0 0 0 3px #1a1318, 0 0 18px #f5b8ce55; }
+html[data-skin=fluid] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) {
+  background: radial-gradient(ellipse at 100% 0%, #a45a7a66 0, transparent 60%), radial-gradient(ellipse at 0% 120%, #f5b8ce22 0, transparent 55%), linear-gradient(125deg, #352330 0%, #422839 60%, #4d2f44 100%) !important;
+  border: 1px solid #a45a7a88 !important; border-radius: 28px !important; box-shadow: 0 22px 50px #00000066, inset 0 1px 0 #ffffff12 !important;
+}
+html[data-skin=fluid] body #view .fluid-scene svg { border-radius: 22px !important; box-shadow: 0 0 0 1px #f5b8ce44, 0 14px 34px #000000aa !important; aspect-ratio: 480/260 !important; height: auto !important; image-rendering: auto; }
+html[data-skin=fluid] body .jfx-waves, html[data-skin=fluid] body .jfx-sheen, html[data-skin=fluid] body .jfx-shoji, html[data-skin=fluid] body .jfx-lantern { display: none !important; }
+html[data-skin=fluid] body #view :is(.card, .stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile) { background: #2b1f29 !important; border-color: #4d3345 !important; border-radius: 20px; box-shadow: 0 10px 28px #00000055, inset 0 1px 0 #ffffff0d !important; }
+html[data-skin=fluid] body #view :is(a.stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile):hover { border-color: #f5b8ce88 !important; transform: translateY(-2px); transition: transform .5s ease, border-color .5s ease, box-shadow .5s ease; box-shadow: 0 16px 34px #a45a7a33, 0 10px 28px #00000066 !important; }
+html[data-skin=fluid] body #view :is(.neo-metric b, .stat b, .flow-report-kpi strong) { color: #f5b8ce; font-family: inherit; }
+html[data-skin=fluid] body #view :is(h1, h2, h3) { font-family: inherit; letter-spacing: -.01em; }
+html[data-skin=fluid] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start), html[data-skin=fluid] body #view .neo-primary { background: linear-gradient(135deg, #b8678a, #a45a7a) !important; border: 1px solid #dca4b9 !important; color: #fff1f6 !important; box-shadow: 0 8px 20px #a45a7a44 !important; border-radius: 14px; transition: transform .5s ease, box-shadow .5s ease; }
+html[data-skin=fluid] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start):hover { transform: translateY(-1px); box-shadow: 0 12px 26px #a45a7a66 !important; }
+html[data-skin=fluid] body .btn { border-radius: 14px; }
+html[data-skin=fluid] body ::selection { background: #a45a7a; color: #fff1f6; }
+html[data-skin=fluid] body .jfx-burst, html[data-skin=fluid] body .jfx-trail { background: linear-gradient(135deg, #fff1f6, #f5b8ce); }
+html[data-skin=fluid] body .jfx-firefly { background: #f5b8ce !important; box-shadow: 0 0 10px #f5b8ce99 !important; }
+html[data-skin=fluid] body #view .page-h.flow-hero-heading h1, html[data-skin=fluid] body #view :is(.neo-hero, .flow-feature-hero, .quest-hero) h1 { text-shadow: 0 2px 24px #a45a7a66; }
+html[data-skin=fluid] body #view .quest-scene-tag { display: none !important; }
+html[data-skin=fluid] body #view :is(.neo-hero, .flow-feature-hero, .quest-hero, .wj-collection-hero, .page-h.flow-hero-heading) :is(p, .sub, .neo-kicker, small) { color: #e4c4d4 !important; }
+
+/* ===== Fluid animations ===== */
+.fluid-scene .fl-float { animation: flfloat 14s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes flfloat { from { transform: translate(0, 0) scale(1); } to { transform: translate(12px, -14px) scale(1.05); } }
+.fluid-scene .fl-drift { animation: fldrift 50s linear infinite; }
+@keyframes fldrift { from { transform: translateX(0); } to { transform: translateX(-480px); } }
+.fluid-scene .fl-pulse { animation: flpulse 6s ease-in-out infinite; }
+@keyframes flpulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: .75; } }
+.fluid-scene .fl-spin { animation: flspin 80s linear infinite; }
+.fluid-scene .fl-spinr { animation: flspin 80s linear infinite reverse; }
+@keyframes flspin { to { transform: rotate(360deg); } }
+.fluid-scene .fl-dash { animation: fldash 12s linear infinite; }
+@keyframes fldash { to { stroke-dashoffset: -180; } }
+.fluid-scene .fl-tw { animation: fltw 4.5s ease-in-out infinite; }
+@keyframes fltw { 0%, 100% { opacity: .9; } 50% { opacity: .15; } }
+.fluid-scene .fl-petal { animation: flpetal 18s linear infinite; }
+@keyframes flpetal { from { transform: translate(0, 0) rotate(0deg); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { transform: translate(-70px, 310px) rotate(300deg); opacity: 0; } }
+.fluid-scene .fl-rise { animation: flrise 7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes flrise { from { transform: scaleY(.78); } to { transform: scaleY(1.05); } }
+.fluid-scene .fl-bubble { animation: flbubble 9s ease-in infinite; }
+@keyframes flbubble { from { transform: translateY(0); opacity: 0; } 15% { opacity: .8; } to { transform: translateY(-180px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fluid-scene * { animation: none !important; } }
 
 /* ===== 17. Pixel scenes ===== */
 html body #view .px-scene svg { aspect-ratio: 160/87 !important; border-radius: 14px; image-rendering: pixelated; box-shadow: 0 0 0 2px #1b1747, 0 0 0 4px #f6b93b, 0 12px 26px #1b174788 !important; }
@@ -434,3 +536,4 @@ html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection
 html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=storm]) { background: radial-gradient(ellipse at 100% 0%, #3a4a6699 0, transparent 60%), linear-gradient(120deg, #0e1422 0%, #1f2a42 100%) !important; }
 html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=moonlake]) { background: radial-gradient(ellipse at 100% 0%, #22307a99 0, transparent 60%), linear-gradient(120deg, #070a24 0%, #101a58 100%) !important; }
 html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=voyage]) { background: radial-gradient(ellipse at 100% 0%, #2a8ad099 0, transparent 60%), linear-gradient(120deg, #0f2f6a 0%, #1a5aa8 100%) !important; }
+html[data-skin=fluid] body #view .quest-chapter { background: radial-gradient(ellipse at 100% 0%, #a45a7a55 0, transparent 60%), linear-gradient(125deg, #352330 0%, #422839 100%) !important; border: 1px solid #a45a7a88 !important; border-radius: 26px !important; box-shadow: 0 18px 40px #00000066 !important; }

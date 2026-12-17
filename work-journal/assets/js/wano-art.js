@@ -3,8 +3,11 @@
 (function () {
   'use strict';
   let serial = 0;
-  try { document.documentElement.dataset.skin = localStorage.getItem('flow-skin') || 'wano'; } catch (e) { document.documentElement.dataset.skin = 'wano'; }
-  if (document.documentElement.dataset.skin === 'crimson' || document.documentElement.dataset.skin === 'ninja') {
+  try {
+    if (localStorage.getItem('flow-skin-ver') !== '4') { localStorage.setItem('flow-skin', 'fluid'); localStorage.setItem('flow-skin-ver', '4'); }
+    document.documentElement.dataset.skin = localStorage.getItem('flow-skin') || 'fluid';
+  } catch (e) { document.documentElement.dataset.skin = 'fluid'; }
+  if (['crimson', 'ninja', 'fluid'].indexOf(document.documentElement.dataset.skin) >= 0) {
     const force = () => { if (document.documentElement.dataset.theme !== 'dark') document.documentElement.dataset.theme = 'dark'; };
     force();
     new MutationObserver(force).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

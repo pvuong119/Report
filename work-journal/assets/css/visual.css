@@ -1315,3 +1315,9 @@ body[data-neo-page=daily] .wj-day-picker{display:grid!important;grid-template-co
 [data-neo-motion=off] .world-illustration *,[data-neo-motion=off] .flow-mini-scene *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.world-illustration *,.flow-mini-scene *{animation:none!important;transition:none!important}}
 @media print{.flow-mini-scene{display:none!important}.doc-h.flow-living-heading{display:block}}
+
+/* Cảnh báo công việc: nhãn thẻ không rớt chữ lẻ, số thẳng hàng giữa các thẻ */
+.flow-alert-kpis .flow-report-kpi small{overflow-wrap:normal;word-break:normal;text-wrap:balance}
+.flow-alert-kpis .flow-report-kpi{text-wrap:balance}
+@media(min-width:900px){.flow-alert-kpis .flow-report-kpi{display:grid;grid-template-rows:4.5em auto auto;align-content:start;gap:4px}}
+.flow-evidence-row b,.flow-evidence-row small{text-wrap:pretty}

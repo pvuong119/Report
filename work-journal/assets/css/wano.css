@@ -316,3 +316,61 @@ html[data-skin=crimson] body #view .flow-map-pin { background: linear-gradient(1
 .jfx-skin { width: 100%; }
 html[data-skin=crimson] [data-act=theme] { display: none !important; }
 html[data-skin=crimson] body, html[data-skin=crimson][data-theme=dark] body { --bg:#120508 !important; --panel:#1d0a0f !important; --bd:#4a1a22 !important; --bd2:#33121a !important; --tx:#f6e7e1 !important; --mut:#b99896 !important; --ac:#ff6a58 !important; --ac-t:#ff9a88 !important; --ac-s:#3a1218 !important; }
+
+/* ===== 17. Pixel scenes ===== */
+html body #view .px-scene svg { aspect-ratio: 160/87 !important; border-radius: 14px; image-rendering: pixelated; box-shadow: 0 0 0 2px #1b1747, 0 0 0 4px #f6b93b, 0 12px 26px #1b174788 !important; }
+.px-scene svg * { animation-timing-function: steps(1, end); }
+.px-scene .px-drift { animation: pxdrift 120s linear infinite; animation-timing-function: steps(210, end); }
+@keyframes pxdrift { from { transform: translateX(-45px); } to { transform: translateX(170px); } }
+.px-scene .px-walk { animation: pxwalk 40s linear infinite; animation-timing-function: steps(190, end); }
+@keyframes pxwalk { from { transform: translateX(-24px); } to { transform: translateX(166px); } }
+.px-scene .px-walkl { animation: pxwalkl 40s linear infinite; animation-timing-function: steps(190, end); }
+@keyframes pxwalkl { from { transform: translateX(166px); } to { transform: translateX(-24px); } }
+.px-scene .px-f1 { animation: pxf1 .8s steps(1, end) infinite; }
+.px-scene .px-f2 { animation: pxf2 .8s steps(1, end) infinite; opacity: 0; }
+@keyframes pxf1 { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes pxf2 { 0% { opacity: 0; } 50% { opacity: 1; } }
+.px-scene .px-bob { animation: pxbob 1.2s steps(1, end) infinite; }
+@keyframes pxbob { 0% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+.px-scene .px-sway { animation: pxsway 3s steps(1, end) infinite; }
+@keyframes pxsway { 0% { transform: translateX(0); } 33% { transform: translateX(1px); } 66% { transform: translateX(-1px); } }
+.px-scene .px-flick { animation: pxflick 1.6s steps(1, end) infinite; }
+@keyframes pxflick { 0% { opacity: 1; } 30% { opacity: .55; } 55% { opacity: 1; } 80% { opacity: .75; } }
+.px-scene .px-tw1 { animation: pxtw 3s steps(1, end) infinite; }
+.px-scene .px-tw2 { animation: pxtw 3s steps(1, end) infinite -1.5s; }
+@keyframes pxtw { 0% { opacity: 1; } 50% { opacity: .15; } }
+.px-scene .px-fall { animation: pxfall 12s linear infinite; animation-timing-function: steps(58, end); }
+@keyframes pxfall { from { transform: translate(0, 0); } to { transform: translate(-5px, 87px); } }
+.px-scene .px-fwa, .px-scene .px-fwb, .px-scene .px-fwc, .px-scene .px-fwd { opacity: 0; animation-duration: 6s; animation-iteration-count: infinite; animation-timing-function: steps(1, end); }
+.px-scene .px-fwa { animation-name: pxfwa; } .px-scene .px-fwb { animation-name: pxfwb; } .px-scene .px-fwc { animation-name: pxfwc; } .px-scene .px-fwd { animation-name: pxfwd; }
+@keyframes pxfwa { 0% { opacity: 0; } 4% { opacity: 1; } 8% { opacity: 0; } }
+@keyframes pxfwb { 0% { opacity: 0; } 8% { opacity: 1; } 16% { opacity: 0; } }
+@keyframes pxfwc { 0% { opacity: 0; } 16% { opacity: 1; } 30% { opacity: 0; } }
+@keyframes pxfwd { 0% { opacity: 0; } 30% { opacity: .6; } 40% { opacity: 0; } }
+.px-scene .px-flash { opacity: 0; animation: pxflash 6s steps(1, end) infinite; }
+@keyframes pxflash { 0% { opacity: 0; } 70% { opacity: .55; } 72% { opacity: 0; } 74% { opacity: .35; } 76% { opacity: 0; } }
+.px-scene .px-bolt { opacity: 0; animation: pxbolt 6s steps(1, end) infinite; }
+@keyframes pxbolt { 0% { opacity: 0; } 70% { opacity: 1; } 76% { opacity: 0; } }
+.px-scene .px-spark { animation: pxspark 1.2s steps(6, end) infinite; }
+@keyframes pxspark { from { transform: translateY(2px); opacity: 1; } to { transform: translateY(-16px); opacity: 0; } }
+.px-scene .px-smoke { animation: pxsmoke 4s steps(10, end) infinite; }
+@keyframes pxsmoke { from { transform: translateY(8px); opacity: .9; } to { transform: translateY(-8px); opacity: 0; } }
+.px-scene .px-climb { animation: pxclimb 22s linear infinite; animation-timing-function: steps(28, end); }
+@keyframes pxclimb { from { transform: translate(8px, 78px); } to { transform: translate(104px, 24px); } }
+@media (prefers-reduced-motion: reduce) { .px-scene * { animation: none !important; } .px-scene .px-f2 { opacity: 0; } }
+
+/* hero đổi màu theo cảnh */
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=dawn]) { background: radial-gradient(ellipse at 100% 0%, #c2566a99 0, transparent 60%), linear-gradient(120deg, #2a1f5c 0%, #6a2f6a 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=seasons]) { background: radial-gradient(ellipse at 100% 0%, #4a8a5a99 0, transparent 60%), linear-gradient(120deg, #1f3a5a 0%, #2d6a6a 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=bridge]) { background: radial-gradient(ellipse at 100% 0%, #d27a4a99 0, transparent 60%), linear-gradient(120deg, #3a2450 0%, #8a3a5a 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=festival]) { background: radial-gradient(ellipse at 100% 0%, #6a2a7a99 0, transparent 60%), linear-gradient(120deg, #120f3e 0%, #2a1c6a 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=study]) { background: radial-gradient(ellipse at 100% 0%, #9a6a3699 0, transparent 60%), linear-gradient(120deg, #3a2616 0%, #6a4426 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=forge]) { background: radial-gradient(ellipse at 100% 0%, #8a3a1a99 0, transparent 60%), linear-gradient(120deg, #1a0e0c 0%, #4a1e14 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=bamboo]) { background: radial-gradient(ellipse at 100% 0%, #3a8a4a99 0, transparent 60%), linear-gradient(120deg, #10341f 0%, #1f5a34 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=harbor]) { background: radial-gradient(ellipse at 100% 0%, #2a9ab099 0, transparent 60%), linear-gradient(120deg, #0f3a52 0%, #1a6a86 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=market]) { background: radial-gradient(ellipse at 100% 0%, #7a7a9699 0, transparent 60%), linear-gradient(120deg, #2a3350 0%, #4a5878 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=stairs]) { background: radial-gradient(ellipse at 100% 0%, #7a86b499 0, transparent 60%), linear-gradient(120deg, #2a3258 0%, #46528a 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=sunset]) { background: radial-gradient(ellipse at 100% 0%, #d2565a99 0, transparent 60%), linear-gradient(120deg, #1e1650 0%, #6a2a6a 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=storm]) { background: radial-gradient(ellipse at 100% 0%, #3a4a6699 0, transparent 60%), linear-gradient(120deg, #0e1422 0%, #1f2a42 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=moonlake]) { background: radial-gradient(ellipse at 100% 0%, #22307a99 0, transparent 60%), linear-gradient(120deg, #070a24 0%, #101a58 100%) !important; }
+html[data-skin=wano] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading):has(.px-scene[data-scene=voyage]) { background: radial-gradient(ellipse at 100% 0%, #2a8ad099 0, transparent 60%), linear-gradient(120deg, #0f2f6a 0%, #1a5aa8 100%) !important; }

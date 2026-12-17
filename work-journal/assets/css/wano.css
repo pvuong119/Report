@@ -263,3 +263,56 @@ html body #view .flow-map-pin:hover, html body #view .flow-map-pin:focus-visible
 /* tinh chỉnh cuối */
 html:not([data-theme=dark]) body { background-image: radial-gradient(circle at 100% 0%, #cfe0ff33 0, transparent 36%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cpath d='M0 22a22 22 0 0 1 44 0M11 22a11 11 0 0 1 22 0' fill='none' stroke='%231d2347' stroke-opacity='.045' stroke-width='1.2'/%3E%3C/svg%3E") !important; }
 html[data-theme=dark] body :is(textarea, input:not([type=checkbox]):not([type=radio]), select, .wj-select-trigger) { background: #0e1638 !important; border-color: var(--bd) !important; color: var(--tx); }
+
+/* ===== 16. Chủ đề "Trăng đỏ" (bản gốc, luôn tối) ===== */
+html[data-skin=crimson] { color-scheme: dark; }
+html[data-skin=crimson] body {
+  --bg:#120508; --panel:#1d0a0f; --side:#0d0407; --bd:#4a1a22; --bd2:#33121a;
+  --tx:#f6e7e1; --mut:#b99896; --ac:#ff6a58; --ac-t:#ff9a88; --ac-s:#3a1218;
+  --ok:#74d6a4; --ok-s:#10301f; --wa:#ffb35c; --wa-s:#3a2412; --er:#ff8a8a; --er-s:#40141a;
+  --code:#2a0f15; --sh:0 1px 2px #00000066, 0 12px 28px #00000066;
+  --gold:#a8452f; --gold2:#d27a5a; --vermil:#d4222f;
+  background-color: #120508 !important;
+  background-image:
+    radial-gradient(circle at 78% -10%, #b3202a55 0, transparent 46%),
+    radial-gradient(circle at 0% 110%, #5a0b1655 0, transparent 40%) !important;
+  background-attachment: fixed !important;
+}
+html[data-skin=crimson] body #sb {
+  --tx:#f6e7e1; --mut:#c4a2a0; --bd:#ffffff22; --ac:#ff9a88; --ac-t:#ffb4a6;
+  background: linear-gradient(180deg, #2a070e 0%, #14050a 50%, #0a0305 100%) !important;
+  box-shadow: inset -1px 0 0 #b3202a99, 6px 0 24px #00000066;
+}
+html[data-skin=crimson] body #sb .brand small, html[data-skin=crimson] body #sb .sb-sec { color: #ff9a88; }
+html[data-skin=crimson] body #sb .logo { background: radial-gradient(circle at 35% 30%, #ff6a58, #8f1520 70%); border-color: #b3202a; box-shadow: 0 0 0 3px #14050a, 0 0 16px #ff3b3088; }
+html[data-skin=crimson] body #sb nav a.on { background: linear-gradient(90deg, #9a1c2a, #5e1220) !important; box-shadow: 0 0 0 1px #ff6a5877, 0 6px 14px #00000077 !important; }
+html[data-skin=crimson] body #sb nav a.on .ic { color: #ffb4a6 !important; }
+html[data-skin=crimson] body #sb nav a em { background: #ff6a58 !important; color: #14050a !important; }
+html[data-skin=crimson] body #sb nav a.on:before { background: radial-gradient(circle at 40% 35%, #ffd9a0, #ff8a3a 60%, #c23a14) !important; box-shadow: 0 0 12px #ff8a3a, 0 0 3px #fff !important; }
+html[data-skin=crimson] body .jfx-pond, html[data-skin=crimson] body .jfx-fox-wrap { display: none !important; }
+html[data-skin=crimson] body .jfx-burst, html[data-skin=crimson] body .jfx-trail { background: linear-gradient(135deg, #ffb070, #d4222f); }
+html[data-skin=crimson] body .jfx-ripple { border-color: #ff8a5a; }
+html[data-skin=crimson] body .jfx-firefly { background: #ff9a4a !important; box-shadow: 0 0 8px #ff7a2a !important; }
+html[data-skin=crimson] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) {
+  background: radial-gradient(ellipse at 100% 20%, #b3202a77 0, transparent 60%), linear-gradient(120deg, #10040a 0%, #2a0810 55%, #4a0e18 100%) !important;
+  border: 1.5px solid #b3202a !important; box-shadow: 0 18px 40px #00000088, 0 0 40px #b3202a22 !important;
+}
+html[data-skin=crimson] body #view .wano-scene svg { box-shadow: 0 0 0 1.5px #b3202a, 0 12px 28px #000000aa !important; }
+html[data-skin=crimson] body #view .quest-scene-tag { background: #10040add !important; color: #ff9a88 !important; border-color: #b3202a !important; }
+html[data-skin=crimson] body #view :is(.neo-hero, .quest-hero) :is(.neo-hero-progress, .wj-collection-stats) { background: #10040a88 !important; border-color: #b3202a77 !important; }
+html[data-skin=crimson] body #view :is(.neo-hero, .flow-feature-hero, .quest-hero, .wj-collection-hero) .btn:not(.neo-primary) { border-color: #ff6a5888 !important; }
+html[data-skin=crimson] body #view :is(.neo-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) :is(h1, h2) { text-shadow: 0 2px 16px #ff3b3055; }
+html[data-skin=crimson] body #view :is(.neo-metric b, .stat b, .flow-report-kpi strong) { color: #ff9a88; }
+html[data-skin=crimson] body #view :is(.card, .stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile) { background: var(--panel) !important; border-color: var(--bd) !important; }
+html[data-skin=crimson] body #view :is(a.stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile):hover { border-color: #ff6a58 !important; box-shadow: 0 14px 28px #d4222f33, var(--sh) !important; }
+html[data-skin=crimson] body :is(textarea, input:not([type=checkbox]):not([type=radio]), select, .wj-select-trigger) { background: #14060a !important; border-color: var(--bd) !important; color: var(--tx); }
+html[data-skin=crimson] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start), html[data-skin=crimson] body #view .neo-primary { background: #c4222f !important; border-color: #ff6a58 !important; box-shadow: 0 2px 0 #6e0f1a, 0 0 18px #d4222f55 !important; }
+html[data-skin=crimson] body ::selection { background: #d4222f; color: #fff; }
+html[data-skin=crimson] body #view .flow-map > svg > rect { fill: #3a0d16; }
+html[data-skin=crimson] body #view .flow-map > svg > g:nth-of-type(1) { fill: #5a1a22; stroke: #b3202a; }
+html[data-skin=crimson] body #view .flow-map > svg > g:nth-of-type(2) { fill: #3a0d16; }
+html[data-skin=crimson] body #view .flow-map { border-color: #b3202a !important; }
+html[data-skin=crimson] body #view .flow-map-pin { background: linear-gradient(180deg, #3a0d16, #200810) !important; border-color: #b3202a !important; }
+.jfx-skin { width: 100%; }
+html[data-skin=crimson] [data-act=theme] { display: none !important; }
+html[data-skin=crimson] body, html[data-skin=crimson][data-theme=dark] body { --bg:#120508 !important; --panel:#1d0a0f !important; --bd:#4a1a22 !important; --bd2:#33121a !important; --tx:#f6e7e1 !important; --mut:#b99896 !important; --ac:#ff6a58 !important; --ac-t:#ff9a88 !important; --ac-s:#3a1218 !important; }

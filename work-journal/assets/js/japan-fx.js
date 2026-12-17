@@ -191,14 +191,31 @@
     el.addEventListener('animationend', e => { if (e.target === el.lastElementChild) el.classList.remove('go'); });
   }
 
+
+  function skinBtn() {
+    const foot = document.querySelector('#sb .sb-foot');
+    if (!foot || foot.querySelector('.jfx-skin')) return;
+    const cur = document.documentElement.dataset.skin === 'crimson' ? 'crimson' : 'wano';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn ghost jfx-skin';
+    b.innerHTML = '<span aria-hidden="true">◐</span><span>Chủ đề: ' + (cur === 'crimson' ? 'Trăng đỏ' : 'Wano') + '</span>';
+    b.title = 'Đổi giữa chủ đề Wano và Trăng đỏ';
+    b.addEventListener('click', () => {
+      try { localStorage.setItem('flow-skin', cur === 'crimson' ? 'wano' : 'crimson'); } catch (e) { /* bỏ qua */ }
+      location.reload();
+    });
+    foot.prepend(b);
+  }
+  function sbExtras() { pond(); skinBtn(); }
+
   function init() {
     ambient();
-    pond();
+    sbExtras();
     decorateHeroes();
     shoji();
     bindPointer();
     const sb = document.getElementById('sb');
-    if (sb) new MutationObserver(pond).observe(sb, { childList: true });
+    if (sb) new MutationObserver(sbExtras).observe(sb, { childList: true });
     const view = document.getElementById('view');
     if (view) new MutationObserver(decorateHeroes).observe(view, { childList: true });
   }

@@ -124,7 +124,7 @@
       const fx = document.createElement('div');
       fx.className = 'jfx-hero-fx';
       fx.setAttribute('aria-hidden', 'true');
-      fx.innerHTML = (h.matches('.page-h.flow-hero-heading,.flow-feature-hero') ? edoSvg() : '') + '<i class="jfx-waves"></i><i class="jfx-sheen"></i>' + (h.matches('.page-h.flow-hero-heading,.flow-feature-hero') ? '<span class="jfx-cat-run">' + CAT + '</span>' : '');
+      fx.innerHTML = '<i class="jfx-waves"></i><i class="jfx-sheen"></i>' + '<span class="jfx-cat-run">' + CAT + '</span>';
       h.append(fx);
     });
   }

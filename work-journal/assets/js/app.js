@@ -992,6 +992,7 @@
     return lights;
   }
   function flowWorldScene(page){
+    if(window.wanoScene)return window.wanoScene(page);
     const sky=(a,b)=>'<rect width="480" height="260" rx="20" fill="'+a+'"/><circle cx="390" cy="52" r="35" fill="'+b+'" opacity=".8"/>';
     const mountain='<path d="M0 175L110 65 169 135 245 45 380 165 480 100V260H0Z" fill="#96879e" opacity=".38"/><path d="M210 85l35-40 40 45-22-8-19 9-14-11z" fill="#f8e8df"/>';
     const cloud='<g class="world-cloud" fill="#fff0de" opacity=".6"><ellipse cx="56" cy="50" rx="31" ry="10"/><ellipse cx="83" cy="49" rx="23" ry="8"/><ellipse cx="121" cy="76" rx="30" ry="7"/></g>';
@@ -1056,6 +1057,7 @@
     else {if(page==='daily'&&el.querySelector('#wj-daily-date'))return;const strip=document.createElement('section');strip.className='quest-chapter no-print';strip.dataset.scene=page;strip.innerHTML='<div class="quest-chapter-copy"><small>'+scene[1]+' · '+scene[0]+'</small><h2>'+scene[2]+'</h2><a class="btn" href="#/today">Về nhiệm vụ hôm nay ↗</a></div>';strip.append(panel);el.prepend(strip);}
   }
   function questCompanion(done, total){
+    if(window.wanoScene)return window.wanoScene('today');
     const mood=total>0&&done===total?'victory':done>0?'happy':'ready';
     return `<div class="quest-world" aria-hidden="true" data-mood="${mood}"><svg viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg" fill="none">
       <circle cx="242" cy="57" r="37" fill="#fbd2c7" opacity=".9"/>

@@ -491,8 +491,23 @@ export function build({ publicMode = false, strict = false, quiet = false } = {}
     }
   }
 
+  // Attendance is personal data: include only in local / encrypted snapshots.
+  const attendancePath = path.join(ROOT, '_local', 'attendance.json');
+  const attendance = {};
+  if (!publicMode && fs.existsSync(attendancePath)) {
+    try {
+      const raw = JSON.parse(read(attendancePath));
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('invalid attendance');
+      for (const [date, status] of Object.entries(raw)) {
+        if (isDate(date) && ['work','off','am-off','pm-off'].includes(status)) attendance[date] = status;
+        else warn('attendance.json: ngày hoặc trạng thái không hợp lệ');
+      }
+    } catch { warn('Không đọc được _local/attendance.json'); }
+  }
+
   const catalog = {
     generated: new Date().toISOString(), publicMode, config,
+    ...(!publicMode ? { attendance } : {}),
     reports: [...daily, ...weekly].sort((a, b) => b.date.localeCompare(a.date)),
     projects, knowledge, changelog: changelog.sort((a, b) => b.date.localeCompare(a.date)),
     backlog, archivedBacklog,

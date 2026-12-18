@@ -2,6 +2,9 @@
 
 Mỗi mục: `- [loại @dự-án] nội dung`. Loại: `added` (thêm), `fixed` (sửa lỗi), `improved` (nâng cấp). Phần `@dự-án` không bắt buộc.
 
+## 2026-12-18
+- [added] Flow: giao diện "Kẹo bông" sáng, dễ thương, hiệu ứng động mượt; là giao diện mặc định, vẫn đổi được ở nút Chủ đề.
+
 ## 2026-12-16
 - [improved] Flow: tự hiển thị công việc chuyển tiếp từ ngày trước trong Báo cáo ngày và Công việc hôm nay; giữ nguyên ngày phát sinh, deadline và ID; không nhân bản task hoặc cộng vào KPI hoàn thành. Báo cáo cũ suy ra trạng thái theo ngày chốt từ dữ liệu hiện có.
 

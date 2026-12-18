@@ -1,0 +1,214 @@
+/* FLOW · Chủ đề sáng "Kẹo bông" (mặc định). Nền kem, hồng kẹo, bo tròn, chuyển động chậm và mượt.
+   Mọi quy tắc đều nằm dưới html[data-skin=candy] nên không ảnh hưởng chủ đề khác. */
+:root { --cd-ease: cubic-bezier(.22, .85, .3, 1); }
+
+html[data-skin=candy] { color-scheme: light; }
+html[data-skin=candy][data-theme] body,
+html[data-skin=candy][data-theme] body[data-neo-page=dashboard] {
+  --bg: #fff8f3; --panel: #ffffff; --side: #fff0f6; --bd: #f3cfde; --bd2: #f9e3ec;
+  --tx: #4a2f43; --mut: #7d6076; --ac: #e8548f; --ac-t: #c22a6b; --ac-s: #ffe8f1;
+  --ok: #1f8a63; --ok-s: #dcf6ea; --wa: #b2670f; --wa-s: #fff0d3; --er: #cf3a5e; --er-s: #ffe3ea;
+  --code: #fff0f6; --field: #fffdfb; --hover: #ffeaf3; --on-ac: #ffffff; --placeholder: #9a8093; --focus-ring: #e8548f;
+  --sh: 0 2px 4px #e8548f0d, 0 12px 28px #e8548f1a; --r: 18px;
+  --font: ui-rounded, "SF Pro Rounded", Nunito, Quicksand, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  background-color: #fff8f3 !important;
+  background-image:
+    radial-gradient(circle at 92% -8%, #ffd9e8 0, transparent 42%),
+    radial-gradient(circle at -6% 108%, #dff3ff 0, transparent 40%),
+    radial-gradient(circle at 60% 40%, #fff1c733 0, transparent 50%) !important;
+  background-attachment: fixed !important;
+  font-family: var(--font); font-weight: 500;
+}
+html[data-skin=candy] body ::selection { background: #ffc6dc; color: #4a2f43; }
+html[data-skin=candy] [data-act=theme] { display: none !important; }
+
+/* ===== Lớp nền: bỏ trăng/sóng/cánh hoa tối, thay bằng bong bóng ===== */
+html[data-skin=candy] body :is(.fluid-moon, .fluid-waves, .fluid-petals, .jfx-ambient, .jfx-pond, .jfx-fox-wrap) { display: none !important; }
+html[data-skin=candy] body .neo-atmosphere { background: none !important; opacity: 1; }
+html[data-skin=candy] body .fluid-mist { opacity: .5; background: radial-gradient(ellipse at 73% 28%, #ffc6dc55, transparent 36%), radial-gradient(ellipse at 28% 66%, #b8e0ff44, transparent 32%); }
+.candy-ambient { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+html:not([data-skin=candy]) .candy-ambient, html:not([data-skin=candy]) .candy-nook { display: none; }
+.candy-ambient i { position: absolute; left: var(--x); bottom: -40px; width: var(--s); height: var(--s); opacity: 0; will-change: transform, opacity;
+  animation: cd-rise var(--d) linear var(--delay) infinite; }
+.candy-ambient .cd-bubble { border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 14%, transparent 15%), radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 55%, transparent), color-mix(in srgb, var(--c) 18%, transparent)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 80%, #fff); }
+.candy-ambient .cd-heart { background: var(--c); clip-path: path('M12 21C4 15 1 10 1 6.5C1 3.5 3.3 1.5 6 1.5C8.5 1.5 10.6 3 12 5.2C13.4 3 15.5 1.5 18 1.5C20.7 1.5 23 3.5 23 6.5C23 10 20 15 12 21Z'); scale: calc(var(--s) / 24px); transform-origin: 0 0; width: 24px; height: 24px; }
+.candy-ambient .cd-star { background: var(--c); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+@keyframes cd-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); }
+  10% { opacity: .75; }
+  85% { opacity: .55; }
+  100% { opacity: 0; transform: translate3d(var(--drift), calc(-100vh - 80px), 0) rotate(160deg); }
+}
+
+/* ===== Menu bên trái ===== */
+html[data-skin=candy] body #sb, html[data-skin=candy] body .topbar { background: linear-gradient(180deg, #fff4f9 0%, #fff0f6 55%, #f2f8ff 100%); border-color: var(--bd2); }
+html[data-skin=candy] body .topbar { background: color-mix(in srgb, #fff8f3 86%, transparent); backdrop-filter: blur(12px); }
+html[data-skin=candy] body #sb { box-shadow: 6px 0 28px #e8548f12; z-index: 5; }
+html[data-skin=candy] body #sb .brand b { font-size: 17px; }
+html[data-skin=candy] body #sb .brand small, html[data-skin=candy] body #sb .sb-sec { color: #c0599a; }
+html[data-skin=candy] body #sb .logo { background: linear-gradient(135deg, #ffd0e2, #ffe9b8); border: 2px solid #fff; box-shadow: 0 6px 14px #e8548f33; border-radius: 14px; }
+html[data-skin=candy] body #sb .logo svg { animation: cd-spin 24s linear infinite; }
+html[data-skin=candy] body #sb nav a { border-radius: 14px; border: 1.5px solid transparent; transition: background .35s var(--cd-ease), transform .35s var(--cd-ease), box-shadow .35s var(--cd-ease), border-color .35s var(--cd-ease); }
+html[data-skin=candy] body #sb nav a:hover { background: #ffe8f1; transform: translateX(3px); text-decoration: none; }
+html[data-skin=candy] body #sb nav a.on { background: #fff; border-color: #ffb8d3; color: var(--ac-t); box-shadow: 0 6px 16px #e8548f26; }
+html[data-skin=candy] body #sb nav a.on:before { content: ""; left: 3px; right: auto; top: 50%; bottom: auto; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ff8fba 60%, #e8548f); box-shadow: 0 0 10px #ff8fba; animation: cd-pulse 3.2s ease-in-out infinite; }
+html[data-skin=candy] body #sb nav a em { background: #ffe0ec; color: #b02262; font-weight: 700; }
+html[data-skin=candy] body #sb nav a em.warn { background: #ffe3b8; color: #8a4b05; }
+html[data-skin=candy] body #sb .flow-nav-fold > summary { border-radius: 12px; }
+
+.candy-nook { flex: none; margin: auto 2px 10px; padding: 8px 10px 12px; border-radius: 22px; background: linear-gradient(160deg, #fff, #ffeaf3 70%, #e9f5ff); border: 1.5px solid #ffd3e3; box-shadow: 0 8px 20px #e8548f1c; text-align: center; cursor: pointer; overflow: hidden; }
+.candy-nook svg { display: block; width: 100%; height: 96px; }
+.candy-say { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--tx); font-weight: 600; }
+.candy-nook.hop .cd-bob { animation: cd-hop .9s var(--cd-ease) 1; }
+#sb .sb-foot { margin-top: 0; }
+
+/* ===== Nút bấm, ô nhập ===== */
+html[data-skin=candy] body .btn, html[data-skin=candy] body button.btn { border-radius: 999px; border: 1.5px solid #f3cfde; background: #fff; color: var(--tx); font-weight: 650; transition: transform .35s var(--cd-ease), box-shadow .35s var(--cd-ease), background .35s var(--cd-ease), border-color .35s var(--cd-ease); }
+html[data-skin=candy] body .btn:hover { transform: translateY(-2px); border-color: #ff9ec4; background: #fff5f9; box-shadow: 0 8px 18px #e8548f22; text-decoration: none; }
+html[data-skin=candy] body .btn:active { transform: translateY(0) scale(.98); transition-duration: .12s; }
+html[data-skin=candy] body .btn.ghost { background: transparent; border-color: transparent; }
+html[data-skin=candy] body .btn.ghost:hover { background: #ffe8f1; box-shadow: none; }
+html[data-skin=candy] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start), html[data-skin=candy] body #view .neo-primary {
+  background: linear-gradient(135deg, #d6347f, #ea5d83) !important; border-color: #d6347f !important; color: #fff !important; box-shadow: 0 6px 16px #d6347f40 !important; }
+html[data-skin=candy] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start):hover { box-shadow: 0 10px 22px #d6347f55 !important; background: linear-gradient(135deg, #c22a6b, #e0507a) !important; }
+html[data-skin=candy] body :is(textarea, input:not([type=checkbox]):not([type=radio]), select, .wj-select-trigger) { background: var(--field) !important; border: 1.5px solid var(--bd) !important; border-radius: 14px; color: var(--tx); transition: border-color .3s var(--cd-ease), box-shadow .3s var(--cd-ease); }
+html[data-skin=candy] body :is(textarea, input, select, .wj-select-trigger):focus { border-color: #ff9ec4 !important; box-shadow: 0 0 0 4px #ff9ec433 !important; outline: none; }
+html[data-skin=candy] body .search input { border-radius: 999px; padding-left: 38px; }
+html[data-skin=candy] body kbd { background: #fff; border-color: #f3cfde; border-radius: 8px; }
+
+/* ===== Thẻ, KPI, bảng ===== */
+html[data-skin=candy] body #view :is(.card, .stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile, .neo-dash-panel, .neo-mission, .wk-card, .wj-kanban-col, .wj-kanban-task, .quest-chapter, .flow-personal-card, .flow-score) {
+  background: var(--panel) !important; border: 1.5px solid var(--bd) !important; border-radius: 20px; box-shadow: var(--sh); }
+html[data-skin=candy] body #view :is(a.stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile, .wk-card) { transition: transform .45s var(--cd-ease), box-shadow .45s var(--cd-ease), border-color .45s var(--cd-ease); }
+html[data-skin=candy] body #view :is(a.stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile, .wk-card):hover { transform: translateY(-4px); border-color: #ff9ec4 !important; box-shadow: 0 16px 32px #e8548f26, var(--sh) !important; text-decoration: none; }
+html[data-skin=candy] body #view :is(.neo-metric b, .stat b, .flow-report-kpi strong) { color: var(--ac-t); }
+html[data-skin=candy] body #view :is(.row, .rv) { border-radius: 14px; transition: background .3s var(--cd-ease), transform .35s var(--cd-ease); }
+html[data-skin=candy] body #view :is(.row, .rv):hover { background: #fff3f8; transform: translateX(3px); }
+html[data-skin=candy] body #view .prog .bar, html[data-skin=candy] body #view .neo-meter { background: #ffe8f1; border-radius: 99px; }
+html[data-skin=candy] body #view :is(.neo-meter i, .prog .bar i, .quest-hero .neo-meter i) { background: linear-gradient(90deg, #ff8fba, #ffc58a) !important; border-radius: 99px; }
+html[data-skin=candy] body #view :is(.flow-analytics-chart i) { background: linear-gradient(0deg, #ff8fba, #ffc6dc) !important; }
+html[data-skin=candy] body #view a:not([class]) { color: var(--ac-t); }
+html[data-skin=candy] body #view .tag, html[data-skin=candy] body #view .chip { border-radius: 99px; }
+
+/* ===== Hero đầu trang ===== */
+html[data-skin=candy] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) {
+  background: radial-gradient(ellipse at 100% 0, #ffe0ec 0, transparent 55%), linear-gradient(125deg, #fff 0%, #fff0f6 55%, #eaf5ff 100%) !important;
+  border: 1.5px solid #ffcfe1 !important; border-radius: 26px; box-shadow: 0 18px 40px #e8548f1c !important; color: var(--tx); overflow: hidden; }
+html[data-skin=candy] body #view :is(.neo-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) :is(h1, h2) { color: #4a2f43; text-shadow: none; }
+html[data-skin=candy] body #view :is(.neo-hero, .quest-hero) :is(.neo-hero-progress, .wj-collection-stats) { background: #ffffffcc !important; border-color: #ffd3e3 !important; border-radius: 18px; }
+html[data-skin=candy] body #view :is(.neo-hero, .flow-feature-hero, .quest-hero, .wj-collection-hero) .btn:not(.neo-primary) { border-color: #ffb8d3 !important; }
+html[data-skin=candy] body #view :is(.wj-collection-kicker, .neo-kicker, .quest-kicker) { color: #c0599a; letter-spacing: .08em; }
+html[data-skin=candy] body #view :is(.neo-hero-art:before, .neo-hero-art:after) { display: none; }
+html[data-skin=candy] body #view .wano-scene svg, html[data-skin=candy] body #view .candy-scene svg { border-radius: 22px; box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #ffcfe1, 0 14px 28px #e8548f26 !important; }
+html[data-skin=candy] body #view .quest-scene-tag { background: #ffffffdd !important; color: #c0599a !important; border-color: #ffcfe1 !important; border-radius: 99px; }
+html[data-skin=candy] body #view .flow-map > svg > rect { fill: #fff0f6; }
+html[data-skin=candy] body #view .flow-map > svg > g:nth-of-type(1) { fill: #ffd9e8; stroke: #ff9ec4; }
+html[data-skin=candy] body #view .flow-map > svg > g:nth-of-type(2) { fill: #fff0f6; }
+html[data-skin=candy] body #view .flow-map { border-color: #ffcfe1 !important; }
+html[data-skin=candy] body #view .flow-map-pin { background: #fff !important; border-color: #ff9ec4 !important; color: var(--tx); }
+
+/* ===== Hiệu ứng chuyển động (chậm, mượt) ===== */
+html[data-skin=candy] body #view.wj-enter { animation: cd-enter .5s var(--cd-ease) both; }
+html[data-skin=candy] body #view.wj-enter :is(.card, .stat, .neo-metric, .flow-report-kpi, .wk-card, .wj-project-tile) { animation: cd-pop .6s var(--cd-ease) both; }
+html[data-skin=candy] body #view.wj-enter :is(.card, .stat, .neo-metric, .flow-report-kpi, .wk-card, .wj-project-tile):nth-child(2) { animation-delay: .05s; }
+html[data-skin=candy] body #view.wj-enter :is(.card, .stat, .neo-metric, .flow-report-kpi, .wk-card, .wj-project-tile):nth-child(3) { animation-delay: .1s; }
+html[data-skin=candy] body #view.wj-enter :is(.card, .stat, .neo-metric, .flow-report-kpi, .wk-card, .wj-project-tile):nth-child(n+4) { animation-delay: .15s; }
+.cd-bob { animation: cd-bob 4.6s ease-in-out infinite; transform-origin: 50% 90%; transform-box: fill-box; }
+.cd-blink { animation: cd-blink 6s ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+.cd-arm { animation: cd-wave 4.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 10%; }
+.cd-arm2 { animation-delay: -2.3s; }
+.cd-cloud { animation: cd-drift 40s ease-in-out infinite alternate; }
+.cd-twinkle { animation: cd-twinkle 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.cd-float { animation: cd-float 4.2s ease-in-out infinite; }
+.cd-spin { animation: cd-spin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
+.cd-grow { animation: cd-grow 3.8s var(--cd-ease) infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.cd-ring { animation: cd-ring 5s ease-in-out infinite; transform-origin: 0 0; }
+.cd-flag { animation: cd-flag 3.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 50%; }
+.cd-write { animation: cd-write 3.4s ease-in-out infinite alternate; }
+.cd-breathe { animation: cd-breathe 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.cd-zzz { animation: cd-zzz 4s ease-in-out infinite; }
+.cd-hand { animation: cd-spin 24s linear infinite; transform-origin: 0 0; }
+.cd-tick { stroke-dasharray: 26; animation: cd-tick 4s ease-in-out infinite; }
+@keyframes cd-bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-4px) scale(1.015, .99); } }
+@keyframes cd-hop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(5px) scale(1.06, .92); } 55% { transform: translateY(-16px) scale(.96, 1.06); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes cd-blink { 0%, 44%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.08); } }
+@keyframes cd-wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(10deg); } }
+@keyframes cd-drift { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+@keyframes cd-twinkle { 0%, 100% { opacity: .25; transform: scale(.7) rotate(0); } 50% { opacity: 1; transform: scale(1.12) rotate(18deg); } }
+@keyframes cd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes cd-spin { to { transform: rotate(360deg); } }
+@keyframes cd-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+@keyframes cd-grow { from { transform: scaleY(.82); } to { transform: scaleY(1); } }
+@keyframes cd-ring { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(9deg); } 82% { transform: rotate(-8deg); } 88% { transform: rotate(5deg); } 94% { transform: rotate(-3deg); } }
+@keyframes cd-flag { from { transform: skewY(-4deg) scaleX(1); } to { transform: skewY(5deg) scaleX(.94); } }
+@keyframes cd-write { from { transform: translate(96px, 112px) rotate(35deg) translateX(-8px); } to { transform: translate(96px, 112px) rotate(35deg) translateX(8px); } }
+@keyframes cd-breathe { 0%, 100% { transform: scale(.94); } 50% { transform: scale(1.04); } }
+@keyframes cd-zzz { 0%, 100% { opacity: .2; transform: translateY(6px); } 50% { opacity: 1; transform: translateY(-4px); } }
+@keyframes cd-tick { 0%, 15% { stroke-dashoffset: 26; } 35%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 26; } }
+@keyframes cd-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes cd-pop { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* Hiệu ứng khi bấm: cánh hoa -> kẹo màu */
+html[data-skin=candy] body .jfx-burst, html[data-skin=candy] body .jfx-trail { background: linear-gradient(135deg, #ff9ec4, #ffe49a); border-radius: 50%; }
+html[data-skin=candy] body .jfx-ripple { border-color: #ff9ec4; }
+html[data-skin=candy] body .jfx-shoji { display: none !important; }
+
+/* Tắt hiệu ứng / giảm chuyển động / in */
+[data-neo-motion=off] .candy-ambient { display: none !important; }
+[data-neo-motion=off] :is(.cd-bob, .cd-blink, .cd-arm, .cd-cloud, .cd-twinkle, .cd-float, .cd-spin, .cd-grow, .cd-ring, .cd-flag, .cd-write, .cd-breathe, .cd-zzz, .cd-hand, .cd-tick) { animation: none !important; }
+html[data-neo-motion=off] body #sb .logo svg, html[data-neo-motion=off] body #sb nav a.on:before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .candy-ambient { display: none !important; }
+  :is(.cd-bob, .cd-blink, .cd-arm, .cd-cloud, .cd-twinkle, .cd-float, .cd-spin, .cd-grow, .cd-ring, .cd-flag, .cd-write, .cd-breathe, .cd-zzz, .cd-hand, .cd-tick) { animation: none !important; }
+}
+@media (max-width: 760px) { .candy-ambient i:nth-child(n+9) { display: none; } .candy-nook svg { height: 80px; } }
+@media print { .candy-ambient, .candy-nook { display: none !important; } }
+
+/* ===== Ghi đè các quy tắc !important của chủ đề nền (Wano) để Kẹo bông luôn sáng ===== */
+html[data-skin=candy] body #view :is(h1, h2, h3), html[data-skin=candy] body .page-h h1, html[data-skin=candy] body .doc-h h1, html[data-skin=candy] body #view .card h2, html[data-skin=candy] body #sb .brand b { font-family: var(--font) !important; letter-spacing: -.01em; }
+html[data-skin=candy] body #view :is(.neo-metric b, .stat b, .flow-report-kpi strong) { font-family: var(--font) !important; color: var(--ac-t) !important; }
+html[data-skin=candy] body #sb {
+  --tx: #4a2f43; --mut: #7d6076; --bd: #f3cfde; --bd2: #f9e3ec; --panel: #ffffff; --ac: #e8548f; --ac-t: #c22a6b; --ac-s: #ffe8f1;
+  background: linear-gradient(180deg, #fff4f9 0%, #fff0f6 55%, #eef7ff 100%) !important; color: var(--tx);
+  box-shadow: inset -1.5px 0 0 #ffd3e3, 6px 0 28px #e8548f12 !important; border-right: 0 !important;
+}
+html[data-skin=candy] body #sb .brand b { color: #4a2f43; font-size: 26px !important; letter-spacing: -.04em !important; }
+html[data-skin=candy] body #sb .brand small, html[data-skin=candy] body #sb .sb-sec { color: #c0599a !important; }
+html[data-skin=candy] body #sb nav a { color: var(--tx); }
+html[data-skin=candy] body #sb nav a .ic { color: #b07a9c; }
+html[data-skin=candy] body #sb nav a:hover { background: #ffe8f1; }
+html[data-skin=candy] body #sb nav a.on { background: #ffffff !important; color: var(--ac-t) !important; border-color: #ffb8d3; box-shadow: 0 6px 16px #e8548f26 !important; }
+html[data-skin=candy] body #sb nav a.on .ic { color: var(--ac) !important; }
+html[data-skin=candy] body #sb nav a.on:before { background: radial-gradient(circle at 35% 30%, #fff, #ff8fba 60%, #e8548f) !important; box-shadow: 0 0 10px #ff8fba !important; left: 4px; width: 8px; height: 8px; margin-top: -4px; top: 50%; border-radius: 50%; }
+html[data-skin=candy] body #sb nav a em { background: #ffe0ec !important; color: #b02262 !important; }
+html[data-skin=candy] body #sb nav a em.warn { background: #ffe3b8 !important; color: #8a4b05 !important; }
+html[data-skin=candy] body #sb .flow-nav-fold[open] { border-color: #ffd3e3; background: #ffffff99; }
+html[data-skin=candy] body #sb .flow-nav-fold > summary { color: var(--tx); }
+html[data-skin=candy] body #sb .sb-foot .btn { background: #fff; border-color: #f3cfde; color: var(--tx); }
+html[data-skin=candy] body #sb .sb-foot .btn:hover { background: #fff5f9; border-color: #ff9ec4; color: var(--ac-t); }
+html[data-skin=candy] body #sb .logo { background: linear-gradient(135deg, #ffd0e2, #ffe9b8) !important; border: 2px solid #fff !important; border-radius: 14px !important; box-shadow: 0 6px 14px #e8548f33 !important; }
+html[data-skin=candy] body .topbar { background: color-mix(in srgb, #fff8f3 84%, transparent) !important; border-bottom: 1px solid var(--bd2) !important; }
+html[data-skin=candy] body #q, html[data-skin=candy] body .search input { background: #fff !important; border-color: var(--bd) !important; }
+html[data-skin=candy] body #view :is(.card, .stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile) { border-radius: 20px !important; border: 1.5px solid var(--bd) !important; border-top: 1.5px solid var(--bd) !important; box-shadow: var(--sh) !important; color: var(--tx); }
+html[data-skin=candy] body #view :is(a.stat, .neo-metric, .flow-report-kpi, a.wj-day-metric, .pcard, .ccard, .wj-library-book, .wj-project-tile):hover { border-color: #ff9ec4 !important; border-top-color: #ff9ec4 !important; box-shadow: 0 16px 32px #e8548f26, var(--sh) !important; transform: translateY(-4px); }
+html[data-skin=candy] body .btn:hover:not(:disabled) { border-color: #ff9ec4; background: #fff5f9; color: var(--ac-t); }
+html[data-skin=candy] body :is(.neo-primary, .page-h .acts .btn:last-child, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start), html[data-skin=candy] body #view .neo-primary {
+  background: linear-gradient(135deg, #d6347f, #ea5d83) !important; border: 1.5px solid #d6347f !important; color: #fff !important; box-shadow: 0 6px 16px #d6347f40 !important; text-shadow: none !important; border-radius: 999px; }
+html[data-skin=candy] body :is(.neo-primary, #bl-save, #pj-save, #wje-save, #vjb-save, #flow-timer-start):hover:not(:disabled) { background: linear-gradient(135deg, #c22a6b, #e0507a) !important; transform: translateY(-2px); filter: none; }
+html[data-skin=candy] body #view :is(.neo-hero, .neo-fantasy-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) {
+  background: radial-gradient(ellipse at 100% 0, #ffe0ec 0, transparent 55%), radial-gradient(ellipse at 0 110%, #dff1ff 0, transparent 50%), linear-gradient(125deg, #ffffff 0%, #fff0f6 60%, #f1f7ff 100%) !important;
+  color: var(--tx) !important; border: 1.5px solid #ffcfe1 !important; border-radius: 28px !important; box-shadow: 0 18px 40px #e8548f1c !important; }
+html[data-skin=candy] body #view :is(.neo-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) :is(h1, h2) { color: #4a2f43 !important; text-shadow: none !important; }
+html[data-skin=candy] body #view :is(.neo-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero, .page-h.flow-hero-heading) :is(p, .sub, small, .neo-kicker, .wj-collection-kicker) { color: #7d6076 !important; text-shadow: none !important; }
+html[data-skin=candy] body #view :is(.neo-hero, .wj-collection-hero, .flow-feature-hero, .quest-hero) :is(.neo-kicker, .wj-collection-kicker) { color: #c0599a !important; }
+html[data-skin=candy] body #view :is(.neo-hero, .flow-feature-hero, .quest-hero, .wj-collection-hero) .btn:not(.neo-primary) { background: #fff !important; border: 1.5px solid #ffb8d3 !important; color: var(--ac-t) !important; }
+html[data-skin=candy] body #view :is(.neo-hero, .quest-hero) :is(.neo-hero-progress, .wj-collection-stats) { background: #ffffffd9 !important; border: 1.5px solid #ffd3e3 !important; border-radius: 20px; color: var(--tx); }
+html[data-skin=candy] body #view :is(.neo-hero, .quest-hero, .wj-collection-hero) :is(.neo-hero-progress, .wj-collection-stats) :is(b, strong, span, small, p, h3, label) { color: var(--tx) !important; }
+html[data-skin=candy] body #view :is(.neo-hero, .quest-hero, .wj-collection-hero) :is(.neo-hero-progress, .wj-collection-stats) small { color: var(--mut) !important; }
+html[data-skin=candy] body #view .wano-scene svg { box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #ffcfe1, 0 14px 28px #e8548f26 !important; border-radius: 22px; }
+html[data-skin=candy] body #view .quest-scene-tag { background: #ffffffe6 !important; color: #c0599a !important; border: 1px solid #ffcfe1 !important; border-radius: 99px; }
+html[data-skin=candy] body #view .neo-hero-art, html[data-skin=candy] body #view .neo-hero:before, html[data-skin=candy] body #view .neo-hero:after { opacity: .5; }
+
+/* nút cổng trong khung cảnh: hồng thay vì tối */
+html[data-skin=candy] body .world-portal{background:linear-gradient(135deg,#f06aa0,#e8548f)!important;color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(232,84,143,.28)!important;transition:transform .5s cubic-bezier(.22,.85,.3,1),box-shadow .5s cubic-bezier(.22,.85,.3,1)}
+html[data-skin=candy] body .world-portal:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(232,84,143,.36)!important}

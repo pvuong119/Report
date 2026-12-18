@@ -329,16 +329,19 @@
   // Keep date selection visible before the report content, in both reading modes.
   function latestDaily(){return [...daily].sort((a,b)=>b.date.localeCompare(a.date))[0];}
   function dailyDatePicker(id='',htmlMode=false){
-    const dates=[...daily].sort((a,b)=>b.date.localeCompare(a.date));
-    if(!dates.length)return '';
+    const dates=[...daily];
+    const now=today();
+    if(!dates.some(d=>d.id===now))dates.push({id:now,date:now,pending:true});
+    if(validFlowDate(id)&&!dates.some(d=>d.id===id))dates.push({id,date:id,pending:true});
+    dates.sort((a,b)=>b.date.localeCompare(a.date));
     const i=dates.findIndex(d=>d.id===id),current=dates[i],older=dates[i+1],newer=i>0?dates[i-1]:null;
-    const url=d=>'#/daily/'+encodeURIComponent(d.id)+(htmlMode?'?mode=html':'');
+    const url=d=>'#/daily/'+encodeURIComponent(d.id)+(htmlMode&&!d.pending?'?mode=html':'');
     const link=(d,label)=>d?`<a class="btn" href="${esc(url(d))}">${esc(label)}</a>`:`<span class="btn" aria-disabled="true" style="opacity:.45;cursor:default">${esc(label)}</span>`;
-    return `<nav class="card no-print wj-day-picker" aria-label="Chọn ngày báo cáo" style="margin:0 0 16px;padding:12px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;max-width:100%"><div style="flex:1 1 190px;min-width:0"><small class="muted sm">${current?'ĐANG XEM BÁO CÁO NGÀY':'CHỌN BÁO CÁO NGÀY'}</small><div style="font-weight:700;font-size:18px">${current?esc(wd(current.date)+', '+dmy(current.date)):'Mở báo cáo theo ngày'}</div></div><label class="fld" style="flex:1 1 190px;min-width:0">Chọn ngày<select id="wj-daily-date" aria-label="Chọn ngày báo cáo" data-mode="${htmlMode?'html':'text'}" style="width:100%">${current?'':'<option value="">— Chọn ngày —</option>'}${dates.map(d=>`<option value="${esc(d.id)}" ${d.id===id?'selected':''}>${esc(dmy(d.date))}${d.date===today()?' · Hôm nay':''}</option>`).join('')}</select></label><div style="display:flex;flex-wrap:wrap;gap:6px">${current?link(older,'← Ngày cũ hơn')+link(newer,'Ngày mới hơn →')+'<a class="btn" href="#/daily">Ngày mới nhất</a>':link(dates[0],'Mở báo cáo mới nhất →')}</div></nav>`;
+    return `<nav class="card no-print wj-day-picker" aria-label="Chọn ngày báo cáo" style="margin:0 0 16px;padding:12px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;max-width:100%"><div style="flex:1 1 190px;min-width:0"><small class="muted sm">${current?'ĐANG XEM BÁO CÁO NGÀY':'CHỌN BÁO CÁO NGÀY'}</small><div style="font-weight:700;font-size:18px">${current?esc(wd(current.date)+', '+dmy(current.date)):'Mở báo cáo theo ngày'}</div></div><label class="fld" style="flex:1 1 190px;min-width:0">Chọn ngày<select id="wj-daily-date" aria-label="Chọn ngày báo cáo" data-mode="${htmlMode?'html':'text'}" style="width:100%">${current?'':'<option value="">— Chọn ngày —</option>'}${dates.map(d=>`<option value="${esc(d.id)}" ${d.id===id?'selected':''}>${esc(dmy(d.date))}${d.date===today()?' · Hôm nay':''}${d.pending?' · Chưa có báo cáo':''}</option>`).join('')}</select></label><div style="display:flex;flex-wrap:wrap;gap:6px">${current?link(older,'← Ngày cũ hơn')+link(newer,'Ngày mới hơn →')+(latestDaily()?link(latestDaily(),'Báo cáo mới nhất'):''):link(dates[0],'Mở báo cáo mới nhất →')}</div></nav>`;
   }
   function bindDailyDatePicker(){
     const select=$('#wj-daily-date');if(!select)return;
-    select.addEventListener('change',()=>{if(!daily.some(d=>d.id===select.value))return;navigate('#/daily/'+encodeURIComponent(select.value)+(select.dataset.mode==='html'?'?mode=html':''));});
+    select.addEventListener('change',()=>{if(!validFlowDate(select.value))return;navigate('#/daily/'+encodeURIComponent(select.value)+(select.dataset.mode==='html'?'?mode=html':''));});
   }
 
   function reportList(kind) {
@@ -546,7 +549,12 @@
   function dailyDoc(id, q) {
     setActive('daily');
     const i = daily.findIndex(d => d.id === id);
-    if (i < 0) return notFound('Không có báo cáo ngày ' + id);
+    if (i < 0) {
+      if(!validFlowDate(id)||id>today())return notFound('Không có báo cáo ngày '+id);
+      const att=attendanceStatus(id,today(),calendarDay(WJ.backlog,id,today()),null);
+      view(dailyDatePicker(id)+pageHead('Công việc ngày '+dmy(id),'Chưa có Daily Report đã lưu. Dữ liệu công việc bên dưới được lấy từ Backlog.')+`<section class="card"><div class="flow-attendance-editor"><span class="flow-attendance-badge" data-attendance="${att}">${ATTENDANCE_LABELS[att]}</span><a class="btn" href="#/calendar?date=${id}">Mở lịch</a>${localEdit?`<a class="btn" href="#/editor?kind=daily&date=${id}">＋ Soạn báo cáo ngày</a>`:''}<a class="btn" href="#/today">Công việc hôm nay</a></div></section>`+dailyCarryPanel(id));
+      bindDailyDatePicker();return;
+    }
     const d = daily[i];
     const cutoff=d.date>today()?today():d.date;
     const state=dailyState(WJ.backlog,cutoff,today()), shownIds=new Set([...state.open,...state.done].map(b=>b.id));
@@ -1154,7 +1162,10 @@
     const rows=(list)=>list.length?list.map(b=>`<article data-today-task="${esc(b.id)}" class="neo-quest ${b.status==='done'?'neo-quest-done':''}"><div class="neo-check">${localEdit?`<input type="checkbox" data-finish="${esc(b.id)}" aria-label="Hoàn thành công việc" ${b.status==='done'?'checked':''}>`:'<span aria-hidden="true">◇</span>'}</div><div class="neo-quest-body"><a class="neo-quest-text" href="#/backlog?task=${esc(b.id)}">${esc(b.text)}</a>${taskRef(b)}<div class="neo-meta"><span>${esc(pName(b.project||'')||'Chưa gán dự án')}</span><span class="neo-phase ${esc(b.phase||'todo')}">${esc(PHASE[b.phase]||BSTATUS[b.status])}</span>${b.priority==='high'?'<span class="neo-priority">Ưu tiên cao</span>':''}${b.deadline?`<span>Hạn ${esc(dmy(b.deadline))}</span>`:''}</div></div><a class="neo-quest-link" href="#/backlog?task=${esc(b.id)}" aria-label="Xem chi tiết công việc">↗</a></article>`).join(''):empty('Không có công việc.');
     const group=(title,sub,list,cls)=>`<section class="card neo-mission ${cls}"><header><div><small>${sub}</small><h2>${title}</h2></div><strong>${cls==='complete'?list.length:list.filter(b=>b.status!=='done').length}</strong></header>${rows(list)}</section>`;
     const total=open.length+done.length, percent=total?Math.round(done.length/total*100):0;
-    view(`<header class="neo-hero quest-hero"><div class="neo-hero-art" aria-hidden="true"></div><div class="neo-hero-content"><span class="neo-kicker">DAILY QUEST · 今日の冒険</span><h1>Công việc hôm nay</h1><p>${esc(wd(t))}, ${dmy(t)} · ${esc(weekKey(t))}</p><div class="neo-hero-actions">${localEdit?'<a class="btn neo-primary" href="#/backlog?new=1">＋ Thêm công việc</a>':''}<a class="btn neo-secondary" href="#/backlog">Quản lý công việc</a></div></div>${questCompanion(done.length,total)}<div class="neo-hero-progress"><small>TIẾN ĐỘ CÔNG VIỆC</small><b>${percent}<sup>%</sup></b><div class="neo-meter"><i style="width:${percent}%"></i></div><span>${done.length} / ${total} việc đã xong hôm nay hoặc còn mở</span></div></header>`+
+    const att=attendanceStatus(t,t,calendarDay(WJ.backlog,t,t),daily.find(r=>r.date===t));
+    const currentReport=daily.find(r=>r.date===t);
+    const dayNav=`<section class="card flow-attendance-editor no-print"><a class="btn" href="#/daily/${t}" aria-current="date">Hôm nay · ${dmy(t)}</a><span class="flow-attendance-badge" data-attendance="${att}">${ATTENDANCE_LABELS[att]}</span><a class="btn" href="#/daily/${addDays(t,-1)}">← Hôm qua</a><a class="btn" href="#/calendar?date=${t}">Lịch công việc</a>${currentReport?'':'<span class="muted sm">Chưa có báo cáo ngày đã lưu</span>'}</section>`;
+    view(dayNav+`<header class="neo-hero quest-hero"><div class="neo-hero-art" aria-hidden="true"></div><div class="neo-hero-content"><span class="neo-kicker">DAILY QUEST · 今日の冒険</span><h1>Công việc hôm nay</h1><p>${esc(wd(t))}, ${dmy(t)} · ${esc(weekKey(t))}</p><div class="neo-hero-actions">${localEdit?'<a class="btn neo-primary" href="#/backlog?new=1">＋ Thêm công việc</a>':''}<a class="btn neo-secondary" href="#/backlog">Quản lý công việc</a></div></div>${questCompanion(done.length,total)}<div class="neo-hero-progress"><small>TIẾN ĐỘ CÔNG VIỆC</small><b>${percent}<sup>%</sup></b><div class="neo-meter"><i style="width:${percent}%"></i></div><span>${done.length} / ${total} việc đã xong hôm nay hoặc còn mở</span></div></header>`+
       '<section class="stats neo-stats">'+stat('Đến hạn / quá hạn',due.length)+stat('Chuyển tiếp chưa đến hạn',carry.length)+stat('Đang mở',open.length)+stat('Xong hôm nay',done.length)+'</section>'+
       (backlogDraft.size?'<p><a href="#/backlog">Có '+backlogDraft.size+' bản nháp chưa lưu · Mở Quản lý công việc</a></p>':'')+
       '<div class="neo-today-layout"><div class="neo-mission-stack">'+group('Đến hạn / quá hạn','01 / ƯU TIÊN',displayDue,'urgent')+group('Chuyển tiếp từ ngày trước','02 / TIẾP TỤC',displayCarry,'carry')+group('Kế hoạch ngày mai · '+dmy(tomorrow),'03 / KẾ HOẠCH',displayNext,'normal')+group('Công việc còn lại trong tuần','04 / TUẦN HIỆN TẠI',displayWeek,'normal')+group('Công việc các tuần sau','05 / KẾ HOẠCH',displayRest,'normal')+'</div>'+
@@ -1396,7 +1407,7 @@
         case 'analytics': flowAnalyticsPage(); break;
         case 'alerts': flowAlertsPage(); break;
         case 'settings': flowSettingsPage(); break;
-        case 'daily': {const selected=seg[1]||latestDaily()?.id;if(selected)dailyDoc(selected,q);else reportList('daily');break;}
+        case 'daily': {const selected=seg[1]||today();dailyDoc(selected,q);break;}
         case 'weekly': seg[1] ? weeklyDoc(seg[1], q) : reportList('weekly'); break;
         case 'projects': seg[1]==='new' ? projectEditor() : seg[1]==='edit'&&seg[2] ? projectEditor(seg[2]) : seg[1] ? projectDoc(seg[1]) : projectList(); break;
         case 'backlog': backlogPage(); break;

@@ -827,6 +827,14 @@
     const work=future?[]:unique.filter(b=>knownWorkDates(b,date).includes(date)&&!done.some(x=>x.id===b.id));
     return {future,deadlines,due,done,work,late:future?[]:state.groups.late,unset:future?[]:state.groups.unset,upcoming:future?[]:state.groups.upcoming,planned:future?unique.filter(b=>b.status==='open'&&b.firstSeen===date&&b.deadline!==date):[]};
   }
+  // Attendance is separate from task deadlines and report counts.
+  const ATTENDANCE_LABELS={work:'Làm cả ngày',off:'Nghỉ cả ngày','am-off':'Nghỉ sáng · làm chiều','pm-off':'Làm sáng · nghỉ chiều',observed:'Có hoạt động · chưa chốt',unknown:'Chưa xác nhận'};
+  function attendanceStatus(date,now,day,report){
+    const value=WJ.attendance?.[date];
+    if(['work','off','am-off','pm-off'].includes(value))return value;
+    if(date<=now&&(day.done.length||day.work.length||(report&&(report.counts?.done||report.counts?.doing))))return 'observed';
+    return 'unknown';
+  }
   function flowCalendarPage(){
     setActive('calendar');
     const now=today(),params=new URLSearchParams(location.hash.split('?')[1]||'');
@@ -836,6 +844,18 @@
     const tasks=WJ.backlog,data=calendarDay(tasks,chosen,now),report=daily.find(r=>r.date===chosen);
     const href=(date=chosen,layout=mode,group='')=>'#/calendar?date='+encodeURIComponent(date)+'&mode='+layout+(group?'&group='+encodeURIComponent(group):'');
     const move=n=>{if(mode==='week')return addDays(chosen,n*7);const d=parse(first);d.setMonth(d.getMonth()+n);return ymd(d);};
+    const attendance=attendanceStatus(chosen,now,data,report);
+    const monthDays=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
+    const stats={work:0,off:0,'am-off':0,'pm-off':0,observed:0,unknown:0};
+    for(let i=0;i<monthDays;i++){
+      const date=addDays(first,i);if(date>now)continue;
+      stats[attendanceStatus(date,now,calendarDay(tasks,date,now),daily.find(r=>r.date===date))]++;
+    }
+    const half=stats['am-off']+stats['pm-off'];
+    const workUnits=stats.work+half/2,offUnits=stats.off+half/2;
+    const fmt=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1});
+    const summary=`<section class="card flow-attendance-summary"><div class="wj-section-head"><div><h2>Ngày làm &amp; ngày nghỉ · ${month.slice(5)}/${month.slice(0,4)}</h2><p class="muted sm">Chỉ tính đến hôm nay; hoạt động có ghi nhận không đồng nghĩa làm đủ ngày.</p></div></div><div class="flow-attendance-stats"><div data-attendance="work"><small>Ngày công đã chốt</small><strong>${fmt(workUnits)}</strong><span>${stats.work} ngày đủ + ${half} nửa ngày</span></div><div data-attendance="off"><small>Ngày nghỉ đã chốt</small><strong>${fmt(offUnits)}</strong><span>${stats.off} ngày đủ + ${half} nửa ngày</span></div><div data-attendance="observed"><small>Có hoạt động, chưa chốt</small><strong>${stats.observed}</strong></div><div data-attendance="unknown"><small>Chưa xác nhận</small><strong>${stats.unknown}</strong></div></div>${localEdit?'<div class="flow-attendance-controls"><button type="button" class="btn" id="attendance-export">Xuất JSON</button><label class="btn" for="attendance-import">Nhập JSON</label><input id="attendance-import" type="file" accept=".json,application/json" hidden><small class="muted">Lưu local, đồng bộ snapshot mã hóa; nhập chỉ cập nhật các ngày có trong file.</small></div>':''}</section>`;
+    const attendancePanel=`<div class="flow-attendance-editor"><span class="flow-attendance-badge" data-attendance="${attendance}">${data.future?'Dự kiến · ':''}${ATTENDANCE_LABELS[attendance]}</span>${localEdit?`<label class="fld">Chấm công ngày đang xem<select id="attendance-select">${['unknown','work','off','am-off','pm-off'].map(k=>`<option value="${k}" ${(attendance==='observed'?'unknown':attendance)===k?'selected':''}>${ATTENDANCE_LABELS[k]}</option>`).join('')}</select></label><button class="btn" id="attendance-save" type="button">Lưu trạng thái</button>`:'<small class="muted">Chỉnh sửa trên bản local.</small>'}</div>`;
     const labels={late:'Quá hạn chuyển tiếp',due:data.future?'Đã lên hạn':'Đến hạn, còn mở',done:'Hoàn thành trong ngày',work:'Có nhật ký làm việc',unset:'Chưa có deadline',upcoming:'Còn mở, hạn sau ngày này',deadlines:'Tất cả deadline gốc',planned:'Dự kiến phát sinh'};
     const keys=data.future?['due','planned']:['late','due','done','work','unset','upcoming'];
     const requested=params.get('group'),selected=keys.includes(requested)||requested==='deadlines'?requested:'';
@@ -845,16 +865,35 @@
     const detail=k=>`<details class="flow-cal-detail-group" ${params.get('show')==='detail'&&k===firstGroup?'open':''}><summary><b>${labels[k]}</b><strong>${data[k].length}</strong></summary><div>${list(k)}</div></details>`;
     const tiles=Array.from({length:num},(_,i)=>{
       const date=addDays(start,i),d=calendarDay(tasks,date,now),hasReport=daily.some(r=>r.date===date);
+      const att=attendanceStatus(date,now,d,daily.find(r=>r.date===date));
+      const attBadge=`<span class="flow-attendance-badge" data-attendance="${att}">${date>now&&att!=='unknown'?'Dự kiến: ':''}${att==='work'?'Làm':att==='off'?'Nghỉ':att==='am-off'?'Nghỉ sáng':att==='pm-off'?'Nghỉ chiều':att==='observed'?'Có hoạt động':date>now?'Chưa đặt':'Chưa rõ'}</span>`;
       const badges=[d.due.length?`<span data-tone="due">${d.due.length} hạn mở</span>`:'',d.done.length?`<span data-tone="done">${d.done.length} xong</span>`:'',d.work.length?`<span data-tone="work">${d.work.length} làm</span>`:'',hasReport?'<span data-tone="report">Báo cáo</span>':''].filter(Boolean).join('');
-      return `<div class="flow-cal-day flow-cal-compact ${date===chosen?'selected':''} ${date===now?'today':''} ${date.slice(0,7)!==month?'outside':''}" data-cal-date="${date}"><a class="flow-cal-cell-link" href="${esc(href(date)+'&show=detail')}" ${date===chosen?'aria-current="date"':''} aria-label="${esc(dmy(date)+': '+d.due.length+' hạn còn mở, '+d.done.length+' hoàn thành, '+d.work.length+' có nhật ký'+(hasReport?', có báo cáo':''))}"><b>${Number(date.slice(-2))}</b>${badges||'<small class="flow-cal-empty">—</small>'}</a></div>`;
+      return `<div class="flow-cal-day flow-cal-compact ${date===chosen?'selected':''} ${date===now?'today':''} ${date.slice(0,7)!==month?'outside':''}" data-cal-date="${date}" data-attendance="${att}"><a class="flow-cal-cell-link" href="${esc(href(date)+'&show=detail')}" ${date===chosen?'aria-current="date"':''} aria-label="${esc(dmy(date)+': '+d.due.length+' hạn còn mở, '+d.done.length+' hoàn thành, '+d.work.length+' có nhật ký'+(hasReport?', có báo cáo':'')+', '+ATTENDANCE_LABELS[att])}"><b>${Number(date.slice(-2))}</b>${attBadge}${badges}</a></div>`;
     }).join('');
-    view(pageHead('Lịch công việc','Theo dõi lịch thực tế và công việc cần xử lý theo ngày.')+
+    view(pageHead('Lịch công việc','Theo dõi ngày làm, ngày nghỉ và công việc cần xử lý theo ngày.')+summary+
       `<section class="card flow-cal-agenda"><div class="wj-section-head"><div><small class="muted sm">${chosen===now?'HÔM NAY':data.future?'NGÀY TƯƠNG LAI':'NGÀY ĐANG XEM'}</small><h2>${esc(wd(chosen)+', '+dmy(chosen))}</h2></div><div class="flow-cal-actions">${report?`<a class="btn" href="#/daily/${encodeURIComponent(report.id)}">Mở báo cáo ngày ↗</a>`:'<span class="muted sm">Chưa có báo cáo ngày</span>'}<a class="btn" href="${esc(href(now))}">Hôm nay</a></div></div>
-      <div class="flow-report-kpis flow-cal-kpis">${keys.map(k=>`<a class="card flow-report-kpi" data-cal-tone="${k}" href="${esc(href(chosen,mode,k)+'&show=detail')}" ${selected===k?'aria-current="true"':''}><small>${labels[k]}</small><strong>${data[k].length}</strong><span>Xem chi tiết ↗</span></a>`).join('')}</div>
+      ${attendancePanel}<div class="flow-report-kpis flow-cal-kpis">${keys.map(k=>`<a class="card flow-report-kpi" data-cal-tone="${k}" href="${esc(href(chosen,mode,k)+'&show=detail')}" ${selected===k?'aria-current="true"':''}><small>${labels[k]}</small><strong>${data[k].length}</strong><span>Xem chi tiết ↗</span></a>`).join('')}</div>
       <p class="muted sm">${data.future?'Chỉ hiển thị kế hoạch đã ghi nhận, không dự đoán hoàn thành.':chosen<now?'Tình trạng lịch sử suy ra từ ngày phát sinh, hoàn thành và deadline hiện lưu.':'Việc quá hạn vẫn cần xử lý hôm nay, nhưng deadline gốc không đổi.'}</p></section>
       <section class="card flow-cal-shell"><div class="flow-cal-toolbar"><a class="btn" href="${esc(href(move(-1)))}" aria-label="Kỳ trước">←</a><b>${mode==='week'?'Tuần '+weekKey(chosen):'Tháng '+month.slice(5)+'/'+month.slice(0,4)}</b><a class="btn" href="${esc(href(move(1)))}" aria-label="Kỳ sau">→</a><a class="btn" href="${esc(href(chosen,mode==='week'?'month':'week'))}">${mode==='week'?'Xem tháng':'Xem tuần'}</a><label class="fld flow-cal-date-input">Chọn ngày<input id="cal-jump" type="date" value="${chosen}"></label></div><div class="flow-cal-legend"><span data-tone="due">Hạn còn mở</span><span data-tone="done">Hoàn thành</span><span data-tone="work">Nhật ký làm</span><span data-tone="report">Có báo cáo</span></div><div id="flow-calendar-grid">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>'<div class="flow-cal-weekday">'+x+'</div>').join('')}${tiles}</div><p class="muted sm">Bấm vào ngày để xem chi tiết. Lịch không lặp lại toàn bộ backlog; việc quá hạn nằm ở tổng quan của ngày đang chọn.</p></section>
       ${`<section class="card flow-cal-agenda flow-evidence-panel" id="cal-detail" tabindex="-1"><div class="wj-section-head"><div><h2>Chi tiết ngày ${dmy(chosen)}</h2><p class="muted sm">${selected?labels[selected]+' · '+data[selected].length+' công việc':'Chọn nhóm để xem công việc'}</p></div><div class="flow-cal-actions">${report?`<a class="btn" href="#/daily/${encodeURIComponent(report.id)}">Mở báo cáo ngày ↗</a>`:''}${selected?`<a class="btn" href="${esc(href()+'&show=detail')}">Tất cả nhóm</a>`:''}</div></div>${selected?list(selected):[...keys,'deadlines'].map(detail).join('')}</section>`}
       <p class="muted sm">Các nhóm có thể giao nhau, không cộng thành tổng. ${localEdit?'Kéo việc còn mở từ danh sách vào ô lịch để đổi deadline sau khi xác nhận.':'Bản online chỉ xem; đổi deadline tại bản trên máy.'}</p>`);
+    const saveAttendance=async changes=>{
+      const res=await fetch('/api/attendance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({changes})});
+      const result=await res.json();if(!res.ok)throw Error(result.error||'Không lưu được chấm công');
+      WJ=window.WJ=result;prepare();flowCalendarPage();toast('Đã lưu chấm công trên máy');
+    };
+    if(localEdit){
+      $('#attendance-save').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;try{await saveAttendance({[chosen]:$('#attendance-select').value});}catch(err){toast(err.message);}finally{btn.disabled=false;}};
+      $('#attendance-export').onclick=()=>personalDownload('attendance-'+month+'.json',WJ.attendance||{});
+      $('#attendance-import').onchange=async e=>{const input=e.target,file=input.files[0];if(!file)return;try{
+        if(file.size>100000)throw Error('File quá lớn');
+        const changes=JSON.parse(await file.text());
+        if(!changes||typeof changes!=='object'||Array.isArray(changes))throw Error('File phải là đối tượng ngày → trạng thái');
+        const entries=Object.entries(changes);
+        if(!entries.length||entries.length>366||entries.some(([d,v])=>!validFlowDate(d)||!['work','off','am-off','pm-off','unknown'].includes(v)))throw Error('Ngày hoặc trạng thái không hợp lệ');
+        if(confirm('Cập nhật '+entries.length+' ngày? Các ngày khác được giữ nguyên.'))await saveAttendance(changes);
+      }catch(err){toast(err.message);}finally{input.value='';}};
+    }
     $('#cal-jump').onchange=e=>{if(validFlowDate(e.target.value))navigate(href(e.target.value)+'&show=detail');};
     $('#view').ondragstart=e=>{const node=e.target.closest('[data-drag-task]');if(localEdit&&node)e.dataTransfer.setData('text/plain',node.dataset.dragTask);};
     $('#flow-calendar-grid').ondragover=e=>{if(localEdit&&e.target.closest('[data-cal-date]'))e.preventDefault();};

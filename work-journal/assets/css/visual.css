@@ -1363,3 +1363,15 @@ body.wj-html-view .wj-html-workspace{flex:1 1 0;min-height:0;overflow:hidden}
 body.wj-html-view .wj-html-workspace>*:not(iframe){flex:0 0 auto}
 body.wj-html-view .wj-html-toolbar{flex-wrap:wrap}
 body.wj-html-view #wj-html-canvas{flex:1 1 0;height:0;min-height:0;width:100%}
+
+/* Daily board: balanced rows and readable labels at actual content width. */
+.wj-day-document .wj-day-metrics{grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
+.wj-day-document .wj-day-metric{display:flex;flex-direction:column;min-height:112px;min-width:0}
+.wj-day-document .wj-day-metric small{min-height:3em;overflow-wrap:normal;word-break:normal;white-space:normal}
+.wj-day-document .wj-day-link-hint{margin-top:auto;padding-top:6px}
+.wj-day-document .wj-day-charts{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.wj-day-document .wj-day-chart{width:100%;box-sizing:border-box}
+.wj-day-document .wj-day-barrow{grid-template-columns:minmax(125px,1fr) minmax(24px,1.4fr) 28px}
+.wj-day-document .wj-day-barrow span{overflow-wrap:normal;word-break:normal}
+@container daily-board (max-width:1050px){.wj-day-document .wj-day-metrics{grid-template-columns:repeat(12,minmax(0,1fr))}.wj-day-document .wj-day-metric{grid-column:span 3}.wj-day-document .wj-day-metric:nth-child(n+5){grid-column:span 4}}
+@container daily-board (max-width:620px){.wj-day-document .wj-day-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wj-day-document .wj-day-metric,.wj-day-document .wj-day-metric:nth-child(n+5){grid-column:auto}.wj-day-document .wj-day-metric:last-child{grid-column:1/-1}.wj-day-document .wj-day-charts{grid-template-columns:minmax(0,1fr)}}

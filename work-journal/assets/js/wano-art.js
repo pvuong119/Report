@@ -4,11 +4,13 @@
   'use strict';
   let serial = 0;
   try {
-    if (localStorage.getItem('flow-skin-ver') !== '4') { localStorage.setItem('flow-skin', 'fluid'); localStorage.setItem('flow-skin-ver', '4'); }
-    document.documentElement.dataset.skin = localStorage.getItem('flow-skin') || 'fluid';
-  } catch (e) { document.documentElement.dataset.skin = 'fluid'; }
-  if (['crimson', 'ninja', 'fluid'].indexOf(document.documentElement.dataset.skin) >= 0) {
-    const force = () => { if (document.documentElement.dataset.theme !== 'dark') document.documentElement.dataset.theme = 'dark'; };
+    if (localStorage.getItem('flow-skin-ver') !== '5') { localStorage.setItem('flow-skin', 'candy'); localStorage.setItem('flow-skin-ver', '5'); }
+    document.documentElement.dataset.skin = localStorage.getItem('flow-skin') || 'candy';
+  } catch (e) { document.documentElement.dataset.skin = 'candy'; }
+  /* Chủ đề tối (crimson, ninja, fluid) khóa nền tối; chủ đề sáng (candy) khóa nền sáng. */
+  const lockTheme = { crimson: 'dark', ninja: 'dark', fluid: 'dark', candy: 'light' }[document.documentElement.dataset.skin];
+  if (lockTheme) {
+    const force = () => { if (document.documentElement.dataset.theme !== lockTheme) document.documentElement.dataset.theme = lockTheme; };
     force();
     new MutationObserver(force).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }

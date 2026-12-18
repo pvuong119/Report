@@ -40,6 +40,17 @@ http.createServer(async(req,res)=>{try{
  if(req.method!=='POST'||req.headers.origin!==origin||!String(req.headers['content-type']).startsWith('application/json'))return json(res,403,{error:'Chỉ cho phép thao tác từ Work Journal local'});
  let raw='';for await(const c of req){raw+=c;if(raw.length>2000000)return json(res,413,{error:'Dữ liệu quá lớn'});}
  const v=JSON.parse(raw||'{}');
+ if(u.pathname==='/api/leave'){
+ const file=path.join(ROOT,'_local','leave-state.json');
+ if(v.get){let st=null;try{st=JSON.parse(fs.readFileSync(file,'utf8'));}catch{}return json(res,200,{state:st});}
+ const st=v.state, types=['phep','om','le','khac'];
+ if(!st||typeof st!=='object'||!st.days||typeof st.days!=='object'||!st.cfg||typeof st.cfg!=='object')return json(res,400,{error:'Dữ liệu ngày nghỉ không hợp lệ'});
+ const entries=Object.entries(st.days);
+ if(entries.length>3000||typeof st.cfg.quota!=='number'||!(st.cfg.quota>=0&&st.cfg.quota<=60)||typeof st.cfg.sat!=='boolean')return json(res,400,{error:'Cấu hình ngày nghỉ không hợp lệ'});
+ for(const [d,x] of entries)if(!isDate(d)||!x||!types.includes(x.t)||![1,0.5].includes(x.h)||typeof x.n!=='string'||x.n.length>200)return json(res,400,{error:'Ngày nghỉ không hợp lệ: '+d});
+ fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.tmp',JSON.stringify({days:st.days,cfg:{quota:st.cfg.quota,sat:st.cfg.sat}},null,2));fs.renameSync(file+'.tmp',file);
+ return json(res,200,{ok:true});
+ }
  if(u.pathname==='/api/sync/status')return json(res,200,syncStatus());
  if(u.pathname==='/api/sync/start'){startSync();return json(res,200,syncStatus());}
  if(u.pathname==='/api/rebuild'){const c=refresh();queueSync();return json(res,200,c);}

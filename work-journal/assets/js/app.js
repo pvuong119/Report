@@ -827,13 +827,91 @@
     const work=future?[]:unique.filter(b=>knownWorkDates(b,date).includes(date)&&!done.some(x=>x.id===b.id));
     return {future,deadlines,due,done,work,late:future?[]:state.groups.late,unset:future?[]:state.groups.unset,upcoming:future?[]:state.groups.upcoming,planned:future?unique.filter(b=>b.status==='open'&&b.firstSeen===date&&b.deadline!==date):[]};
   }
+  // ---------- Lịch công việc + ngày nghỉ ----------
+  // Ngày nghỉ lưu trên máy (bản local: _local/leave-state.json qua /api/leave; bản online: chỉ trình duyệt này). Không đẩy lên bản online.
+  const LEAVE_KEY='flow-leave-v1';
+  const LEAVE_TYPES={phep:{name:'Nghỉ phép',short:'Phép'},om:{name:'Nghỉ ốm',short:'Ốm'},le:{name:'Nghỉ lễ',short:'Lễ'},khac:{name:'Việc riêng',short:'Riêng'}};
+  let leaveData={days:{},cfg:{quota:12,sat:false}},leaveStarted=false;
+  function leaveClean(raw){
+    const out={days:{},cfg:{quota:12,sat:false}};
+    if(!raw||typeof raw!=='object')return out;
+    const q=Number(raw.cfg&&raw.cfg.quota);
+    if(Number.isFinite(q)&&q>=0&&q<=60)out.cfg.quota=Math.round(q*2)/2;
+    out.cfg.sat=!!(raw.cfg&&raw.cfg.sat);
+    for(const [d,v] of Object.entries(raw.days||{})){
+      if(!validFlowDate(d)||!v||!LEAVE_TYPES[v.t])continue;
+      out.days[d]={t:v.t,h:v.h===0.5?0.5:1,n:typeof v.n==='string'?v.n.slice(0,200):''};
+    }
+    return out;
+  }
+  async function leavePush(){
+    const r=await fetch('/api/leave',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:leaveData})});
+    if(!r.ok)throw Error('Không lưu được vào máy');
+  }
+  function leaveSave(){
+    try{localStorage.setItem(LEAVE_KEY,JSON.stringify(leaveData));}catch{toast('Không lưu được trên trình duyệt');}
+    if(localEdit)leavePush().catch(()=>toast('Đã lưu tạm trên trình duyệt, chưa ghi được vào máy'));
+  }
+  async function leaveStart(){
+    if(leaveStarted)return;leaveStarted=true;
+    try{leaveData=leaveClean(JSON.parse(localStorage.getItem(LEAVE_KEY)||'null'));}catch{leaveData=leaveClean(null);}
+    if(!localEdit)return;
+    try{
+      const r=await fetch('/api/leave',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({get:true})});
+      if(!r.ok)return;
+      const j=await r.json();
+      if(j.state){leaveData=leaveClean(j.state);try{localStorage.setItem(LEAVE_KEY,JSON.stringify(leaveData));}catch{}}
+      else if(Object.keys(leaveData.days).length)await leavePush();
+      if(location.hash.startsWith('#/calendar')){flowCalendarPage();$('#view').classList.remove('wj-enter');}
+    }catch{/* dùng dữ liệu của trình duyệt */}
+  }
+  const isWorkday=d=>{const g=parse(d).getDay();return g!==0&&(g!==6||leaveData.cfg.sat);};
+  const fmtDays=n=>String(Math.round(n*2)/2).replace('.',',');
+  function monthStats(month,now){
+    const y=+month.slice(0,4),m=+month.slice(5)-1,n=new Date(y,m+1,0).getDate();
+    const s={n,work:0,leaveOnWork:0,leave:0,byType:{phep:0,om:0,le:0,khac:0},list:[],elapsed:0,missing:0,done:[],doneDay:{},reports:0,dueOpen:0};
+    const bl=(WJ.backlog||[]).filter(b=>!b.archived),firstReport=daily.length?daily.reduce((m,r)=>r.date<m?r.date:m,daily[0].date):'9999-12-31';
+    for(let i=1;i<=n;i++){
+      const d=month+'-'+pad(i),w=isWorkday(d),l=leaveData.days[d];
+      if(w)s.work++;
+      if(l){s.byType[l.t]+=l.h;s.leave+=l.h;if(w)s.leaveOnWork+=l.h;s.list.push([d,l]);}
+      if(w&&d<now&&d>=firstReport&&!(l&&l.h===1)){s.elapsed++;if(!daily.some(r=>r.date===d))s.missing++;}
+    }
+    s.actual=Math.max(0,s.work-s.leaveOnWork);
+    s.done=bl.filter(b=>b.status==='done'&&validFlowDate(b.resolved)&&b.resolved.slice(0,7)===month);
+    s.done.forEach(b=>{s.doneDay[b.resolved]=(s.doneDay[b.resolved]||0)+1;});
+    s.reports=daily.filter(r=>r.date.slice(0,7)===month).length;
+    s.dueOpen=bl.filter(b=>b.status==='open'&&b.deadline&&b.deadline.slice(0,7)===month).length;
+    return s;
+  }
+  function yearLeave(year){
+    const months=Array.from({length:12},()=>0);let phep=0;
+    for(const [d,v] of Object.entries(leaveData.days)){
+      if(d.slice(0,4)!==String(year))continue;
+      months[+d.slice(5,7)-1]+=v.h;
+      if(v.t==='phep')phep+=v.h;
+    }
+    return {months,phep};
+  }
+  function monthSummaryText(month,s){
+    const parts=Object.entries(LEAVE_TYPES).filter(([k])=>s.byType[k]).map(([k,t])=>t.short+' '+fmtDays(s.byType[k]));
+    return ['Tổng kết tháng '+month.slice(5)+'/'+month.slice(0,4),
+      '- Ngày làm việc theo lịch: '+s.work,
+      '- Ngày nghỉ: '+fmtDays(s.leave)+(parts.length?' ('+parts.join(', ')+')':''),
+      '- Ngày làm việc thực tế: '+fmtDays(s.actual),
+      '- Công việc hoàn thành: '+s.done.length,
+      '- Báo cáo ngày đã viết: '+s.reports+(s.reports&&s.missing?' (còn thiếu '+s.missing+' ngày làm việc đã qua)':''),
+      '- Việc đến hạn trong tháng còn mở: '+s.dueOpen].join('\n');
+  }
   function flowCalendarPage(){
     setActive('calendar');
+    leaveStart();
     const now=today(),params=new URLSearchParams(location.hash.split('?')[1]||'');
     const chosen=validFlowDate(params.get('date'))?params.get('date'):now,mode=params.get('mode')==='week'?'week':'month',month=chosen.slice(0,7);
     const first=month+'-01',offset=(parse(first).getDay()+6)%7,start=mode==='week'?weekRange(weekKey(chosen)).start:addDays(first,-offset);
     const num=mode==='week'?7:Math.ceil((offset+new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate())/7)*7;
     const tasks=WJ.backlog,data=calendarDay(tasks,chosen,now),report=daily.find(r=>r.date===chosen);
+    const narrow=matchMedia('(max-width: 980px)').matches;
     const href=(date=chosen,layout=mode,group='')=>'#/calendar?date='+encodeURIComponent(date)+'&mode='+layout+(group?'&group='+encodeURIComponent(group):'');
     const move=n=>{if(mode==='week')return addDays(chosen,n*7);const d=parse(first);d.setMonth(d.getMonth()+n);return ymd(d);};
     const labels={late:'Quá hạn chuyển tiếp',due:data.future?'Đã lên hạn':'Đến hạn, còn mở',done:'Hoàn thành trong ngày',work:'Có nhật ký làm việc',unset:'Chưa có deadline',upcoming:'Còn mở, hạn sau ngày này',deadlines:'Tất cả deadline gốc',planned:'Dự kiến phát sinh'};
@@ -843,19 +921,95 @@
     const list=k=>data[k].length?data[k].map(row).join(''):empty('Không có công việc.');
     const firstGroup=keys.find(k=>data[k].length>0);
     const detail=k=>`<details class="flow-cal-detail-group" ${params.get('show')==='detail'&&k===firstGroup?'open':''}><summary><b>${labels[k]}</b><strong>${data[k].length}</strong></summary><div>${list(k)}</div></details>`;
+    const leaveOf=d=>leaveData.days[d];
+    const leaveText=l=>LEAVE_TYPES[l.t].name+(l.h===0.5?' (nửa ngày)':'');
+
+    // --- ô lịch ---
     const tiles=Array.from({length:num},(_,i)=>{
-      const date=addDays(start,i),d=calendarDay(tasks,date,now),hasReport=daily.some(r=>r.date===date);
-      const badges=[d.due.length?`<span data-tone="due">${d.due.length} hạn mở</span>`:'',d.done.length?`<span data-tone="done">${d.done.length} xong</span>`:'',d.work.length?`<span data-tone="work">${d.work.length} làm</span>`:'',hasReport?'<span data-tone="report">Báo cáo</span>':''].filter(Boolean).join('');
-      return `<div class="flow-cal-day flow-cal-compact ${date===chosen?'selected':''} ${date===now?'today':''} ${date.slice(0,7)!==month?'outside':''}" data-cal-date="${date}"><a class="flow-cal-cell-link" href="${esc(href(date)+'&show=detail')}" ${date===chosen?'aria-current="date"':''} aria-label="${esc(dmy(date)+': '+d.due.length+' hạn còn mở, '+d.done.length+' hoàn thành, '+d.work.length+' có nhật ký'+(hasReport?', có báo cáo':''))}"><b>${Number(date.slice(-2))}</b>${badges||'<small class="flow-cal-empty">—</small>'}</a></div>`;
+      const date=addDays(start,i),d=calendarDay(tasks,date,now),hasReport=daily.some(r=>r.date===date),l=leaveOf(date),g=parse(date).getDay();
+      const chips=[d.due.length?`<span data-tone="due">${d.due.length} hạn mở</span>`:'',d.done.length?`<span data-tone="done">${d.done.length} xong</span>`:'',d.work.length?`<span data-tone="work">${d.work.length} làm</span>`:'',hasReport?'<span data-tone="report">Báo cáo</span>':''].filter(Boolean).join('');
+      const lv=l?`<span class="cal-leave" data-lv="${l.t}">${LEAVE_TYPES[l.t].short}${l.h===0.5?' ½':''}</span>`:'';
+      const cls=['cal-day',date===chosen?'selected':'',date===now?'today':'',date.slice(0,7)!==month&&mode==='month'?'outside':'',(g===0||g===6)&&!isWorkday(date)?'weekend':'',l?'has-leave':''].filter(Boolean).join(' ');
+      const aria=dmy(date)+': '+(l?leaveText(l)+', ':'')+d.due.length+' hạn còn mở, '+d.done.length+' hoàn thành, '+d.work.length+' có nhật ký'+(hasReport?', có báo cáo':'');
+      return `<div class="${cls}" data-cal-date="${date}"><a class="cal-cell" href="${esc(href(date)+(narrow?'&show=detail':''))}" ${date===chosen?'aria-current="date"':''} aria-label="${esc(aria)}"><span class="cal-num"><b>${Number(date.slice(-2))}</b>${date===now?'<em>Hôm nay</em>':''}</span>${lv}${chips||'<small class="flow-cal-empty"> </small>'}</a></div>`;
     }).join('');
-    view(pageHead('Lịch công việc','Theo dõi lịch thực tế và công việc cần xử lý theo ngày.')+
-      `<section class="card flow-cal-agenda"><div class="wj-section-head"><div><small class="muted sm">${chosen===now?'HÔM NAY':data.future?'NGÀY TƯƠNG LAI':'NGÀY ĐANG XEM'}</small><h2>${esc(wd(chosen)+', '+dmy(chosen))}</h2></div><div class="flow-cal-actions">${report?`<a class="btn" href="#/daily/${encodeURIComponent(report.id)}">Mở báo cáo ngày ↗</a>`:'<span class="muted sm">Chưa có báo cáo ngày</span>'}<a class="btn" href="${esc(href(now))}">Hôm nay</a></div></div>
-      <div class="flow-report-kpis flow-cal-kpis">${keys.map(k=>`<a class="card flow-report-kpi" data-cal-tone="${k}" href="${esc(href(chosen,mode,k)+'&show=detail')}" ${selected===k?'aria-current="true"':''}><small>${labels[k]}</small><strong>${data[k].length}</strong><span>Xem chi tiết ↗</span></a>`).join('')}</div>
-      <p class="muted sm">${data.future?'Chỉ hiển thị kế hoạch đã ghi nhận, không dự đoán hoàn thành.':chosen<now?'Tình trạng lịch sử suy ra từ ngày phát sinh, hoàn thành và deadline hiện lưu.':'Việc quá hạn vẫn cần xử lý hôm nay, nhưng deadline gốc không đổi.'}</p></section>
-      <section class="card flow-cal-shell"><div class="flow-cal-toolbar"><a class="btn" href="${esc(href(move(-1)))}" aria-label="Kỳ trước">←</a><b>${mode==='week'?'Tuần '+weekKey(chosen):'Tháng '+month.slice(5)+'/'+month.slice(0,4)}</b><a class="btn" href="${esc(href(move(1)))}" aria-label="Kỳ sau">→</a><a class="btn" href="${esc(href(chosen,mode==='week'?'month':'week'))}">${mode==='week'?'Xem tháng':'Xem tuần'}</a><label class="fld flow-cal-date-input">Chọn ngày<input id="cal-jump" type="date" value="${chosen}"></label></div><div class="flow-cal-legend"><span data-tone="due">Hạn còn mở</span><span data-tone="done">Hoàn thành</span><span data-tone="work">Nhật ký làm</span><span data-tone="report">Có báo cáo</span></div><div id="flow-calendar-grid">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>'<div class="flow-cal-weekday">'+x+'</div>').join('')}${tiles}</div><p class="muted sm">Bấm vào ngày để xem chi tiết. Lịch không lặp lại toàn bộ backlog; việc quá hạn nằm ở tổng quan của ngày đang chọn.</p></section>
-      ${`<section class="card flow-cal-agenda flow-evidence-panel" id="cal-detail" tabindex="-1"><div class="wj-section-head"><div><h2>Chi tiết ngày ${dmy(chosen)}</h2><p class="muted sm">${selected?labels[selected]+' · '+data[selected].length+' công việc':'Chọn nhóm để xem công việc'}</p></div><div class="flow-cal-actions">${report?`<a class="btn" href="#/daily/${encodeURIComponent(report.id)}">Mở báo cáo ngày ↗</a>`:''}${selected?`<a class="btn" href="${esc(href()+'&show=detail')}">Tất cả nhóm</a>`:''}</div></div>${selected?list(selected):[...keys,'deadlines'].map(detail).join('')}</section>`}
-      <p class="muted sm">Các nhóm có thể giao nhau, không cộng thành tổng. ${localEdit?'Kéo việc còn mở từ danh sách vào ô lịch để đổi deadline sau khi xác nhận.':'Bản online chỉ xem; đổi deadline tại bản trên máy.'}</p>`);
+
+    // --- bảng điều khiển ngày đang chọn ---
+    const cur=leaveOf(chosen),curType=cur?cur.t:'phep',curHalf=cur&&cur.h===0.5;
+    const typeChips=Object.entries(LEAVE_TYPES).map(([k,t])=>`<label class="cal-chip" data-lv="${k}"><input type="radio" name="lv-t" value="${k}" ${k===curType?'checked':''}><span>${t.name}</span></label>`).join('');
+    const leavePanel=`<section class="cal-leave-box ${cur?'is-on':''}" aria-label="Ngày nghỉ">
+      <div class="cal-box-head"><h3>Ngày nghỉ</h3>${cur?`<span class="cal-leave" data-lv="${cur.t}">${esc(leaveText(cur))}</span>`:'<span class="muted sm">Đang đi làm</span>'}</div>
+      <div class="cal-chips" role="radiogroup" aria-label="Loại nghỉ">${typeChips}</div>
+      <div class="cal-chips cal-len" role="radiogroup" aria-label="Thời lượng"><label class="cal-chip"><input type="radio" name="lv-h" value="1" ${curHalf?'':'checked'}><span>Cả ngày</span></label><label class="cal-chip"><input type="radio" name="lv-h" value="0.5" ${curHalf?'checked':''}><span>Nửa ngày</span></label></div>
+      <label class="fld cal-note">Ghi chú<input id="lv-note" type="text" maxlength="200" value="${esc(cur?cur.n:'')}" placeholder="Ví dụ: đi khám, về quê…"></label>
+      <div class="cal-actions"><button type="button" class="btn neo-primary" id="lv-save">${cur?'Cập nhật ngày nghỉ':'Đánh dấu nghỉ ngày này'}</button>${cur?'<button type="button" class="btn" id="lv-clear">Bỏ nghỉ</button>':''}</div>
+      <details class="cal-range"><summary>Nghỉ nhiều ngày liên tiếp</summary>
+        <div class="cal-range-grid"><label class="fld">Từ ngày<input id="lv-from" type="date" value="${chosen}"></label><label class="fld">Đến ngày<input id="lv-to" type="date" value="${chosen}"></label></div>
+        <label class="cal-check"><input type="checkbox" id="lv-skip" checked> Bỏ qua ngày cuối tuần</label>
+        <button type="button" class="btn" id="lv-range">Thêm các ngày nghỉ (theo loại đang chọn)</button>
+      </details></section>`;
+    const side=`<aside class="card cal-side" id="cal-detail" tabindex="-1">
+      <small class="cal-kicker">${chosen===now?'HÔM NAY':data.future?'NGÀY TƯƠNG LAI':'NGÀY ĐANG XEM'}</small>
+      <h2>${esc(wd(chosen)+', '+dmy(chosen))}</h2>
+      <div class="cal-actions">${report?`<a class="btn" href="#/daily/${encodeURIComponent(report.id)}">Mở báo cáo ngày ↗</a>`:'<span class="muted sm">Chưa có báo cáo ngày</span>'}${chosen!==now?`<a class="btn" href="${esc(href(now))}">Về hôm nay</a>`:''}</div>
+      ${leavePanel}
+      <section class="cal-work" aria-label="Công việc trong ngày"><div class="cal-box-head"><h3>Công việc</h3></div>
+        <div class="cal-kpis">${keys.map(k=>`<a class="cal-kpi" data-cal-tone="${k}" href="${esc(href(chosen,mode,k)+'&show=detail')}" ${selected===k?'aria-current="true"':''}><strong>${data[k].length}</strong><span>${labels[k]}</span></a>`).join('')}</div>
+        <p class="muted sm">${data.future?'Chỉ hiển thị kế hoạch đã ghi nhận, không dự đoán hoàn thành.':chosen<now?'Tình trạng lịch sử suy ra từ ngày phát sinh, hoàn thành và deadline hiện lưu.':'Việc quá hạn vẫn cần xử lý hôm nay, nhưng deadline gốc không đổi.'}</p>
+        ${selected?`<div class="cal-box-head"><h3>${labels[selected]} · ${data[selected].length}</h3><a class="btn ghost" href="${esc(href()+'&show=detail')}">Tất cả nhóm</a></div>${list(selected)}`:[...keys,'deadlines'].map(detail).join('')}
+      </section></aside>`;
+
+    // --- tổng kết tháng ---
+    const s=monthStats(month,now),yr=yearLeave(+month.slice(0,4)),quota=leaveData.cfg.quota,left=Math.max(0,quota-yr.phep);
+    const maxDone=Math.max(1,...Object.values(s.doneDay));
+    const bars=Array.from({length:s.n},(_,i)=>{
+      const d=month+'-'+pad(i+1),c=s.doneDay[d]||0,l=leaveOf(d),w=isWorkday(d);
+      const tip=dm(d)+(l?' · '+leaveText(l):'')+(c?' · '+c+' việc xong':'');
+      return `<a class="cal-bar ${l?'is-leave':''} ${w?'':'is-off'} ${d===now?'is-today':''}" data-lv="${l?l.t:''}" href="${esc(href(d))}" title="${esc(tip)}" aria-label="${esc(tip)}"><i style="height:${c?Math.max(10,c/maxDone*100):4}%"></i><span>${i+1}</span></a>`;
+    }).join('');
+    const leaveRows=s.list.length?s.list.map(([d,l])=>`<a class="cal-leave-row" href="${esc(href(d))}"><span class="cal-leave" data-lv="${l.t}">${LEAVE_TYPES[l.t].short}${l.h===0.5?' ½':''}</span><b>${esc(WD_SHORT[parse(d).getDay()]+' '+dm(d))}</b><small>${esc(l.n||leaveText(l))}</small></a>`).join(''):'<p class="muted sm">Chưa có ngày nghỉ nào trong tháng này.</p>';
+    const stat=(label,val,sub,tone='')=>`<div class="cal-stat" ${tone?'data-tone="'+tone+'"':''}><strong>${val}</strong><span>${label}</span>${sub?'<small>'+sub+'</small>':''}</div>`;
+    const typeSummary=Object.entries(LEAVE_TYPES).filter(([k])=>s.byType[k]).map(([k,t])=>t.short+' '+fmtDays(s.byType[k])).join(' · ');
+    const summary=`<section class="cal-summary" aria-label="Tổng kết tháng">
+      <article class="card cal-sum-main"><div class="wj-section-head"><div><small class="cal-kicker">TỔNG KẾT THÁNG</small><h2>Tháng ${month.slice(5)}/${month.slice(0,4)}</h2></div><button type="button" class="btn" id="cal-copy">Sao chép tổng kết</button></div>
+        <div class="cal-stats">${stat('Ngày làm việc theo lịch',s.work,leaveData.cfg.sat?'T2–T7':'T2–T6')}${stat('Ngày nghỉ',fmtDays(s.leave),typeSummary,'leave')}${stat('Ngày làm thực tế',fmtDays(s.actual),'Lịch trừ ngày nghỉ','ok')}${stat('Việc hoàn thành',s.done.length,'Có ngày hoàn thành trong tháng','done')}${stat('Báo cáo ngày',s.reports,s.reports&&s.missing?'Thiếu '+s.missing+' ngày làm việc đã qua':s.reports?'Đủ các ngày làm việc đã qua':'Chưa có báo cáo','work')}${stat('Việc đến hạn còn mở',s.dueOpen,'Deadline rơi vào tháng này','due')}</div>
+        <h3 class="cal-h3">Nhịp hoàn thành việc theo ngày</h3>
+        <div class="cal-bars" role="list" aria-label="Số việc hoàn thành mỗi ngày trong tháng">${bars}</div>
+        <p class="muted sm">Cột hồng nhạt là ngày nghỉ, cột xám là cuối tuần. Bấm một cột để mở ngày đó.</p></article>
+      <article class="card cal-sum-side"><h2>Ngày nghỉ tháng này</h2><div class="cal-leave-list">${leaveRows}</div>
+        <h3 class="cal-h3">Phép năm ${month.slice(0,4)}</h3>
+        <div class="cal-quota"><div class="cal-quota-nums"><strong>${fmtDays(yr.phep)}</strong><span>/ ${fmtDays(quota)} ngày đã dùng · còn <b>${fmtDays(left)}</b></span></div><div class="cal-meter" role="img" aria-label="Đã dùng ${fmtDays(yr.phep)} trên ${fmtDays(quota)} ngày phép"><i style="width:${quota?Math.min(100,yr.phep/quota*100):0}%"></i></div></div>
+        <div class="cal-year" aria-label="Ngày nghỉ theo tháng">${yr.months.map((n,i)=>`<a class="cal-year-col ${('0'+(i+1)).slice(-2)===month.slice(5)?'cur':''}" href="${esc(href(month.slice(0,4)+'-'+pad(i+1)+'-01'))}" title="Tháng ${i+1}: ${fmtDays(n)} ngày nghỉ"><i style="height:${n?Math.max(12,Math.min(100,n/Math.max(1,...yr.months)*100)):4}%"></i><span>${i+1}</span></a>`).join('')}</div>
+        <div class="cal-settings"><label class="fld">Số ngày phép năm<input id="lv-quota" type="number" min="0" max="60" step="0.5" value="${quota}"></label><label class="cal-check"><input type="checkbox" id="lv-sat" ${leaveData.cfg.sat?'checked':''}> Tính thứ 7 là ngày làm việc</label></div>
+        <p class="muted sm">${localEdit?'Ngày nghỉ lưu trên máy này, không đẩy lên bản online.':'Bản online: ngày nghỉ chỉ lưu trên trình duyệt này. Dùng Cài đặt để sao lưu.'}</p></article></section>`;
+
+    view(pageHead('Lịch công việc','Việc cần làm, báo cáo và ngày nghỉ trong cùng một lịch.')+
+      `<div class="cal-wrap"><section class="card cal-main"><div class="cal-toolbar"><div class="cal-nav"><a class="btn" href="${esc(href(move(-1)))}" aria-label="Kỳ trước">←</a><b>${mode==='week'?'Tuần '+weekKey(chosen).split('-W')[1]+' · '+dm(start)+'–'+dm(addDays(start,6)):'Tháng '+month.slice(5)+'/'+month.slice(0,4)}</b><a class="btn" href="${esc(href(move(1)))}" aria-label="Kỳ sau">→</a></div>
+        <div class="cal-seg" role="group" aria-label="Kiểu xem"><a class="${mode==='month'?'on':''}" href="${esc(href(chosen,'month'))}" ${mode==='month'?'aria-current="true"':''}>Tháng</a><a class="${mode==='week'?'on':''}" href="${esc(href(chosen,'week'))}" ${mode==='week'?'aria-current="true"':''}>Tuần</a></div>
+        <a class="btn" href="${esc(href(now))}">Hôm nay</a><label class="fld flow-cal-date-input">Chọn ngày<input id="cal-jump" type="date" value="${chosen}"></label></div>
+        <div class="cal-legend"><span class="cal-leave" data-lv="phep">Nghỉ</span><span data-tone="due">Hạn còn mở</span><span data-tone="done">Hoàn thành</span><span data-tone="work">Nhật ký làm</span><span data-tone="report">Có báo cáo</span></div>
+        <div id="flow-calendar-grid" class="cal-grid">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>'<div class="flow-cal-weekday">'+x+'</div>').join('')}${tiles}</div>
+        <p class="muted sm">Bấm vào ngày để xem chi tiết và đánh dấu nghỉ. ${localEdit?'Kéo việc còn mở từ danh sách vào ô lịch để đổi deadline sau khi xác nhận.':'Bản online chỉ xem việc; đổi deadline tại bản trên máy.'}</p></section>${side}</div>${summary}`);
+
+    // --- thao tác ---
+    const go=()=>{flowCalendarPage();$('#view').classList.remove('wj-enter');};
+    const val=name=>{const el=$('input[name='+name+']:checked');return el?el.value:'';};
     $('#cal-jump').onchange=e=>{if(validFlowDate(e.target.value))navigate(href(e.target.value)+'&show=detail');};
+    $('#lv-save').onclick=()=>{leaveData.days[chosen]={t:LEAVE_TYPES[val('lv-t')]?val('lv-t'):'phep',h:val('lv-h')==='0.5'?0.5:1,n:$('#lv-note').value.trim().slice(0,200)};leaveSave();go();toast('Đã đánh dấu nghỉ '+dmy(chosen));};
+    if($('#lv-clear'))$('#lv-clear').onclick=()=>{delete leaveData.days[chosen];leaveSave();go();toast('Đã bỏ nghỉ '+dmy(chosen));};
+    $('#lv-range').onclick=()=>{
+      const a=$('#lv-from').value,b=$('#lv-to').value;
+      if(!validFlowDate(a)||!validFlowDate(b)||b<a){toast('Chọn khoảng ngày hợp lệ');return;}
+      if(daysBetween(a,b)>61){toast('Tối đa 62 ngày mỗi lần');return;}
+      const skip=$('#lv-skip').checked,t=LEAVE_TYPES[val('lv-t')]?val('lv-t'):'phep',note=$('#lv-note').value.trim().slice(0,200);
+      let n=0;
+      for(let d=a;d<=b;d=addDays(d,1)){const g=parse(d).getDay();if(skip&&(g===0||g===6))continue;leaveData.days[d]={t,h:1,n:note};n++;}
+      if(!n){toast('Khoảng này chỉ có cuối tuần');return;}
+      leaveSave();go();toast('Đã thêm '+n+' ngày nghỉ');
+    };
+    $('#lv-quota').onchange=e=>{const q=Number(e.target.value);if(!Number.isFinite(q)||q<0||q>60){toast('Số ngày phép từ 0 đến 60');e.target.value=leaveData.cfg.quota;return;}leaveData.cfg.quota=Math.round(q*2)/2;leaveSave();go();};
+    $('#lv-sat').onchange=e=>{leaveData.cfg.sat=e.target.checked;leaveSave();go();};
+    $('#cal-copy').onclick=()=>copyText(monthSummaryText(month,s),'Đã sao chép tổng kết tháng');
     $('#view').ondragstart=e=>{const node=e.target.closest('[data-drag-task]');if(localEdit&&node)e.dataTransfer.setData('text/plain',node.dataset.dragTask);};
     $('#flow-calendar-grid').ondragover=e=>{if(localEdit&&e.target.closest('[data-cal-date]'))e.preventDefault();};
     $('#flow-calendar-grid').ondrop=async e=>{e.preventDefault();const cell=e.target.closest('[data-cal-date]'),id=e.dataTransfer.getData('text/plain');if(!localEdit||!cell||!WJ.backlog.some(b=>b.id===id&&b.status==='open'))return;if(backlogBusy||backlogDraft.size){toast('Lưu bản nháp trước');return;}if(!confirm('Đổi deadline sang '+dmy(cell.dataset.calDate)+'?'))return;backlogBusy=true;try{await commitTasks([{id,deadline:cell.dataset.calDate}]);flowCalendarPage();toast('Đã đổi deadline');}catch(err){toast(err.message);}finally{backlogBusy=false;}};
@@ -945,8 +1099,8 @@
       `<div class="flow-report-kpis flow-alert-kpis">${Object.entries(labels).map(([k,label])=>`<a class="card flow-report-kpi" href="#/alerts?group=${k}" ${k===selected?'aria-current="true"':''}><small>${label}</small><strong>${groups[k].length}</strong><span>Xem công việc ↗</span></a>`).join('')}</div><section class="card flow-evidence-panel"><h2>${labels[selected]} · ${groups[selected].length}</h2>${flowReadRows(groups[selected],t)}</section><p class="muted sm">Các nhóm cảnh báo có thể trùng nhau, không cộng thành tổng. Chưa có nhật ký không có nghĩa là chưa làm. Ngưỡng 3 ngày tính theo ngày lịch. Cảnh báo cập nhật khi mở trang; không tự gửi email.</p>`);
   }
   function flowSettingsPage(){
-    setActive('settings');const keys=['flow-quick-notes-v1','flow-focus-history-v1','flow-focus-active-v2','flow-focus-note-v1','wj-theme','neo-motion','flow-season'];
-    view(personalHead('設定 · PERSONAL STUDIO','Cài đặt & sao lưu','Bảo vệ dữ liệu riêng trên trình duyệt. Không thay đổi file báo cáo hay công việc trên máy.','builder')+'<section class="card flow-personal-card"><h2>Backup & Recovery</h2><p>Xuất ghi chú, lịch sử Focus, phiên đang chạy và tùy chỉnh. Khôi phục sẽ thay thế các mục có trong bản sao lưu.</p><button class="btn" id="flow-backup">Tải bản sao lưu JSON</button> <label class="btn">Nhập bản sao lưu<input type="file" id="flow-restore" accept=".json,application/json" hidden></label><p id="flow-restore-status" role="status"></p></section><section class="card flow-personal-card"><h2>Không gian làm việc</h2><label>Mùa <select id="flow-season"><option value="spring">Xuân</option><option value="summer">Hè</option><option value="autumn">Thu</option><option value="winter">Đông</option></select></label> <button class="btn" data-act="theme">Đổi sáng/tối</button></section>');
+    setActive('settings');const keys=['flow-quick-notes-v1','flow-focus-history-v1','flow-focus-active-v2','flow-focus-note-v1','flow-leave-v1','wj-theme','neo-motion','flow-season','flow-skin'];
+    view(personalHead('設定 · PERSONAL STUDIO','Cài đặt & sao lưu','Bảo vệ dữ liệu riêng trên trình duyệt. Không thay đổi file báo cáo hay công việc trên máy.','builder')+'<section class="card flow-personal-card"><h2>Backup & Recovery</h2><p>Xuất ghi chú, lịch sử Focus, ngày nghỉ, phiên đang chạy và tùy chỉnh. Khôi phục sẽ thay thế các mục có trong bản sao lưu.</p><button class="btn" id="flow-backup">Tải bản sao lưu JSON</button> <label class="btn">Nhập bản sao lưu<input type="file" id="flow-restore" accept=".json,application/json" hidden></label><p id="flow-restore-status" role="status"></p></section><section class="card flow-personal-card"><h2>Không gian làm việc</h2><label>Mùa <select id="flow-season"><option value="spring">Xuân</option><option value="summer">Hè</option><option value="autumn">Thu</option><option value="winter">Đông</option></select></label> <button class="btn" data-act="theme">Đổi sáng/tối</button></section>');
     $('#flow-backup').onclick=()=>{const data={format:'flow-personal-v1',created:new Date().toISOString(),data:{}};try{keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.data[k]=v;});personalDownload('flow-backup-'+today()+'.json',data);}catch(e){toast('Không đọc được bộ nhớ: '+e.message);}};
     $('#flow-restore').onchange=async e=>{const file=e.target.files[0],status=$('#flow-restore-status');if(!file)return;try{if(file.size>10*1024*1024)throw Error('File quá lớn');const raw=JSON.parse(await file.text()),data=Array.isArray(raw)?{'flow-quick-notes-v1':JSON.stringify(raw)}:raw.format==='flow-personal-v1'?raw.data:null;if(!data||typeof data!=='object')throw Error('Sai định dạng');const entries=Object.entries(data).filter(([k])=>keys.includes(k));if(!entries.length)throw Error('Không có dữ liệu');for(const [k,v] of entries){if(typeof v!=='string')throw Error('Sai kiểu dữ liệu');if(k==='flow-quick-notes-v1'||k==='flow-focus-history-v1'){const a=JSON.parse(v);if(!Array.isArray(a)||a.some(x=>!x||typeof x!=='object'))throw Error('Danh sách không hợp lệ');if(k==='flow-quick-notes-v1'&&a.some(x=>typeof x.id!=='string'||typeof x.body!=='string'))throw Error('Ghi chú không hợp lệ');}if(k==='flow-focus-active-v2'){const f=JSON.parse(v);if(!f||!Number.isFinite(f.duration)||f.duration<=0||!Number.isFinite(f.elapsed))throw Error('Phiên Focus không hợp lệ');}}if(!confirm('Khôi phục '+entries.length+' mục? Các mục tương ứng hiện tại sẽ được thay thế.'))return;const old=entries.map(([k])=>[k,localStorage.getItem(k)]);try{entries.forEach(([k,v])=>localStorage.setItem(k,v));}catch(err){old.forEach(([k,v])=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch{}});throw err;}location.reload();}catch(err){status.textContent='Chưa khôi phục: '+err.message;}};
     const season=$('#flow-season');season.value=document.body.dataset.flowSeason||'spring';season.onchange=()=>{document.body.dataset.flowSeason=season.value;try{localStorage.setItem('flow-season',season.value);}catch{toast('Không lưu được mùa');}};

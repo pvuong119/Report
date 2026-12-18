@@ -76,8 +76,7 @@ function lock(){
  removeMarker();activeId=null;expiresAt=0;window.WJPrivateOpen=false;
  // Hide private UI immediately, even if IndexedDB cleanup is delayed.
  document.body.style.visibility='hidden';
- deleteSession(id).catch(()=>{});
- location.reload();
+ Promise.race([deleteSession(id).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1500))]).finally(()=>location.reload());
 }
 function checkExpiry(){if(window.WJPrivateOpen&&Date.now()>=expiresAt)lock();}
 function scheduleExpiry(expiry){

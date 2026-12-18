@@ -43,6 +43,19 @@ http.createServer(async(req,res)=>{try{
  if(u.pathname==='/api/sync/status')return json(res,200,syncStatus());
  if(u.pathname==='/api/sync/start'){startSync();return json(res,200,syncStatus());}
  if(u.pathname==='/api/rebuild'){const c=refresh();queueSync();return json(res,200,c);}
+ if(u.pathname==='/api/attendance'){
+ const changes=v.changes;
+ if(!changes||typeof changes!=='object'||Array.isArray(changes))return json(res,400,{error:'Dữ liệu chấm công không hợp lệ'});
+ const entries=Object.entries(changes);
+ if(!entries.length||entries.length>366||entries.some(([date,status])=>!isDate(date)||!['work','off','am-off','pm-off','unknown'].includes(status)))return json(res,400,{error:'Ngày hoặc trạng thái không hợp lệ'});
+ const file=path.join(ROOT,'_local','attendance.json');
+ const obj=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))return json(res,409,{error:'File chấm công không hợp lệ; hãy sao lưu và kiểm tra'});
+ for(const [date,status] of entries){if(status==='unknown')delete obj[date];else obj[date]=status;}
+ fs.mkdirSync(path.dirname(file),{recursive:true});
+ fs.writeFileSync(file+'.tmp',JSON.stringify(obj,null,2)+'\n',{mode:0o600});fs.renameSync(file+'.tmp',file);
+ const catalog=refresh();queueSync();return json(res,200,catalog);
+ }
  if(u.pathname==='/api/project'){
  const {id,title,summary,status,deadline,tasks}=v;
  if(typeof id!=='string'||!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)||typeof title!=='string'||!title.trim()||title.length>200||typeof summary!=='string'||summary.length>5000||!['active','planned','paused','done'].includes(status)||typeof deadline!=='string'||(deadline&&!isDate(deadline))||!Array.isArray(tasks)||tasks.length>200||tasks.some(t=>!t||typeof t.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(t.id)||typeof t.text!=='string'||!t.text.trim()||t.text.length>1000||typeof t.done!=='boolean')||new Set(tasks.map(t=>t.id)).size!==tasks.length)return json(res,400,{error:'Thông tin dự án không hợp lệ'});

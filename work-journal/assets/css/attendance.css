@@ -1,0 +1,24 @@
+/* Attendance layer — independent of task status and theme. */
+.flow-attendance-summary{margin-bottom:16px}
+.flow-attendance-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.flow-attendance-stats>div{display:flex;flex-direction:column;gap:5px;border:1px solid var(--border,#b7b7b7);border-radius:10px;padding:12px;min-width:0}
+.flow-attendance-stats strong{font-size:1.7rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.flow-attendance-stats span,.flow-attendance-stats small{font-size:.78rem;overflow-wrap:anywhere}
+.flow-attendance-editor,.flow-attendance-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.flow-attendance-editor .fld{min-width:170px;flex:0 1 260px}
+.flow-attendance-controls label.btn{cursor:pointer}
+.flow-attendance-controls input[hidden]{display:none!important}
+.flow-attendance-badge{display:inline-block;border:1px solid currentColor;border-radius:5px;padding:2px 5px;max-width:100%;font-size:.71rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+[data-attendance="work"]{--attendance-color:#196a49;--attendance-bg:#dcefe3}
+[data-attendance="off"]{--attendance-color:#a52d3b;--attendance-bg:#f8dfe1}
+[data-attendance="am-off"],[data-attendance="pm-off"]{--attendance-color:#8b5600;--attendance-bg:#ffedc1}
+[data-attendance="observed"]{--attendance-color:#285e87;--attendance-bg:#e0ecf7}
+[data-attendance="unknown"]{--attendance-color:#62636a;--attendance-bg:#e9e9ed}
+.flow-attendance-badge{color:var(--attendance-color);background:var(--attendance-bg)}
+.flow-attendance-stats>div{border-top:3px solid var(--attendance-color)}
+.flow-cal-day[data-attendance]{border-inline-start:3px solid var(--attendance-color)}
+.flow-cal-day[data-attendance="off"] .flow-cal-cell-link{background:color-mix(in srgb,var(--attendance-bg) 22%,transparent)}
+.flow-cal-day[data-attendance="am-off"] .flow-cal-cell-link{background:linear-gradient(135deg,rgba(230,110,110,.13) 50%,rgba(60,150,100,.13) 50%)}
+.flow-cal-day[data-attendance="pm-off"] .flow-cal-cell-link{background:linear-gradient(135deg,rgba(60,150,100,.13) 50%,rgba(230,110,110,.13) 50%)}
+#flow-calendar-grid .flow-attendance-badge{display:block;width:fit-content;max-width:100%;white-space:normal;font-size:clamp(.58rem,1.2vw,.72rem)}
+@media(max-width:650px){.flow-attendance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-attendance-stats>div{padding:9px}.flow-attendance-editor .fld{flex:1 1 150px}}

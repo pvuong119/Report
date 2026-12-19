@@ -422,13 +422,13 @@
     const localPath=localVisual&&visualPath?visualPath:'';
     const hasVisual=Boolean(embedded||localPath||o.item.type==='daily');
     if(hasVisual && params.get('mode')==='html'){
-      view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo nội dung / xem số liệu tương tác</a>${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'HTML tự tổng hợp từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo trực quan" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
+      view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo nội dung / xem số liệu tương tác</a>${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'HTML tự tổng hợp từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo tổng quát" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
       bindDailyDatePicker();
       const frame=$('#wj-html-canvas');
       if(embedded)frame.srcdoc=secureReportHtml(embedded);
       else if(localPath)frame.src=localPath;
       else frame.srcdoc=secureReportHtml(dailyFallbackHtml(o.item,r.html,staticDailyOverview(o.beforeBody||'')));
-      document.title=o.item.title+' · HTML';
+      document.title=o.item.title+' · Báo cáo tổng quát';
       document.body.classList.add('wj-html-view');
       return;
     }
@@ -437,7 +437,7 @@
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
         <button type="button" class="btn ghost" id="vj-present" aria-pressed="false">Chế độ trình bày</button><button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button>${o.editLink?`<a class="btn" href="${esc(o.editLink)}">Sửa báo cáo tuần</a>`:""}</div></header>
-      ${hasVisual ? `<div class="vj-switch no-print" role="group" aria-label="Kiểu báo cáo"><span class="btn" id="vj-text-mode" aria-current="page">Báo cáo nội dung</span><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">Báo cáo trực quan (HTML)</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview && !o.beforeBody ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
+      ${hasVisual ? `<div class="vj-switch no-print" role="group" aria-label="Kiểu báo cáo"><span class="btn" id="vj-text-mode" aria-current="page">Báo cáo nội dung</span><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">Báo cáo tổng quát</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview && !o.beforeBody ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     bindDailyDatePicker();
     $('.doc').__item = o.item;

@@ -251,4 +251,4 @@ a.stat:hover { text-decoration: none; transform: translateY(-2px); border-color:
 }
 
 /* Chế độ chỉ xem (bản đăng GitHub): ẩn phần trang trí và công cụ phụ để dễ đọc */
-html[data-viewer] .jfx-skin,html[data-viewer] .jfx-pond,html[data-viewer] .candy-nook,html[data-viewer] .neo-art-controls,html[data-viewer] .wj-sync-control{display:none!important}
+html[data-viewer] .jfx-pond,html[data-viewer] .candy-nook,html[data-viewer] .neo-art-controls,html[data-viewer] .wj-sync-control{display:none!important}

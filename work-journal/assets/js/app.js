@@ -217,11 +217,11 @@
   // Chế độ chỉ xem: bản đăng lên GitHub Pages chỉ cho đọc báo cáo; bản trên máy (localhost/file) giữ đủ chức năng sửa.
   const viewerMode=!(location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname));
   if(viewerMode)document.documentElement.dataset.viewer='1';
-  const VIEWER_ROUTES=new Set(['daily','weekly','projects','kb','changelog','search']);
+  const VIEWER_ROUTES=new Set(['daily','weekly','calendar','projects','kb','changelog','search']);
   function viewerClean(root){
     root.querySelectorAll('.neo-priorities,.wj-carry-summary,.neo-quick,.flow-edit-notice,.wj-carry').forEach(x=>x.remove());
     root.querySelectorAll('section.neo-dash-panel').forEach(x=>{if(x.querySelector('header a[href^="#/backlog"]'))x.remove();});
-    const gone='a[href^="#/editor"],a[href^="#/builder"],a[href^="#/focus"],a[href^="#/settings"],a[href^="#/today"],a[href^="#/world"],a[href^="#/achievements"],a[href^="#/alerts"],a[href^="#/analytics"],a[href^="#/calendar"],a[href^="#/backlog"],a[href^="http://127.0.0.1"],a[href="#/projects/new"],a[href^="#/projects/edit"]';
+    const gone='a[href^="#/editor"],a[href^="#/builder"],a[href^="#/focus"],a[href^="#/settings"],a[href^="#/today"],a[href^="#/world"],a[href^="#/achievements"],a[href^="#/alerts"],a[href^="#/analytics"],a[href^="#/backlog"],a[href^="http://127.0.0.1"],a[href="#/projects/new"],a[href^="#/projects/edit"]';
     root.querySelectorAll(gone).forEach(a=>{
       if(!a.isConnected)return;
       const h=a.getAttribute('href')||'';
@@ -262,7 +262,6 @@
     $$('#sb a[data-nav]').forEach(a=>{const k=a.dataset.nav;if(k!==''&&!VIEWER_ROUTES.has(k))a.remove();});
     $$('#sb .flow-nav-work').forEach(x=>x.remove());
     $$('#sb .flow-nav-fold').forEach(d=>{if(d.querySelector('.pnav'))d.remove();else d.open=true;});
-    $$('#sb [data-act="neo-motion"],#sb [data-act="theme"]').forEach(x=>x.remove());
   }
   function setActive(nav, pid) {
     $$('#sb [data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
@@ -1572,7 +1571,7 @@
   let started=false;
   function start() {
     if(started)return;started=true;
-    try{document.documentElement.dataset.neoMotion=viewerMode?'off':(localStorage.getItem('neo-motion')||'on');}catch(e){}
+    try{document.documentElement.dataset.neoMotion=localStorage.getItem('neo-motion')||'on';}catch(e){}
     const layer=document.createElement('div');layer.className='neo-atmosphere';layer.setAttribute('aria-hidden','true');
     layer.innerHTML='<div class="fluid-mist"></div><div class="fluid-moon"></div><svg class="fluid-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none"><path d="M-50 260 Q120 170 270 242 T600 220 T950 230 T1490 180" stroke="currentColor" stroke-width="2"/><path d="M-50 285 Q120 195 270 267 T600 245 T950 255 T1490 205" stroke="currentColor"/><path d="M-50 310 Q120 220 270 292 T600 270 T950 280 T1490 230" stroke="currentColor" stroke-width="2"/></svg><div class="fluid-petals">'+Array.from({length:24},(_,i)=>'<i class="fluid-petal" style="--x:'+((i*37+9)%100)+'%;--s:'+(9+i%8)+'px;--d:'+(13+i%11)+'s;--delay:-'+((i*7)%23)+'s"></i>').join('')+'</div>';document.body.prepend(layer);
     const clock=()=>{const h=new Date().getHours();document.body.dataset.worldTime=h<6||h>=19?'night':h>=16?'dusk':'day';};

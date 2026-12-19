@@ -249,3 +249,6 @@ a.stat:hover { text-decoration: none; transform: translateY(-2px); border-color:
   .tbl { overflow: visible; } .callout, .pill, .chip, .hm, .prog .bar i, .rv { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .row:hover, .card { box-shadow: none; transform: none; }
 }
+
+/* Chế độ chỉ xem (bản đăng GitHub): ẩn phần trang trí và công cụ phụ để dễ đọc */
+html[data-viewer] .jfx-skin,html[data-viewer] .jfx-pond,html[data-viewer] .candy-nook,html[data-viewer] .neo-art-controls,html[data-viewer] .wj-sync-control{display:none!important}

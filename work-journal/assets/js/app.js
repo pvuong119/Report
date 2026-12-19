@@ -214,6 +214,22 @@
   }
 
   // ---------- Điều hướng & khung ----------
+  // Chế độ chỉ xem: bản đăng lên GitHub Pages chỉ cho đọc báo cáo; bản trên máy (localhost/file) giữ đủ chức năng sửa.
+  const viewerMode=!(location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname));
+  if(viewerMode)document.documentElement.dataset.viewer='1';
+  const VIEWER_ROUTES=new Set(['daily','weekly','projects','kb','changelog','search']);
+  function viewerClean(root){
+    root.querySelectorAll('.neo-priorities,.wj-carry-summary,.neo-quick,.flow-edit-notice,.wj-carry').forEach(x=>x.remove());
+    root.querySelectorAll('section.neo-dash-panel').forEach(x=>{if(x.querySelector('header a[href^="#/backlog"]'))x.remove();});
+    const gone='a[href^="#/editor"],a[href^="#/builder"],a[href^="#/focus"],a[href^="#/settings"],a[href^="#/today"],a[href^="#/world"],a[href^="#/achievements"],a[href^="#/alerts"],a[href^="#/analytics"],a[href^="#/calendar"],a[href^="#/backlog"],a[href^="http://127.0.0.1"],a[href="#/projects/new"],a[href^="#/projects/edit"]';
+    root.querySelectorAll(gone).forEach(a=>{
+      if(!a.isConnected)return;
+      const h=a.getAttribute('href')||'';
+      if(a.matches('.btn,.neo-metric,.neo-dash-row,.flow-evidence-row,.neo-hero-actions a,.wj-hero-summary a')||/^#\/(editor|builder|focus|settings|today)/.test(h)||h.startsWith('http'))a.remove();
+      else a.replaceWith(...a.childNodes);
+    });
+    root.querySelectorAll('.neo-hero-actions,.wj-hero-summary').forEach(x=>{if(!x.children.length)x.remove();});
+  }
   const NAV_GROUPS = [
     ['Theo dõi & báo cáo', [
       ['', 'dashboard', 'Tổng quan'], ['daily','daily','Báo cáo ngày'], ['weekly','weekly','Báo cáo tuần'],
@@ -240,13 +256,20 @@
       <nav class="flow-nav-group flow-nav-work" aria-label="Thực hiện và cập nhật"><div class="sb-sec">${NAV_GROUPS[2][0]}</div>${NAV_GROUPS[2][1].map(navLink).join('')}${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}</nav>
       <div class="sb-foot"><button type="button" class="btn ghost neo-motion-toggle" data-act="neo-motion" aria-pressed="${document.documentElement.dataset.neoMotion!=="off"}"><span aria-hidden="true">✧</span><span>${document.documentElement.dataset.neoMotion==="off"?"Bật hiệu ứng":"Tắt hiệu ứng"}</span></button><button type="button" class="btn ghost" data-act="theme" title="Đổi giao diện sáng/tối">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}<span>Giao diện</span></button>
         <small>${WJ.publicMode ? 'Bản công khai · ' : ''}Cập nhật ${esc(new Date(WJ.generated).toLocaleString('vi-VN'))}</small></div>`;
+    if(viewerMode)viewerSidebar();
+  }
+  function viewerSidebar(){
+    $$('#sb a[data-nav]').forEach(a=>{const k=a.dataset.nav;if(k!==''&&!VIEWER_ROUTES.has(k))a.remove();});
+    $$('#sb .flow-nav-work').forEach(x=>x.remove());
+    $$('#sb .flow-nav-fold').forEach(d=>{if(d.querySelector('.pnav'))d.remove();else d.open=true;});
+    $$('#sb [data-act="neo-motion"],#sb [data-act="theme"]').forEach(x=>x.remove());
   }
   function setActive(nav, pid) {
     $$('#sb [data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
     $$('#sb [data-pn]').forEach(a => a.classList.toggle('on', a.dataset.pn === pid));
     $$('#sb .flow-nav-fold').forEach(d=>{if(d.querySelector('a.on'))d.open=true;});
   }
-  const view = html => { const el=$('#view');el.classList.remove('flow-task-focused');el.onchange=null;el.ondragstart=null;el.innerHTML=html;decorateQuestPage(el);el.classList.remove('wj-enter');void el.offsetWidth;el.classList.add('wj-enter'); };
+  const view = html => { const el=$('#view');el.classList.remove('flow-task-focused');el.onchange=null;el.ondragstart=null;el.innerHTML=html;decorateQuestPage(el);if(viewerMode)viewerClean(el);el.classList.remove('wj-enter');void el.offsetWidth;el.classList.add('wj-enter'); };
   const crumbs = list => `<nav class="crumbs">${list.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join('<i>/</i>')}</nav>`;
 
   // ---------- Trang: Tổng quan ----------
@@ -278,7 +301,7 @@
     const projectRows=WJ.projects.map(p=>`<a class="neo-project-row" href="#/projects/${esc(p.id)}"><span class="neo-row-icon">✦</span><div><b>${esc(p.title)}</b><small>${esc(PSTATUS[p.status]||p.status)} · ${p.taskProgress?p.taskProgress.done+'/'+p.taskProgress.total+' công việc':'Chưa có danh sách công việc'}</small>${progress(p)}</div></a>`).join('');
     const knowledge=WJ.knowledge.slice().sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,3).map(k=>`<a class="neo-dash-row" href="#/kb/${esc(k.id)}"><span class="neo-row-icon">◈</span><div><b>${esc(k.title)}</b><small>${esc(catName(k.category))}</small></div></a>`).join('');
     const quick=[['#/today','◎','Việc hôm nay'],['#/editor','▤','Soạn báo cáo'],['#/backlog','◇','Công việc'],['#/projects','✦','Dự án'],['#/builder','▦','Báo cáo trực quan'],['#/kb','◈','Kho kiến thức']];if(localEdit)quick.splice(1,0,['#/backlog?new=1','＋','Thêm việc'],['#/projects/new','＋','Tạo dự án']);
-    view(`<header class="neo-hero neo-command neo-fantasy-hero"><div class="neo-hero-art" aria-hidden="true"></div><div class="neo-hero-content"><span class="neo-kicker">TỔNG QUAN CÔNG VIỆC</span><h1>Tổng quan</h1><p>${esc(wd(t))}, ${dmy(t)} · ${esc(wk)}</p><div class="neo-hero-actions"><a class="btn neo-primary" href="#/today">Xem công việc hôm nay</a><a class="btn neo-secondary" href="#/editor">Soạn báo cáo</a></div></div><div class="neo-hero-progress wj-hero-summary"><a href="#/backlog"><small>Công việc chưa hoàn thành</small><b>${open.length}</b><span>Xem công việc ↗</span></a><a href="#/projects"><small>Dự án đang chạy</small><b>${active.length}</b><span>Xem dự án ↗</span></a></div></header><div class="neo-period"><div><button class="btn" id="neo-prev" aria-label="Kỳ trước">‹</button><div class="wj-period-caption"><strong id="neo-range"></strong><small id="wj-period-state" aria-live="polite"></small></div><button class="btn" id="neo-next" aria-label="Kỳ tiếp theo">›</button></div><div><button class="btn" data-period="week">Tuần</button><button class="btn" data-period="month">Tháng</button><button class="btn" id="neo-now" title="Quay về kỳ hiện tại">Về tháng này</button></div></div><div id="neo-metrics" class="neo-metrics"></div><div class="wj-dashboard-columns"><div class="wj-dashboard-column"><section class="card neo-dash-panel neo-chart-panel"><header><h2>Hoạt động công việc theo ngày</h2><span class="neo-chart-legend"><i></i> Hoàn thành <i></i> Đang xử lý</span></header><div id="neo-chart"></div></section>${card('Tiến độ dự án','#/projects',projectRows||empty('Chưa có dự án.'),'neo-projects')}<section class="card neo-dash-panel"><header><h2>Phân bố công việc hiện tại</h2><a href="#/backlog">Xem tất cả ↗</a></header><div class="wj-status-breakdown">${Object.entries(PHASE).map(([key,label])=>{const n=all.filter(b=>(b.phase||(b.status==='done'?'done':'todo'))===key).length;return `<div><span>${label}</span><div class="wj-status-track"><i data-phase="${key}" style="width:${all.length?100*n/all.length:0}%"></i></div><b>${n}</b></div>`;}).join('')}</div><p class="muted sm">Công việc chưa lưu trữ, tính theo trạng thái hiện tại.</p></section>${card('Kho kiến thức','#/kb',knowledge||empty('Chưa có tài liệu.'),'neo-knowledge')}</div><div class="wj-dashboard-column">${card('Công việc ưu tiên','#/backlog',taskRows||empty('Không còn công việc đang mở.'),'neo-priorities')}${card('Hoạt động gần đây','#/changelog',eventRows||empty('Chưa có hoạt động.'),'neo-activity')}</div><div class="wj-dashboard-column">${card('Báo cáo gần đây','#/daily',recentRows||empty('Chưa có báo cáo.'),'neo-reports')}${card('Thao tác nhanh','', '<div class="neo-quick-grid">'+quick.map(([href,glyph,label])=>`<a href="${href}"><i>${glyph}</i><span>${label}</span></a>`).join('')+'</div>','neo-quick')}<section class="card neo-dash-panel wj-carry-summary"><header><h2>Việc chuyển tiếp</h2><a href="#/backlog?carry=1">Xem chi tiết ↗</a></header><strong>${open.filter(b=>b.firstSeen<w.start).length}</strong><p class="muted sm">Công việc chưa hoàn thành từ trước tuần này.</p><div class="wj-carry-minis"><span>Quá hạn <b>${open.filter(b=>b.firstSeen<w.start&&b.deadline&&b.deadline<t).length}</b></span><span>Chưa đặt hạn <b>${open.filter(b=>b.firstSeen<w.start&&!b.deadline).length}</b></span></div></section></div></div>`);
+    view(`<header class="neo-hero neo-command neo-fantasy-hero"><div class="neo-hero-art" aria-hidden="true"></div><div class="neo-hero-content"><span class="neo-kicker">TỔNG QUAN CÔNG VIỆC</span><h1>Tổng quan</h1><p>${esc(wd(t))}, ${dmy(t)} · ${esc(wk)}</p><div class="neo-hero-actions">${viewerMode?'<a class="btn neo-primary" href="#/daily">Xem báo cáo ngày</a><a class="btn neo-secondary" href="#/weekly">Xem báo cáo tuần</a>':'<a class="btn neo-primary" href="#/today">Xem công việc hôm nay</a><a class="btn neo-secondary" href="#/editor">Soạn báo cáo</a>'}</div></div><div class="neo-hero-progress wj-hero-summary"><a href="#/backlog"><small>Công việc chưa hoàn thành</small><b>${open.length}</b><span>Xem công việc ↗</span></a><a href="#/projects"><small>Dự án đang chạy</small><b>${active.length}</b><span>Xem dự án ↗</span></a></div></header><div class="neo-period"><div><button class="btn" id="neo-prev" aria-label="Kỳ trước">‹</button><div class="wj-period-caption"><strong id="neo-range"></strong><small id="wj-period-state" aria-live="polite"></small></div><button class="btn" id="neo-next" aria-label="Kỳ tiếp theo">›</button></div><div><button class="btn" data-period="week">Tuần</button><button class="btn" data-period="month">Tháng</button><button class="btn" id="neo-now" title="Quay về kỳ hiện tại">Về tháng này</button></div></div><div id="neo-metrics" class="neo-metrics"></div><div class="wj-dashboard-columns"><div class="wj-dashboard-column"><section class="card neo-dash-panel neo-chart-panel"><header><h2>Hoạt động công việc theo ngày</h2><span class="neo-chart-legend"><i></i> Hoàn thành <i></i> Đang xử lý</span></header><div id="neo-chart"></div></section>${card('Tiến độ dự án','#/projects',projectRows||empty('Chưa có dự án.'),'neo-projects')}<section class="card neo-dash-panel"><header><h2>Phân bố công việc hiện tại</h2><a href="#/backlog">Xem tất cả ↗</a></header><div class="wj-status-breakdown">${Object.entries(PHASE).map(([key,label])=>{const n=all.filter(b=>(b.phase||(b.status==='done'?'done':'todo'))===key).length;return `<div><span>${label}</span><div class="wj-status-track"><i data-phase="${key}" style="width:${all.length?100*n/all.length:0}%"></i></div><b>${n}</b></div>`;}).join('')}</div><p class="muted sm">Công việc chưa lưu trữ, tính theo trạng thái hiện tại.</p></section>${card('Kho kiến thức','#/kb',knowledge||empty('Chưa có tài liệu.'),'neo-knowledge')}</div><div class="wj-dashboard-column">${card('Công việc ưu tiên','#/backlog',taskRows||empty('Không còn công việc đang mở.'),'neo-priorities')}${card('Hoạt động gần đây','#/changelog',eventRows||empty('Chưa có hoạt động.'),'neo-activity')}</div><div class="wj-dashboard-column">${card('Báo cáo gần đây','#/daily',recentRows||empty('Chưa có báo cáo.'),'neo-reports')}${card('Thao tác nhanh','', '<div class="neo-quick-grid">'+quick.map(([href,glyph,label])=>`<a href="${href}"><i>${glyph}</i><span>${label}</span></a>`).join('')+'</div>','neo-quick')}<section class="card neo-dash-panel wj-carry-summary"><header><h2>Việc chuyển tiếp</h2><a href="#/backlog?carry=1">Xem chi tiết ↗</a></header><strong>${open.filter(b=>b.firstSeen<w.start).length}</strong><p class="muted sm">Công việc chưa hoàn thành từ trước tuần này.</p><div class="wj-carry-minis"><span>Quá hạn <b>${open.filter(b=>b.firstSeen<w.start&&b.deadline&&b.deadline<t).length}</b></span><span>Chưa đặt hạn <b>${open.filter(b=>b.firstSeen<w.start&&!b.deadline).length}</b></span></div></section></div></div>`);
     const hero=$('.neo-fantasy-hero');
     const art=document.createElement('div');art.className='neo-illustration';art.setAttribute('aria-hidden','true');hero.prepend(art);
     const artKey='neo-dashboard-art-v1';
@@ -314,6 +337,7 @@
       const max=Math.max(1,...reports.flatMap(d=>[d.counts?.done||0,d.counts?.doing||0]));
       $('#neo-chart').innerHTML=coverage+'<div class="neo-chart-scroll"><div class="neo-dual-chart" style="--days:'+dates.length+'">'+dates.map(date=>{const d=reports.find(x=>x.date===date);const x=d?.counts?.done||0,y=d?.counts?.doing||0;const inside=`<span>${d?x+'/'+y:'—'}</span><div class="neo-chart-bars" aria-hidden="true"><i style="height:${100*x/max}%"></i><i style="height:${100*y/max}%"></i></div><small>${dm(date)}</small>`;return d?`<a class="neo-chart-day wj-chart-link" href="#/daily/${esc(d.id)}" title="Mở báo cáo ${dmy(date)} · Hoàn thành ${x} · Đang xử lý ${y}" aria-label="Mở báo cáo ngày ${dmy(date)}, hoàn thành ${x}, đang xử lý ${y}">${inside}</a>`:`<div class="neo-chart-day wj-chart-no-report" title="Ngày ${dmy(date)} chưa có báo cáo">${inside}</div>`;}).join('')+'</div></div><p class="muted sm">Bấm vào cột có dữ liệu để mở báo cáo ngày. Dấu — nghĩa là chưa có báo cáo.</p>';
 
+      if(viewerMode)viewerClean($('#view'));
     }
     $('#neo-prev').onclick=()=>{offset--;drawPeriod();};$('#neo-next').onclick=()=>{if(offset<0){offset++;drawPeriod();}};$('#neo-now').onclick=()=>{offset=0;drawPeriod();toast(period==='week'?'Đã về tuần này':'Đã về tháng này');};$$('[data-period]').forEach(b=>b.onclick=()=>{period=b.dataset.period;offset=0;drawPeriod();});drawPeriod();
   }
@@ -1378,7 +1402,7 @@
     WJ.projects.forEach(p => docs.push({ it: p, kind: 'Dự án', href: '#/projects/' + p.id, meta: PSTATUS[p.status] || '', body: p.body }));
     WJ.knowledge.forEach(k => docs.push({ it: k, kind: 'Kiến thức', href: '#/kb/' + k.id, meta: catName(k.category), body: k.body }));
     WJ.changelog.forEach(c => docs.push({ it: { title: CTYPE[c.type] + ' · ' + dmy(c.date), summary: '', tags: [], text: c.text }, kind: 'Lịch sử cập nhật', href: '#/changelog', meta: c.project ? pName(c.project) : '', body: c.text }));
-    WJ.backlog.forEach(b => docs.push({ it: { title: b.text, summary: '', tags: [], text: '' }, kind: 'Tồn đọng', href: b.source ? '#/daily/' + b.source : '#/backlog', meta: BSTATUS[b.status], body: '' }));
+    if(!viewerMode)WJ.backlog.forEach(b => docs.push({ it: { title: b.text, summary: '', tags: [], text: '' }, kind: 'Tồn đọng', href: b.source ? '#/daily/' + b.source : '#/backlog', meta: BSTATUS[b.status], body: '' }));
     const res = [];
     for (const d of docs) {
       if (!hasAll(d.it, ts)) continue;
@@ -1435,6 +1459,7 @@
     const box = $('#q');
     if (seg[0] === 'search') { if (document.activeElement !== box) box.value = seg.slice(1).join('/'); }
     else if (document.activeElement !== box) box.value = '';
+    if(viewerMode&&seg[0]!==undefined&&!VIEWER_ROUTES.has(seg[0])){location.replace('#/');return;}
     try {
       switch (seg[0]) {
         case undefined: dashboard(); break;
@@ -1547,7 +1572,7 @@
   let started=false;
   function start() {
     if(started)return;started=true;
-    try{document.documentElement.dataset.neoMotion=localStorage.getItem('neo-motion')||'on';}catch(e){}
+    try{document.documentElement.dataset.neoMotion=viewerMode?'off':(localStorage.getItem('neo-motion')||'on');}catch(e){}
     const layer=document.createElement('div');layer.className='neo-atmosphere';layer.setAttribute('aria-hidden','true');
     layer.innerHTML='<div class="fluid-mist"></div><div class="fluid-moon"></div><svg class="fluid-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none"><path d="M-50 260 Q120 170 270 242 T600 220 T950 230 T1490 180" stroke="currentColor" stroke-width="2"/><path d="M-50 285 Q120 195 270 267 T600 245 T950 255 T1490 205" stroke="currentColor"/><path d="M-50 310 Q120 220 270 292 T600 270 T950 280 T1490 230" stroke="currentColor" stroke-width="2"/></svg><div class="fluid-petals">'+Array.from({length:24},(_,i)=>'<i class="fluid-petal" style="--x:'+((i*37+9)%100)+'%;--s:'+(9+i%8)+'px;--d:'+(13+i%11)+'s;--delay:-'+((i*7)%23)+'s"></i>').join('')+'</div>';document.body.prepend(layer);
     const clock=()=>{const h=new Date().getHours();document.body.dataset.worldTime=h<6||h>=19?'night':h>=16?'dusk':'day';};
@@ -1558,10 +1583,9 @@
     prepare();
     buildSidebar();
     bindGlobal();
-    focusInit();
-    quickNotesInit();
+    if(!viewerMode){focusInit();quickNotesInit();}
     try{document.body.dataset.flowSeason=localStorage.getItem('flow-season')||'spring';}catch{}
-    flowCommandInit();
+    if(!viewerMode)flowCommandInit();
     route();
   }
 

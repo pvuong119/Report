@@ -217,15 +217,15 @@
   // Chế độ chỉ xem: bản đăng lên GitHub Pages chỉ cho đọc báo cáo; bản trên máy (localhost/file) giữ đủ chức năng sửa.
   const viewerMode=!(location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname));
   if(viewerMode)document.documentElement.dataset.viewer='1';
-  const VIEWER_ROUTES=new Set(['daily','weekly','calendar','projects','kb','changelog','search']);
+  const VIEWER_ROUTES=new Set(['daily','weekly','calendar','today','projects','kb','changelog','search']);
   function viewerClean(root){
     root.querySelectorAll('.neo-priorities,.wj-carry-summary,.neo-quick,.flow-edit-notice,.wj-carry').forEach(x=>x.remove());
     root.querySelectorAll('section.neo-dash-panel').forEach(x=>{if(x.querySelector('header a[href^="#/backlog"]'))x.remove();});
-    const gone='a[href^="#/editor"],a[href^="#/builder"],a[href^="#/focus"],a[href^="#/settings"],a[href^="#/today"],a[href^="#/world"],a[href^="#/achievements"],a[href^="#/alerts"],a[href^="#/analytics"],a[href^="#/backlog"],a[href^="http://127.0.0.1"],a[href="#/projects/new"],a[href^="#/projects/edit"]';
+    const gone='a[href^="#/editor"],a[href^="#/builder"],a[href^="#/focus"],a[href^="#/settings"],a[href^="#/world"],a[href^="#/achievements"],a[href^="#/alerts"],a[href^="#/analytics"],a[href^="#/backlog"],a[href^="http://127.0.0.1"],a[href="#/projects/new"],a[href^="#/projects/edit"]';
     root.querySelectorAll(gone).forEach(a=>{
       if(!a.isConnected)return;
       const h=a.getAttribute('href')||'';
-      if(a.matches('.btn,.neo-metric,.neo-dash-row,.flow-evidence-row,.neo-hero-actions a,.wj-hero-summary a')||/^#\/(editor|builder|focus|settings|today)/.test(h)||h.startsWith('http'))a.remove();
+      if(a.matches('.btn,.neo-metric,.neo-dash-row,.flow-evidence-row,.neo-hero-actions a,.wj-hero-summary a')||/^#\/(editor|builder|focus|settings)/.test(h)||h.startsWith('http'))a.remove();
       else a.replaceWith(...a.childNodes);
     });
     root.querySelectorAll('.neo-hero-actions,.wj-hero-summary').forEach(x=>{if(!x.children.length)x.remove();});
@@ -260,7 +260,7 @@
   }
   function viewerSidebar(){
     $$('#sb a[data-nav]').forEach(a=>{const k=a.dataset.nav;if(k!==''&&!VIEWER_ROUTES.has(k))a.remove();});
-    $$('#sb .flow-nav-work').forEach(x=>x.remove());
+    $$('#sb .flow-nav-work').forEach(x=>{x.querySelectorAll('.wj-quick-add').forEach(q=>q.remove());if(!x.querySelector('a[data-nav]'))x.remove();});
     $$('#sb .flow-nav-fold').forEach(d=>{if(d.querySelector('.pnav'))d.remove();else d.open=true;});
   }
   function setActive(nav, pid) {

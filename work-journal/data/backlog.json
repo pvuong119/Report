@@ -661,5 +661,17 @@
     "details": "Thay aluminum-swing-door bằng aluminum-doors tại 3 section tgd-service-state/region/city.liquid.",
     "result": "PASS trên Texas, Dallas–Fort Worth, Allen: OldLinks=0, NewLinks=3 mỗi trang; Explore more PASS. Không cộng trùng vào tổng 13 mục SEO. Báo cáo HTML: work-journal/reports/tgd-technical-audit-2026-12-16.html",
     "url": "https://texasglassdoor.com/collections/aluminum-doors"
+  },
+  {
+    "text": "UCO: AI kiểm tra storefront công khai và xuất báo cáo audit ngày 20/12",
+    "project": "usa-cabinets-outlet",
+    "date": "2026-12-20",
+    "private": true,
+    "status": "done",
+    "resolved": "2026-12-20",
+    "priority": "normal",
+    "details": "Kiểm tra read-only theo 5 nhóm yêu cầu, thu thập bằng chứng, URL, ưu tiên và hướng xử lý; không ghi nhận thành công triển khai.",
+    "result": "Đã rà soát 5 nhóm: CTA/menu/footer, bộ lọc collection, chính sách, Year End Sale và dữ liệu sản phẩm. Phạm vi: 39 URL collection/bộ lọc, 30 trang đích khác, 8 trang sản phẩm chi tiết. Báo cáo 32 hạng mục: 20 hiện tượng xác nhận, 12 cần kiểm chứng thêm; 3 P0, 16 P1, 13 P2. Chỉ hoàn thành đợt kiểm tra và lập báo cáo; chưa sửa website, chưa xác minh toàn bộ catalog/Admin.",
+    "url": "https://chatgpt.com/library?file_id=libfile_2f7f9594b12481918b38d4f77da48b82&account_id=personal"
   }
 ]

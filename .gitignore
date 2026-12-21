@@ -4,3 +4,6 @@ _local/
 work-journal/data/index.js
 work-journal/data/index.json
 dist/
+
+# Private visual reports: encrypted online snapshot only
+work-journal/assets/visual/private/

@@ -440,10 +440,17 @@
     const docs=WJ.visualDocuments||{};
     const requested=params.get('visual');
     const defaultPath=safeVisual(o.item.visualPath)?o.item.visualPath:'';
-    const visualPath=safeVisual(requested)&&Object.hasOwn(docs,requested)?requested:defaultPath;
+    const visualPath=safeVisual(requested)?requested:defaultPath;
     const embedded=visualPath&&Object.hasOwn(docs,visualPath)&&typeof docs[visualPath]==='string'?docs[visualPath]:'';
     const localPath=localVisual&&visualPath?visualPath:'';
     const hasVisual=Boolean(embedded||localPath||o.item.type==='daily');
+    // Never let private HTML links resolve to a public static file. A stale
+    // or incomplete encrypted snapshot must show a useful recovery message.
+    if(!localVisual&&params.get('mode')==='html'&&safeVisual(requested)&&!embedded){
+      view(`<section class="card"><h2>Chưa tải được báo cáo chi tiết</h2><p>File HTML này không có trong bản dữ liệu mã hóa đang mở. Hãy tải lại trang để nhận bản đồng bộ mới nhất.</p><p><button class="btn" id="wj-visual-reload">Tải lại dữ liệu</button> <a class="btn" href="${esc(reportRoute)}">Quay lại nhật ký</a></p></section>`);
+      $('#wj-visual-reload').onclick=()=>location.reload();
+      return;
+    }
     if(hasVisual && params.get('mode')==='html'){
       view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo nội dung / xem số liệu tương tác</a>${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'HTML tự tổng hợp từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo tổng quát" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
       bindDailyDatePicker();
@@ -464,7 +471,7 @@
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     bindDailyDatePicker();
     $('.doc').__item = o.item;
-    if(!localVisual)document.querySelectorAll('.doc a').forEach(a=>{const p=a.getAttribute('href');if(safeVisual(p)&&Object.hasOwn(docs,p)){a.href=reportRoute+'?mode=html&visual='+encodeURIComponent(p);a.removeAttribute('target');}});
+    if(!localVisual)document.querySelectorAll('.doc a').forEach(a=>{const p=a.getAttribute('href');if(safeVisual(p)){a.href=reportRoute+'?mode=html&visual='+encodeURIComponent(p);a.removeAttribute('target');}});
     const present = document.getElementById('vj-present');
     present.addEventListener('click', () => setPresentation(!document.body.classList.contains('vj-presenting')));
     if (o.q) markIn($('.md'), terms(o.q));

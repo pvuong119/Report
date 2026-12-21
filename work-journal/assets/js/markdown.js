@@ -17,6 +17,15 @@ window.MD = (function () {
     return u;
   }
 
+  // Use the authenticated download route for private ChatGPT Library file links.
+  // Keep normal external links unchanged.
+  function libraryFileUrl(u) {
+    if (typeof u !== 'string') return u;
+    const match = u.replace(/\\&/g, '&').replace(/&amp;/g, '&')
+      .match(/^https:\/\/chatgpt\.com\/library\?file_id=(libfile[_-][A-Za-z0-9_-]+)(?:&account_id=personal)?$/);
+    return match ? 'https://chatgpt.com/api/library/files/' + encodeURIComponent(match[1]) + '/download' : u;
+  }
+
   function plain(s) {
     return String(s).replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*_~]/g, '').trim();
   }
@@ -32,7 +41,7 @@ window.MD = (function () {
       return u ? keep('<img src="' + esc(u) + '" alt="' + esc(alt) + '"' + (t ? ' title="' + esc(t) + '"' : '') + ' loading="lazy">') : esc(m);
     });
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (m, text, url) => {
-      const u = safeUrl(url);
+      const u = libraryFileUrl(safeUrl(url));
       if (!u) return text;
       const ext = /^https?:/i.test(u);
       return keep('<a href="' + esc(u) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>') + text + keep('</a>');

@@ -1375,3 +1375,17 @@ body.wj-html-view #wj-html-canvas{flex:1 1 0;height:0;min-height:0;width:100%}
 .wj-day-document .wj-day-barrow span{overflow-wrap:normal;word-break:normal}
 @container daily-board (max-width:1050px){.wj-day-document .wj-day-metrics{grid-template-columns:repeat(12,minmax(0,1fr))}.wj-day-document .wj-day-metric{grid-column:span 3}.wj-day-document .wj-day-metric:nth-child(n+5){grid-column:span 4}}
 @container daily-board (max-width:620px){.wj-day-document .wj-day-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wj-day-document .wj-day-metric,.wj-day-document .wj-day-metric:nth-child(n+5){grid-column:auto}.wj-day-document .wj-day-metric:last-child{grid-column:1/-1}.wj-day-document .wj-day-charts{grid-template-columns:minmax(0,1fr)}}
+
+/* Simplified daily report: two comparable status cards at every width. */
+#view .wj-simple-board .wj-day-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#view .wj-simple-board .wj-day-metric,#view .wj-simple-board .wj-day-metric:last-child{grid-column:auto;min-height:0;padding:18px 20px;border:1px solid var(--bd);border-radius:12px;background:var(--panel);box-shadow:none}
+#view .wj-simple-board .wj-day-metric small{min-height:0;font-size:14px}
+#view .wj-simple-board .wj-day-metric strong{font-size:clamp(30px,4vw,44px);margin:8px 0;line-height:1.15}
+#view .wj-simple-board .wj-day-metric[data-tone=done] strong{color:var(--ok,#168056)}
+#view .wj-simple-board .wj-day-metric[data-tone=todo] strong{color:var(--tx)}
+#view .wj-simple-board .wj-day-link-hint{color:var(--muted,#697786);font-size:12px}
+#view .wj-simple-board .wj-day-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+#view .wj-simple-board .wj-day-task{display:block;padding:10px 12px}
+#view .wj-simple-board .wj-day-task-main small{display:block;margin-top:3px}
+#view #bl-stats,#view .neo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:480px){#view .wj-simple-board .wj-day-metric{padding:14px 12px}#view .wj-simple-board .wj-day-metric small{font-size:12px}}

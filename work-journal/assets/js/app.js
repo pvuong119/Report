@@ -416,7 +416,7 @@
       if(!heading){for(const node of nodes)result.append(node);nodes=[];return;}
       const length=nodes.reduce((n,node)=>n+(node.textContent||'').length,0);
       const items=nodes.reduce((n,node)=>n+(node.querySelectorAll?node.querySelectorAll('li').length:0),0);
-      const section=document.createElement('details');section.className='wj-day-content-section';section.open=length<=500&&items<=4;
+      const section=document.createElement('details');section.className='wj-day-content-section';section.open=true;
       const summary=document.createElement('summary');
       const title=document.createElement('span');title.className='wj-day-section-label';title.textContent=heading.textContent;
       const count=document.createElement('small');count.textContent=items?items+' mục':(length>500?'Nội dung dài':'Chi tiết');
@@ -463,12 +463,13 @@
       document.body.classList.add('wj-html-view');
       return;
     }
+    const expandAll=o.item.type==='daily'?'<button class="btn ghost no-print" id="wj-report-expand" data-expanded="true">Thu gọn các mục báo cáo</button>':o.item.type==='weekly'?'<button class="btn ghost no-print" id="wj-report-expand" data-expanded="false">Mở tất cả báo cáo ngày trong tuần</button>':'';
     view(`${o.item.type==='daily'?dailyDatePicker(o.item.id):''}<div class="doc-wrap${o.item.type==='daily'?' wj-day-document':''}${toc.side ? ' has-toc' : ''}"><article class="doc">
       ${crumbs(o.crumbs)}
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
         <button type="button" class="btn ghost" id="vj-present" aria-pressed="false">Chế độ trình bày</button><button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button>${o.editLink?`<a class="btn" href="${esc(o.editLink)}">Sửa báo cáo tuần</a>`:""}</div></header>
-      ${hasVisual ? `<div class="vj-switch no-print"><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">Xem bản in</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview && !o.beforeBody ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
+      ${hasVisual ? `<div class="vj-switch no-print"><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">Xem bản in</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}${expandAll}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview && !o.beforeBody ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     bindDailyDatePicker();
     $('.doc').__item = o.item;
@@ -477,6 +478,14 @@
     present.addEventListener('click', () => setPresentation(!document.body.classList.contains('vj-presenting')));
     if (o.q) markIn($('.md'), terms(o.q));
     watchToc(r.toc);
+    const expandButton=$('#wj-report-expand');
+    if(expandButton)expandButton.onclick=()=>{
+      const next=expandButton.dataset.expanded!=='true';
+      const selector=o.item.type==='daily'?'.wj-day-content-section':'.wj-week-day-detail';
+      $(selector,$('#vj-text-panel')).forEach(d=>d.open=next);
+      expandButton.dataset.expanded=String(next);
+      expandButton.textContent=next?'Thu gọn '+(o.item.type==='daily'?'các mục báo cáo':'các báo cáo ngày'):'Mở tất cả '+(o.item.type==='daily'?'các mục báo cáo':'báo cáo ngày trong tuần');
+    };
     const drill=$('#wj-day-drilldown');if(drill)requestAnimationFrame(()=>{if(drill.isConnected){drill.focus({preventScroll:true});drill.scrollIntoView({block:'start'});}});
   }
   function setPresentation(on) {
@@ -551,6 +560,7 @@
   function dailyProjectByLabel(label){
     const key=dailyProjectNameKey(label);
     if(!key)return '';
+    if(/^(?:tgd\s*[/+&]\s*uco|uco\s*[/+&]\s*tgd)$/.test(key)&&PROJ['texas-glass-door']&&PROJ['usa-cabinets-outlet'])return '__shared-tgd-uco';
     const match=Object.values(PROJ).find(p=>[p.id,p.title,...(Array.isArray(p.alias)?p.alias:[])].some(v=>dailyProjectNameKey(v)===key));
     return match?.id||'';
   }
@@ -566,8 +576,9 @@
     return '';
   }
   function dailyTaskProject(task){
-    return (task.project&&PROJ[task.project]?task.project:'')||dailyProjectFromText(task.text)||'';
+    return (task.project&&(PROJ[task.project]||task.project==='__shared-tgd-uco')?task.project:'')||dailyProjectFromText(task.text)||'';
   }
+  function dailyProjectDisplay(id){return id==='__shared-tgd-uco'?'TGD / UCO (dùng chung)':id?pName(id):'Khác / Chưa gán dự án';}
   function dailyProjectGroups(list){
     const groups=new Map();
     for(const task of list){
@@ -575,10 +586,10 @@
       if(!groups.has(id))groups.set(id,[]);
       groups.get(id).push(task);
     }
-    const order=['texas-glass-door','usa-cabinets-outlet','business-automation'];
+    const order=['texas-glass-door','usa-cabinets-outlet','business-automation','__shared-tgd-uco'];
     const rank=id=>id?(order.includes(id)?order.indexOf(id):order.length):order.length+1;
     return [...groups.entries()].sort(([a],[b])=>rank(a)-rank(b)||pName(a).localeCompare(pName(b),'vi')).map(([id,items])=>({
-      id,items,label:id?pName(id):'Khác / Chưa gán dự án',short:id?(PROJ[id]?.alias?.[0]||pName(id)):'Khác'
+      id,items,label:dailyProjectDisplay(id),short:id==='__shared-tgd-uco'?'Dùng chung':id?(PROJ[id]?.alias?.[0]||pName(id)):'Khác'
     }));
   }
   // Show daily report entries alongside closed Backlog tasks; merge matching text across sources.
@@ -647,7 +658,7 @@
     const summary='Hoàn thành trong ngày: '+done.length+' từ Backlog, '+reportOnly+' mục bổ sung từ báo cáo ngày (gộp nội dung trùng khớp). Chưa hoàn thành đến ngày này: từ Backlog.';
     const projectSummary=list=>dailyProjectGroups(list).map(g=>g.short+' '+g.items.length).join(' · ');
     const card=(label,list,key)=>`<a class="wj-day-metric wj-day-metric-link" data-tone="${key==='done'?'done':'todo'}" href="${esc(baseRoute+'?metric='+key)}" ${selected===key?'aria-current="true"':''}><small>${label}</small><strong>${list.length}</strong><small class="wj-day-link-hint">${esc(projectSummary(list)||'Không có công việc')}</small></a>`;
-    const row=(b,complete)=>b.completionSource==='report' ? `<article class="wj-day-task" data-tone="done"><div class="wj-day-task-main"><span class="wj-day-task-title">${esc(MD.plain(b.text))}</span><small>${esc(dailyTaskProject(b)?pName(dailyTaskProject(b)):'Khác')} · Báo cáo ngày · Hoàn thành ${esc(dmy(b.resolved))}</small></div></article>` : `<article class="wj-day-task" data-tone="${complete?'done':'todo'}"><div class="wj-day-task-main"><a class="wj-day-task-title" href="#/backlog?task=${encodeURIComponent(b.id)}">${esc(MD.plain(b.text))}</a><small>${esc(dailyTaskProject(b)?pName(dailyTaskProject(b)):'Chưa gán dự án')}${complete&&b.resolved?' · Hoàn thành '+esc(dmy(b.resolved)):!complete&&b.deadline?' · Hạn '+esc(dmy(b.deadline)):''}</small></div>${complete&&b.result?`<details class="wj-day-result"><summary>Kết quả</summary><p>${esc(b.result)}</p></details>`:''}</article>`;
+    const row=(b,complete)=>b.completionSource==='report' ? `<article class="wj-day-task" data-tone="done"><div class="wj-day-task-main"><span class="wj-day-task-title">${esc(MD.plain(b.text))}</span><small>${esc(dailyProjectDisplay(dailyTaskProject(b)))} · Báo cáo ngày · Hoàn thành ${esc(dmy(b.resolved))}</small></div></article>` : `<article class="wj-day-task" data-tone="${complete?'done':'todo'}"><div class="wj-day-task-main"><a class="wj-day-task-title" href="#/backlog?task=${encodeURIComponent(b.id)}">${esc(MD.plain(b.text))}</a><small>${esc(dailyProjectDisplay(dailyTaskProject(b)))}${complete&&b.resolved?' · Hoàn thành '+esc(dmy(b.resolved)):!complete&&b.deadline?' · Hạn '+esc(dmy(b.deadline)):''}</small></div>${complete&&b.result?`<details class="wj-day-result"><summary>Kết quả</summary><p>${esc(b.result)}</p></details>`:''}</article>`;
     const group=(label,list,key)=>`<details class="wj-day-group" data-tone="${key==='done'?'done':'todo'}" ${selected===key?'open id="wj-day-drilldown" tabindex="-1"':''}><summary><b>${label}</b><strong>${list.length}</strong></summary><div>${list.length?dailyProjectGroups(list).map(g=>projectGroup(g,key)).join(''):empty('Không có công việc.')}</div></details>`;
     const projectGroup=(g,key)=>`<details class="wj-day-group" data-tone="${key==='done'?'done':'todo'}" style="margin:10px 12px" ${key==='done'?'open':''}><summary><b>${esc(g.label)}</b><strong>${g.items.length}</strong></summary><div>${g.items.map(b=>row(b,key==='done')).join('')}</div></details>`;
     return `<section class="wj-day-board wj-simple-board"><div class="wj-section-head"><div><h2>Tình trạng công việc · ${esc(dmy(date))}</h2><p class="muted sm">${esc(summary)}</p></div>${viewerMode?'':`<a class="btn no-print" href="#/backlog">Quản lý công việc</a>`}</div><div class="wj-day-metrics">${card('Hoàn thành',completed,'done')}${card('Chưa hoàn thành',open,'open')}</div><div class="wj-day-groups">${group('Hoàn thành',completed,'done')}${group('Chưa hoàn thành',open,'open')}</div></section>`;
@@ -673,30 +684,63 @@
     });
   }
 
+  function weeklyActivity(w,days){
+    const cutoff=w.weekStats?.cutoff||[w.end,today()].sort()[0];
+    const series=Array.from({length:7},(_,i)=>{
+      const date=addDays(w.start,i),d=date<=cutoff?days.find(x=>x.date===date):null;
+      const completed=date<=cutoff?dailyCompletion(dailyState(WJ.backlog,date,today()).done,reportCompletion(date).items,date):[];
+      return {date,d,completed};
+    });
+    return {cutoff,series,completed:series.flatMap(s=>s.completed)};
+  }
+  function weeklyProjectSummary(items){
+    return dailyProjectGroups(items).map(g=>g.short+' '+g.items.length).join(' · ');
+  }
+  function weeklyCompletedDetails(w,days){
+    const {completed}=weeklyActivity(w,days);
+    const rows=dailyProjectGroups(completed).map(g=>`<details class="wj-review-group ok"><summary><b>${esc(g.label)}</b><strong>${g.items.length}</strong></summary><ul>${g.items.map(b=>`<li><a href="#/daily/${esc(b.resolved)}">${esc(dmy(b.resolved))}</a> · ${esc(MD.plain(b.text))}<small class="muted"> · ${b.completionSource==='report'?'Báo cáo ngày':'Backlog'}</small></li>`).join('')}</ul></details>`).join('');
+    return `<section class="review wj-review"><h2>Hoàn thành theo dự án · ${completed.length} lượt ghi nhận</h2><p class="muted sm">Gộp nội dung trùng khớp trong cùng ngày; giữ nguyên các mục được ghi nhận ở những ngày khác nhau.</p>${rows||empty('Chưa có công việc hoàn thành được ghi nhận.')}</section>`;
+  }
+  function weeklyFullDays(w,days){
+    const {cutoff,series}=weeklyActivity(w,days);
+    const n=series.filter(x=>x.d&&x.date<=cutoff).length;
+    const rows=series.map(({date,d,completed})=>{
+      const label=esc(wd(date)+', '+dmy(date));
+      if(date>cutoff)return `<div class="wj-day-task"><b>${label}</b><small class="muted"> · Chưa đến ngày chốt</small></div>`;
+      if(!d)return `<div class="wj-day-task"><b>${label}</b><small class="muted"> · Chưa có báo cáo ngày đã lưu${completed.length?' · '+completed.length+' công việc Backlog đã hoàn thành':''}</small><p><a href="#/daily/${date}">Xem công việc ngày này</a></p></div>`;
+      // Prefix rendered heading IDs so multiple full reports can coexist in the same page.
+      const prefix='week-day-'+date+'-';
+      const html=MD.render(d.body,{dropFirstH1:true}).html
+        .replace(/\bid="([^"]+)"/g,(_m,id)=>'id="'+prefix+id+'"')
+        .replace(/href="#([^/"#]+)"/g,(_m,id)=>'href="#'+prefix+id+'"');
+      return `<details class="wj-review-group wj-week-day-detail"><summary><b>${label}</b><strong>${completed.length} hoàn thành</strong></summary><div class="md" style="padding:12px"><p class="muted sm">${esc(weeklyProjectSummary(completed)||'Chưa ghi nhận hoàn thành')}</p><p><a class="btn" href="#/daily/${date}">Mở báo cáo ngày gốc</a></p>${html}</div></details>`;
+    });
+    return `<section class="review wj-review"><h2>Chi tiết đầy đủ từng ngày · ${n}/7 ngày có báo cáo</h2><p class="muted sm">Mở từng ngày để xem toàn bộ nội dung đã lưu, không rút gọn danh sách, bảng số liệu hoặc phần kỹ thuật. Ngày thiếu dữ liệu không được coi là ngày nghỉ hoặc không có công việc.</p>${rows.join('')}</section>`;
+  }
   function weeklyReview(w) {
     const cutoff=w.weekStats?.cutoff||w.end, bl=WJ.backlog;
     const opened=bl.filter(b=>b.firstSeen>=w.start&&b.firstSeen<=cutoff);
     const solved=bl.filter(b=>b.resolved&&b.resolved>=w.start&&b.resolved<=cutoff);
     const carried=bl.filter(b=>b.firstSeen<=cutoff&&(b.status==='open'||!b.resolved||b.resolved>cutoff));
-    const group=(label,list,cls)=>`<details class="wj-review-group ${cls}" ${cls==='open'?'open':''}><summary><b>${label}</b><strong>${list.length}</strong></summary>${list.length?'<ul>'+list.map(b=>`<li><div><a href="#/backlog?task=${esc(encodeURIComponent(b.id))}">${esc(b.text)}</a> ${taskRef(b)}${taskLinks(b)}</div><small class="muted">${esc(b.project?pName(b.project):'Chưa gán dự án')} · ${esc(cls==='ok'?'Xong '+dm(b.resolved):'Từ '+dm(b.firstSeen))}${b.deadline?' · Hạn '+esc(dmy(b.deadline)):''}</small></li>`).join('')+'</ul>':'<p class="muted sm">Không có.</p>'}</details>`;
+    const row=(b,cls)=>`<li><div><a href="#/backlog?task=${esc(encodeURIComponent(b.id))}">${esc(b.text)}</a> ${taskRef(b)}${taskLinks(b)}</div><small class="muted">${esc(dailyProjectDisplay(dailyTaskProject(b)))} · ${esc(cls==='ok'?'Xong '+dm(b.resolved):'Từ '+dm(b.firstSeen))}${b.deadline?' · Hạn '+esc(dm(b.deadline)):''}</small></li>`;
+    const group=(label,list,cls)=>`<details class="wj-review-group ${cls}" ${cls==='open'?'open':''}><summary><b>${label}</b><strong>${list.length}</strong></summary>${list.length?dailyProjectGroups(list).map(g=>`<details class="wj-review-group ${cls}" style="margin:8px 12px"><summary><b>${esc(g.label)}</b><strong>${g.items.length}</strong></summary><ul>${g.items.map(b=>row(b,cls)).join('')}</ul></details>`).join(''):'<p class="muted sm">Không có.</p>'}</details>`;
     return `<section class="review wj-review"><div class="wj-section-head"><h2>Rà soát tồn đọng</h2>${viewerMode?'':`<a class="btn no-print" href="#/backlog">Quản lý công việc</a>`}</div><p class="muted sm">Tính đến ${dmy(cutoff)}. Một mục có thể vừa phát sinh vừa còn mở; không cộng ba nhóm với nhau.</p>${group('Phát sinh trong tuần',opened,'new')}${group('Đã giải quyết trong tuần',solved,'ok')}${group('Còn tồn đọng đến ngày chốt',carried,'open')}</section>`;
   }
   function weeklyOverview(w, days) {
-    const cutoff=w.weekStats?.cutoff||w.end, included=days.filter(d=>d.date<=cutoff);
-    const series=Array.from({length:7},(_,i)=>{const date=addDays(w.start,i);return {date,d:included.find(x=>x.date===date)};});
-    const max=Math.max(1,...included.map(d=>Math.max(d.counts.done,d.counts.doing)));
-    const kpi=(label,value,sub,cls)=>`<div class="wj-week-kpi ${cls}"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
+    const {cutoff,series,completed}=weeklyActivity(w,days),included=days.filter(d=>d.date<=cutoff);
+    const max=Math.max(1,...series.map(({d,completed})=>Math.max(completed.length,d?.counts?.doing||0)));
+    const kpi=(label,value,sub,cls)=>`<div class="wj-week-kpi ${cls}"><span>${label}</span><strong>${value}</strong><small>${esc(sub)}</small></div>`;
     return `<section class="wj-week-overview"><div class="wj-section-head"><h2>Tổng quan tuần</h2><span class="muted sm">Tự tổng hợp · đến ${dmy(cutoff)}</span></div>
-      <div class="wj-week-kpis">${kpi('Hoàn thành',w.counts.done,'Lượt ghi trong báo cáo ngày','done')}${kpi('Đang xử lý',w.counts.doing,'Lượt ghi trong báo cáo ngày','doing')}${kpi('Tồn đọng mở',w.counts.issues,'Công việc tồn đọng tại ngày chốt','issues')}${kpi('Ngày có báo cáo',included.length+' / 7','Độ phủ dữ liệu','coverage')}</div>
-      <div class="wj-week-graph"><div class="wj-section-head"><h3>Hoạt động theo ngày</h3><span class="wj-legend"><i></i> Hoàn thành <i></i> Đang xử lý</span></div><div class="wj-week-chart">${series.map(({date,d})=>`<div class="wj-week-col"><span>${d?d.counts.done+' / '+d.counts.doing:'—'}</span><div class="wj-dual-bars"><div><i style="height:${d?100*d.counts.done/max:0}%"></i></div><div><i style="height:${d?100*d.counts.doing/max:0}%"></i></div></div>${d?`<a href="#/daily/${esc(d.id)}">${dm(date)}</a>`:`<span>${dm(date)}</span>`}<small>${WD_SHORT[parse(date).getDay()]}</small></div>`).join('')}</div><p class="muted sm">— = chưa có báo cáo. Công việc lặp lại nhiều ngày được tính theo lượt, không phải số công việc duy nhất.</p></div></section>`;
+      <div class="wj-week-kpis">${kpi('Hoàn thành',completed.length,weeklyProjectSummary(completed)||'Lượt ghi nhận báo cáo và Backlog','done')}${kpi('Đang xử lý',w.counts.doing,'Lượt ghi trong báo cáo ngày','doing')}${kpi('Tồn đọng mở',w.counts.issues,'Công việc tồn đọng tại ngày chốt','issues')}${kpi('Ngày có báo cáo',included.length+' / 7','Độ phủ dữ liệu','coverage')}</div>
+      <div class="wj-week-graph"><div class="wj-section-head"><h3>Hoạt động theo ngày</h3><span class="wj-legend"><i></i> Hoàn thành <i></i> Đang xử lý</span></div><div class="wj-week-chart">${series.map(({date,d,completed})=>`<div class="wj-week-col"><span>${(d||completed.length)?completed.length+' / '+(d?.counts?.doing||0):'—'}</span><div class="wj-dual-bars"><div><i style="height:${100*completed.length/max}%"></i></div><div><i style="height:${d?100*d.counts.doing/max:0}%"></i></div></div>${(d||completed.length)?`<a href="#/daily/${esc(date)}">${dm(date)}</a>`:`<span>${dm(date)}</span>`}<small>${WD_SHORT[parse(date).getDay()]}</small></div>`).join('')}</div><p class="muted sm">— = chưa có báo cáo hoặc hoàn thành Backlog. Hoàn thành gộp theo từng ngày; đang xử lý lấy từ báo cáo ngày. Công việc xuất hiện nhiều ngày được tính theo lượt.</p></div></section>`;
   }
   function weeklyDoc(id, q) {
     setActive('weekly');
     const i=weekly.findIndex(d=>d.id===id);
     if(i<0)return notFound('Không có báo cáo tuần '+id);
     const w=weekly[i], days=daily.filter(d=>d.date>=w.start&&d.date<=w.end).slice().reverse();
-    const daysHtml=`<section class="review"><h2>Báo cáo ngày trong tuần · ${days.length}/7</h2>${days.length?days.map(d=>reportRow(d)).join(''):empty('Chưa có báo cáo ngày.')}</section>`;
-    docPage({item:w,q,crumbs:[['#/weekly','Báo cáo tuần'],['',w.id]],meta:`<span>${dmy(w.start)} – ${dmy(w.end)}</span>${w.auto?pill('s-auto','Tự tổng hợp'):pill('s-auto','Nhận xét biên tập')}${privBadge(w)}${chips(w.projects)}${tagChips(w.tags)}`,overview:weeklyOverview(w,days),bodyLabel:w.auto?'Chi tiết tổng hợp':'Nhận xét và kế hoạch tuần',editLink:'#/editor?kind=weekly&date='+w.start,extra:weeklyReview(w)+daysHtml,nav:prevNext(weekly,i,x=>'#/weekly/'+x.id,x=>x.id)});
+    const daysHtml=weeklyFullDays(w,days);
+    docPage({item:w,q,crumbs:[['#/weekly','Báo cáo tuần'],['',w.id]],meta:`<span>${dmy(w.start)} – ${dmy(w.end)}</span>${w.auto?pill('s-auto','Tự tổng hợp'):pill('s-auto','Nhận xét biên tập')}${privBadge(w)}${chips(w.projects)}${tagChips(w.tags)}`,overview:weeklyOverview(w,days),bodyLabel:w.auto?'Chi tiết tổng hợp':'Nhận xét và kế hoạch tuần',editLink:'#/editor?kind=weekly&date='+w.start,extra:weeklyCompletedDetails(w,days)+weeklyReview(w)+daysHtml,nav:prevNext(weekly,i,x=>'#/weekly/'+x.id,x=>x.id)});
   }
 
   // ---------- Dự án ----------

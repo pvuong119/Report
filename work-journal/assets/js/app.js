@@ -545,14 +545,14 @@
     return {done,open,late:groups.late,due:groups.due,upcoming:groups.upcoming,unset:groups.unset,carry,new:newOpen,
       todo:open.filter(b=>b.reportPhase==='todo'),doing:open.filter(b=>b.reportPhase==='doing'),blocked:open.filter(b=>b.reportPhase==='blocked'),historical:open.filter(b=>b.reportPhase==='historical')};
   }
-  // Report entries and tracked tasks are distinct evidence; never add the counts.
+  // Show daily report entries alongside closed Backlog tasks; merge matching text across sources.
   function reportCompletion(date){
     const report=daily.find(r=>r.date===date);
     if(!report)return {report:null,count:null,items:[]};
-    const items=[];let inSection=false,fence=false;
+    const items=[];let inSection=false,fence=false,current=-1;
     const normalize=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
     for(const line of String(report.body||'').split(/\r?\n/)){
-      if(/^\s*\x60\x60\x60/.test(line)){fence=!fence;continue;}
+      if(/^\s*\x60\x60\x60/.test(line)){fence=!fence;current=-1;continue;}
       if(fence)continue;
       const heading=line.match(/^##\s+(.+?)\s*$/);
       if(heading){
@@ -563,11 +563,34 @@
       }
       if(!inSection)continue;
       const bullet=line.match(/^(?:[-*+]|\d+[.)])\s+(.*)$/);
-      if(bullet)items.push(bullet[1].trim().replace(/^\[[ xX]\]\s*/,''));
-      else if(/^\s{2,}\S/.test(line)&&items.length&&!/^\s*([-*+]|\d+[.)])\s/.test(line))items[items.length-1]+=' '+line.trim();
+      if(bullet){
+        const raw=bullet[1].trim();
+        current=-1;
+        if(/^\[\s\]\s*/.test(raw)||/^\[CHƯA KIỂM CHỨNG\]/i.test(raw))continue;
+        items.push(raw.replace(/^\[[xX]\]\s*/,''));
+        current=items.length-1;
+      }else if(/^\s{2,}\S/.test(line)&&current>=0&&!/^\s*([-*+]|\d+[.)])\s/.test(line))items[current]+=' '+line.trim();
+      else if(line.trim())current=-1;
     }
     const valid=items.filter(t=>t&&!/^(chưa có|không có|không|none|n\/a|—|-|\.\.\.)\.?$/i.test(t));
     return {report,count:report.counts?.done??valid.length,items:valid};
+  }
+  // Keep distinct Backlog IDs; suppress matching report-only entries without mutating stored tasks.
+  function completionKey(text){
+    return MD.plain(String(text||'')).normalize('NFC').toLowerCase()
+      .replace(/(^|:\s*)\[(?:nguồn|trí nhớ|người dùng)(?:[^\]]*)\]\s*/giu,'$1')
+      .replace(/\s+/g,' ').replace(/[.!?;]+$/,'').trim();
+  }
+  function dailyCompletion(tracked,reportItems,date){
+    const result=tracked.map(b=>({...b,completionSource:'backlog'}));
+    const seen=new Set(result.map(b=>completionKey(b.text)).filter(Boolean));
+    for(const text of reportItems){
+      const key=completionKey(text);
+      if(!key||seen.has(key))continue;
+      seen.add(key);
+      result.push({text,resolved:date,completionSource:'report'});
+    }
+    return result;
   }
   function dailyCarryPanel(date,reportId='') {
     const state=dailyState(WJ.backlog,date,today()), {open,done}=state;
@@ -577,10 +600,13 @@
     // Keep old report links usable, but show only two status groups.
     const selected=requested==='reportDone'||requested==='done'?'done':requested?'open':'';
     const info=reportCompletion(date);
+    const completed=dailyCompletion(done,info.items,date);
+    const reportOnly=completed.filter(b=>b.completionSource==='report').length;
+    const summary='Hoàn thành trong ngày: '+done.length+' từ Backlog, '+reportOnly+' mục bổ sung từ báo cáo ngày (gộp nội dung trùng khớp). Chưa hoàn thành đến ngày này: từ Backlog.';
     const card=(label,n,key)=>`<a class="wj-day-metric wj-day-metric-link" data-tone="${key==='done'?'done':'todo'}" href="${esc(baseRoute+'?metric='+key)}" ${selected===key?'aria-current="true"':''}><small>${label}</small><strong>${n}</strong><small class="wj-day-link-hint">Xem công việc</small></a>`;
-    const row=(b,complete)=>`<article class="wj-day-task" data-tone="${complete?'done':'todo'}"><div class="wj-day-task-main"><a class="wj-day-task-title" href="#/backlog?task=${encodeURIComponent(b.id)}">${esc(MD.plain(b.text))}</a><small>${esc(b.project?pName(b.project):'Chưa gán dự án')}${complete&&b.resolved?' · Hoàn thành '+esc(dmy(b.resolved)):!complete&&b.deadline?' · Hạn '+esc(dmy(b.deadline)):''}</small></div>${complete&&b.result?`<details class="wj-day-result"><summary>Kết quả</summary><p>${esc(b.result)}</p></details>`:''}</article>`;
-    const group=(label,list,key)=>`<details class="wj-day-group" data-tone="${key==='done'?'done':'todo'}" ${selected===key?'open id="wj-day-drilldown" tabindex="-1"':''}><summary><b>${label}</b><strong>${list.length}</strong></summary><div>${list.length?list.map(b=>row(b,key==='done')).join(''):empty('Không có công việc.')}${key==='done'&&info.report?`<details class="wj-day-result"><summary>Nội dung đã ghi trong báo cáo (${info.count??'—'} mục)</summary><p class="muted sm">Đây là số mục trong báo cáo ngày, không cộng vào số công việc đã hoàn thành.</p>${info.items.length?'<ul>'+info.items.map(t=>'<li>'+esc(MD.plain(t))+'</li>').join('')+'</ul>':empty('Không có nội dung để hiển thị.')}</details>`:''}</div></details>`;
-    return `<section class="wj-day-board wj-simple-board"><div class="wj-section-head"><div><h2>Tình trạng công việc · ${esc(dmy(date))}</h2><p class="muted sm">Hoàn thành trong ngày · Chưa hoàn thành đến ngày này</p></div>${viewerMode?'':`<a class="btn no-print" href="#/backlog">Quản lý công việc</a>`}</div><div class="wj-day-metrics">${card('Hoàn thành',done.length,'done')}${card('Chưa hoàn thành',open.length,'open')}</div><div class="wj-day-groups">${group('Hoàn thành',done,'done')}${group('Chưa hoàn thành',open,'open')}</div></section>`;
+    const row=(b,complete)=>b.completionSource==='report' ? `<article class="wj-day-task" data-tone="done"><div class="wj-day-task-main"><span class="wj-day-task-title">${esc(MD.plain(b.text))}</span><small>Báo cáo ngày · Hoàn thành ${esc(dmy(b.resolved))}</small></div></article>` : `<article class="wj-day-task" data-tone="${complete?'done':'todo'}"><div class="wj-day-task-main"><a class="wj-day-task-title" href="#/backlog?task=${encodeURIComponent(b.id)}">${esc(MD.plain(b.text))}</a><small>${esc(b.project?pName(b.project):'Chưa gán dự án')}${complete&&b.resolved?' · Hoàn thành '+esc(dmy(b.resolved)):!complete&&b.deadline?' · Hạn '+esc(dmy(b.deadline)):''}</small></div>${complete&&b.result?`<details class="wj-day-result"><summary>Kết quả</summary><p>${esc(b.result)}</p></details>`:''}</article>`;
+    const group=(label,list,key)=>`<details class="wj-day-group" data-tone="${key==='done'?'done':'todo'}" ${selected===key?'open id="wj-day-drilldown" tabindex="-1"':''}><summary><b>${label}</b><strong>${list.length}</strong></summary><div>${list.length?list.map(b=>row(b,key==='done')).join(''):empty('Không có công việc.')}</div></details>`;
+    return `<section class="wj-day-board wj-simple-board"><div class="wj-section-head"><div><h2>Tình trạng công việc · ${esc(dmy(date))}</h2><p class="muted sm">${esc(summary)}</p></div>${viewerMode?'':`<a class="btn no-print" href="#/backlog">Quản lý công việc</a>`}</div><div class="wj-day-metrics">${card('Hoàn thành',completed.length,'done')}${card('Chưa hoàn thành',open.length,'open')}</div><div class="wj-day-groups">${group('Hoàn thành',completed,'done')}${group('Chưa hoàn thành',open,'open')}</div></section>`;
   }
 
   function dailyDoc(id, q) {

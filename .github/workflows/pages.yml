@@ -30,6 +30,8 @@ jobs:
         run: |
           mkdir -p dist/work-journal/assets dist/work-journal/data
           cp work-journal/index.html dist/work-journal/
+          mkdir -p dist/work-journal/reports/research
+          cp work-journal/reports/research/tgd-showroom-trade-design-2026-12-23.html dist/work-journal/reports/research/
           cp -r work-journal/assets/css work-journal/assets/js dist/work-journal/assets/
           cp work-journal/data/index.js dist/work-journal/data/
           if [ -f work-journal/data/online.enc.json ]; then cp work-journal/data/online.enc.json dist/work-journal/data/; fi

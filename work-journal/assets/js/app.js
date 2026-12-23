@@ -1563,7 +1563,16 @@
     route();
   }
 
-  window.WJOpenSnapshot = function(catalog) { if(localEdit) return; WJ=window.WJ=catalog; if(!started){start();return;} prepare(); buildSidebar(); route(); };
+  window.WJOpenSnapshot = function(catalog) {
+    if(localEdit) return;
+    // Preserve the explicitly published research entry when the encrypted snapshot predates it.
+    const researchId = 'frontend/tgd-showroom-trade-design-2026-12-23';
+    const published = WJ && WJ.publicMode === true && (WJ.knowledge || []).find(k => k.id === researchId && k.private === false);
+    if (published && !(catalog.knowledge || []).some(k => k.id === researchId)) {
+      catalog = {...catalog, knowledge: [...(catalog.knowledge || []), published]};
+    }
+    WJ=window.WJ=catalog; if(!started){start();return;} prepare(); buildSidebar(); route();
+  };
 
   // ---------- Khởi động ----------
   if (WJ) start();

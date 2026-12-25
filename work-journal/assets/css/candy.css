@@ -294,3 +294,7 @@ html[data-skin=candy] body .world-portal:hover{transform:translateY(-2px);box-sh
   .bn-heart { display: none; }
   :is(.px1, .px2, .px3, .bn-head, .bn-pupil, .bn-ear) { transform: none; }
 }
+
+/* Nút "Mở bảng nhiệm vụ": luôn nằm trong khung cảnh, kể cả khi CSS nền tải chậm hoặc bị cache cũ */
+html[data-skin=candy] body #view .quest-page-scene { position: relative; }
+html[data-skin=candy] body #view .quest-page-scene .world-portal { position: absolute; z-index: 4; right: 12px; bottom: 12px; display: inline-flex; align-items: center; padding: 8px 13px; border-radius: 99px; font-size: 11px; font-weight: 800; line-height: 1.2; white-space: nowrap; text-decoration: none; }

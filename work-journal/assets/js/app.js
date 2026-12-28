@@ -987,7 +987,7 @@
     return {future,deadlines,due,done,work,late:future?[]:state.groups.late,unset:future?[]:state.groups.unset,upcoming:future?[]:state.groups.upcoming,planned:future?unique.filter(b=>b.status==='open'&&b.firstSeen===date&&b.deadline!==date):[]};
   }
   // Attendance is separate from task deadlines and report counts.
-  const ATTENDANCE_LABELS={work:'Đi làm',off:'Nghỉ cả ngày','am-off':'Nghỉ sáng · làm chiều','pm-off':'Làm sáng · nghỉ chiều',unknown:'Không có dữ liệu'};
+  const ATTENDANCE_LABELS={work:'Đi làm',off:'Nghỉ cả ngày','am-off':'Nghỉ sáng · làm chiều','pm-off':'Làm sáng · nghỉ chiều',unknown:'Không có dữ liệu',rest:'Chủ nhật · nghỉ'};
   // Personal calendar policy: past/current days from Dec 2026 default to work.
   // Public catalogs do not expose or infer private attendance.
   const ATTENDANCE_START='2026-12-01';
@@ -995,7 +995,8 @@
     if(WJ.publicMode===true)return 'unknown';
     const value=WJ.attendance?.[date];
     if(['work','off','am-off','pm-off'].includes(value))return value;
-    return date>=ATTENDANCE_START&&date<=now?'work':'unknown';
+    if(date>=ATTENDANCE_START&&date<=now)return parse(date).getDay()===0?'rest':'work';
+    return 'unknown';
   }
   function attendanceLabel(status,date,now){
     if(date>now)return status==='unknown'?'Chưa đến ngày':'Dự kiến · '+ATTENDANCE_LABELS[status];
@@ -1012,7 +1013,7 @@
     const move=n=>{if(mode==='week')return addDays(chosen,n*7);const d=parse(first);d.setMonth(d.getMonth()+n);return ymd(d);};
     const attendance=attendanceStatus(chosen,now,data,report);
     const monthDays=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
-    const stats={work:0,off:0,'am-off':0,'pm-off':0,unknown:0};
+    const stats={work:0,off:0,'am-off':0,'pm-off':0,unknown:0,rest:0};
     for(let i=0;i<monthDays;i++){
       const date=addDays(first,i);if(date>now)continue;
       stats[attendanceStatus(date,now)]++;
@@ -1020,7 +1021,7 @@
     const half=stats['am-off']+stats['pm-off'];
     const workUnits=stats.work+half/2,offUnits=stats.off+half/2;
     const fmt=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1});
-    const summary=`<section class="card flow-attendance-summary"><div class="wj-section-head"><div><h2>Ngày làm &amp; ngày nghỉ · ${month.slice(5)}/${month.slice(0,4)}</h2><p class="muted sm">Từ 01/12/2026, ngày đã đến mặc định đi làm; chỉ cần ghi ngày nghỉ. Nửa ngày = 0,5 ngày.</p></div></div><div class="flow-attendance-stats"><div data-attendance="work"><small>Tổng ngày công</small><strong>${fmt(workUnits)}</strong><span>${stats.work} ngày đủ + ${half} nửa ngày</span></div><div data-attendance="off"><small>Tổng ngày nghỉ</small><strong>${fmt(offUnits)}</strong><span>${stats.off} ngày đủ + ${half} nửa ngày</span></div><div data-attendance="work"><small>Tổng số ngày</small><strong>${stats.work+stats.off+half}</strong><span>Tính cả ngày nghỉ và nửa ngày</span></div></div>${localEdit?'<div class="flow-attendance-controls"><button type="button" class="btn" id="attendance-export">Xuất JSON</button><label class="btn" for="attendance-import">Nhập JSON</label><input id="attendance-import" type="file" accept=".json,application/json" hidden><small class="muted">Lưu local, đồng bộ snapshot mã hóa; nhập chỉ cập nhật các ngày có trong file.</small></div>':''}</section>`;
+    const summary=`<section class="card flow-attendance-summary"><div class="wj-section-head"><div><h2>Ngày làm &amp; ngày nghỉ · ${month.slice(5)}/${month.slice(0,4)}</h2><p class="muted sm">Từ 01/12/2026, ngày đã đến mặc định đi làm (trừ Chủ nhật, không tính); chỉ cần ghi ngày nghỉ. Nửa ngày = 0,5 ngày.</p></div></div><div class="flow-attendance-stats"><div data-attendance="work"><small>Tổng ngày công</small><strong>${fmt(workUnits)}</strong><span>${stats.work} ngày đủ + ${half} nửa ngày</span></div><div data-attendance="off"><small>Tổng ngày nghỉ</small><strong>${fmt(offUnits)}</strong><span>${stats.off} ngày đủ + ${half} nửa ngày</span></div><div data-attendance="work"><small>Tổng số ngày</small><strong>${stats.work+stats.off+half}</strong><span>Tính cả ngày nghỉ và nửa ngày</span></div></div>${localEdit?'<div class="flow-attendance-controls"><button type="button" class="btn" id="attendance-export">Xuất JSON</button><label class="btn" for="attendance-import">Nhập JSON</label><input id="attendance-import" type="file" accept=".json,application/json" hidden><small class="muted">Lưu local, đồng bộ snapshot mã hóa; nhập chỉ cập nhật các ngày có trong file.</small></div>':''}</section>`;
     const attendancePanel=`<div class="flow-attendance-editor"><span class="flow-attendance-badge" data-attendance="${attendance}">${attendanceLabel(attendance,chosen,now)}</span>${localEdit?`<label class="fld">Ngày làm / ngày nghỉ<select id="attendance-select">${['unknown','work','off','am-off','pm-off'].map(k=>`<option value="${k}" ${attendance===k?'selected':''}>${k==='unknown'?'Theo mặc định':ATTENDANCE_LABELS[k]}</option>`).join('')}</select></label><button class="btn" id="attendance-save" type="button">Lưu trạng thái</button>`:'<small class="muted">Chỉnh sửa trên bản local.</small>'}</div>`;
     const labels={late:'Quá hạn chuyển tiếp',due:data.future?'Đã lên hạn':'Đến hạn, còn mở',done:'Hoàn thành trong ngày',work:'Có nhật ký làm việc',unset:'Chưa có deadline',upcoming:'Còn mở, hạn sau ngày này',deadlines:'Tất cả deadline gốc',planned:'Dự kiến phát sinh'};
     const keys=data.future?['due','planned']:['late','due','done','work','unset','upcoming'];
@@ -1033,7 +1034,7 @@
       const date=addDays(start,i),d=calendarDay(tasks,date,now),hasReport=daily.some(r=>r.date===date);
       const att=attendanceStatus(date,now,d,daily.find(r=>r.date===date));
       const outside=mode==='month'&&date.slice(0,7)!==month;
-      const shortLabel=att==='am-off'?'Nghỉ sáng':att==='pm-off'?'Nghỉ chiều':att==='off'?'Nghỉ':att==='work'?'Đi làm':date>now?'Tương lai':'Chưa rõ';
+      const shortLabel=att==='am-off'?'Nghỉ sáng':att==='pm-off'?'Nghỉ chiều':att==='off'?'Nghỉ':att==='work'?'Đi làm':att==='rest'?'CN':date>now?'Tương lai':'Chưa rõ';
       const attBadge=outside?'':`<span class="flow-attendance-badge" data-attendance="${att}" title="${esc(attendanceLabel(att,date,now))}">${shortLabel}</span>`;
       const badges=[d.due.length?`<span data-tone="due">${d.due.length} hạn mở</span>`:'',d.done.length?`<span data-tone="done">${d.done.length} xong</span>`:'',d.work.length?`<span data-tone="work">${d.work.length} task làm</span>`:'',hasReport?'<span data-tone="report">Báo cáo</span>':''].filter(Boolean).join('');
       return `<div class="flow-cal-day flow-cal-compact ${date===chosen?'selected':''} ${date===now?'today':''} ${outside?'outside':''}" data-cal-date="${date}" data-attendance="${att}"><a class="flow-cal-cell-link" href="${esc(href(date)+'&show=detail')}" ${date===chosen?'aria-current="date"':''} aria-label="${esc(dmy(date)+': '+d.due.length+' hạn còn mở, '+d.done.length+' hoàn thành, '+d.work.length+' có nhật ký'+(hasReport?', có báo cáo':'')+', '+attendanceLabel(att,date,now))}"><b>${Number(date.slice(-2))}</b>${attBadge}${outside?'':badges}</a></div>`;

@@ -13,6 +13,7 @@
 [data-attendance="off"]{--attendance-color:#a52d3b;--attendance-bg:#f8dfe1}
 [data-attendance="am-off"],[data-attendance="pm-off"]{--attendance-color:#8b5600;--attendance-bg:#ffedc1}
 [data-attendance="observed"]{--attendance-color:#285e87;--attendance-bg:#e0ecf7}
+[data-attendance="rest"]{--attendance-color:#8a8b93;--attendance-bg:#eeeef1}
 [data-attendance="unknown"]{--attendance-color:#62636a;--attendance-bg:#e9e9ed}
 .flow-attendance-badge{color:var(--attendance-color);background:var(--attendance-bg)}
 .flow-attendance-stats>div{border-top:3px solid var(--attendance-color)}

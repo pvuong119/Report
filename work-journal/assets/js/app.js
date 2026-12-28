@@ -994,6 +994,8 @@
   function attendanceStatus(date,now=today()){
     if(WJ.publicMode===true)return 'unknown';
     const value=WJ.attendance?.[date];
+    // Chủ nhật là ngày làm thêm, không tính công dù đã ghi 'Đi làm'.
+    if(date>=ATTENDANCE_START&&parse(date).getDay()===0&&(!value||value==='work'))return 'rest';
     if(['work','off','am-off','pm-off'].includes(value))return value;
     if(date>=ATTENDANCE_START&&date<=now)return parse(date).getDay()===0?'rest':'work';
     return 'unknown';

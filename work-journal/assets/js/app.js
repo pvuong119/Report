@@ -404,8 +404,58 @@
     for(const a of t.content.querySelectorAll('a[href^="#/backlog"]')){if(a.classList.contains('btn')){a.remove();continue;}const span=document.createElement('span');span.className=a.className;span.append(...a.childNodes);a.replaceWith(span);}
     return t.innerHTML;
   }
+  function dailyVisualContent(item,body){
+  const template=document.createElement('template');template.innerHTML=body;
+  const groups=Array.from(template.content.querySelectorAll('.wj-day-content-section'));
+  const titleOf=g=>g.querySelector('.wj-day-section-label')?.textContent||'';
+  const explicit=groups.find(g=>/tóm tắt|tổng quan công việc|summary/i.test(titleOf(g)));
+  const completed=groups.find(g=>/công việc đã hoàn thành|đã hoàn thành/i.test(titleOf(g)));
+  const focus=explicit||completed;
+  const source=focus?.querySelector('.wj-day-content-inner');
+  const metrics=explicit?.querySelector('.vj-block .vj-grid');
+  const counts=item.counts||{};
+  const labels=[['done','Mục hoàn thành','done'],['doing','Mục đang xử lý','doing'],['issues','Mục tồn đọng trong báo cáo','issues']];
+  const cards=metrics?metrics.outerHTML:'<div class="vj-grid report-counts">'+labels.filter(([k])=>Number.isInteger(counts[k])&&counts[k]>=0).map(([k,label,tone])=>`<div class="vj-card" data-tone="${tone}"><strong>${esc(counts[k])}</strong><span>${esc(label)}</span></div>`).join('')+'</div>';
+  const limit=explicit?6:4;
+  const bullets=source?Array.from(source.querySelectorAll('li')).filter(li=>!li.closest('.vj-block')&&!li.parentElement?.closest('li')).slice(0,limit):[];
+  const brief=bullets.map(li=>{
+    const text=li.textContent.trim();
+    const first=li.querySelector('strong');
+    const title=first&&text.startsWith(first.textContent)?first.textContent.replace(/:$/,'').trim():'';
+    const desc=title?text.slice(first.textContent.length).trim().replace(/^:\s*/,''):text;
+    return `<article class="report-highlight">${title?`<h3>${esc(title)}</h3>`:''}${desc?`<p>${esc(desc)}</p>`:''}</article>`;
+  }).join('');
+  const summary=`<section class="report-summary"><h2>${explicit?'Tóm tắt cho quản lý':'Tổng quan báo cáo'}</h2>${cards}${brief?`<h3 class="report-subheading">${explicit?'Kết quả nổi bật':'Trích các mục hoàn thành đầu tiên'}</h3><div class="report-highlights">${brief}</div>`:''}</section>`;
+  for(const group of groups)group.open=false;
+  return {summary,details:template.innerHTML};
+}
   function dailyFallbackHtml(item,body,overview){
-    return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(item.title)}</title><style>body{font:15px/1.65 system-ui,sans-serif;color:#263246;background:#f0f3f8;margin:0}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:clamp(22px,4vw,30px);overflow-wrap:anywhere}h2{font-size:21px;overflow-wrap:anywhere}main,section,details{min-width:0;overflow-wrap:anywhere}details>summary{cursor:pointer;white-space:normal;overflow-wrap:anywhere}.wj-day-content-section>summary{font-weight:650;display:flex;gap:10px;justify-content:space-between}.wj-day-content-section>summary small{color:#59657a;flex:none}.wj-day-content-inner>h2:first-child,.wj-day-content-inner>h1:first-child{margin-top:14px}.wj-day-task-title{overflow-wrap:anywhere;word-break:normal}section,details{background:white;border:1px solid #dbe2ec;padding:16px;border-radius:12px;margin:12px 0}button{padding:9px 14px}a{color:#234b8c}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe2ec;padding:9px;text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere}.wj-day-metrics,.wj-day-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wj-day-metric{border:1px solid #dbe2ec;padding:12px;border-radius:8px}.wj-day-metric strong{display:block;font-size:36px;line-height:1.2;margin-top:8px}.wj-day-metric[data-tone=done]{border-color:#b8dfce;background:#eef8f2;color:#16684f}.wj-day-metric[data-tone=todo]{border-color:#dce4ef;background:#f4f7fa;color:#324359}.wj-day-metric small{font-size:14px}.wj-day-board .wj-day-group{margin:8px 0}.wj-day-board .wj-day-group summary{font-size:15px}.wj-day-task-main small{display:block;color:#59657a}.wj-day-board{padding:24px}header{margin-bottom:18px}header button{border:1px solid #dbe2ec;background:white;border-radius:8px;color:#263246}.wj-day-track{height:9px;background:#e5e9f1;border-radius:5px;overflow:hidden}.wj-day-track i{display:block;height:100%;background:#577ab5}.wj-day-track i[data-tone=late]{background:#c23b50}.wj-day-track i[data-tone=due]{background:#b47520}.wj-day-barrow{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;align-items:center;margin:8px 0}.wj-day-columns{display:flex;gap:8px}.wj-day-columns>div{flex:1;text-align:center}.wj-day-column{height:80px;display:flex;align-items:end;background:#edf1f7}.wj-day-column i{width:100%;background:#29916d}.wj-day-task{border-bottom:1px solid #dbe2ec;padding:10px 0}.wj-day-task dl{display:flex;flex-wrap:wrap;gap:12px}.wj-day-task dd{margin:0}.wj-day-task dt,.muted{color:#59657a;font-size:12px}.wj-day-badges span{display:inline-block;margin:2px 5px 2px 0;padding:2px 7px;background:#edf1f7;border-radius:5px;font-size:12px}.wj-day-task-title{display:block;font-weight:bold}.wj-day-group summary{cursor:pointer}.wj-day-group summary strong{float:right}.wj-day-group[data-tone=late] summary{color:#a82a40}.wj-day-group[data-tone=done] summary{color:#14754c}.wj-day-note{font-size:12px;color:#59657a}@media print{body{background:white}button,.no-print{display:none}details{break-inside:auto}}</style></head><body><main><header><h1>${esc(item.title)}</h1><button onclick="window.print()">In / lưu PDF</button></header>${overview}<section>${body}</section></main></body></html>`;
+    const visual=dailyVisualContent(item,body);
+    return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(item.title)}</title><style>body{font:15px/1.65 system-ui,sans-serif;color:#263246;background:#f0f3f8;margin:0}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:clamp(22px,4vw,30px);overflow-wrap:anywhere}h2{font-size:21px;overflow-wrap:anywhere}main,section,details{min-width:0;overflow-wrap:anywhere}details>summary{cursor:pointer;white-space:normal;overflow-wrap:anywhere}.wj-day-content-section>summary{font-weight:650;display:flex;gap:10px;justify-content:space-between}.wj-day-content-section>summary small{color:#59657a;flex:none}.wj-day-content-inner>h2:first-child,.wj-day-content-inner>h1:first-child{margin-top:14px}.wj-day-task-title{overflow-wrap:anywhere;word-break:normal}section,details{background:white;border:1px solid #dbe2ec;padding:16px;border-radius:12px;margin:12px 0}button{padding:9px 14px}a{color:#234b8c}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe2ec;padding:9px;text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere}.wj-day-metrics,.wj-day-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wj-day-metric{border:1px solid #dbe2ec;padding:12px;border-radius:8px}.wj-day-metric strong{display:block;font-size:36px;line-height:1.2;margin-top:8px}.wj-day-metric[data-tone=done]{border-color:#b8dfce;background:#eef8f2;color:#16684f}.wj-day-metric[data-tone=todo]{border-color:#dce4ef;background:#f4f7fa;color:#324359}.wj-day-metric small{font-size:14px}.wj-day-board .wj-day-group{margin:8px 0}.wj-day-board .wj-day-group summary{font-size:15px}.wj-day-task-main small{display:block;color:#59657a}.wj-day-board{padding:24px}header{margin-bottom:18px}header button{border:1px solid #dbe2ec;background:white;border-radius:8px;color:#263246}.wj-day-track{height:9px;background:#e5e9f1;border-radius:5px;overflow:hidden}.wj-day-track i{display:block;height:100%;background:#577ab5}.wj-day-track i[data-tone=late]{background:#c23b50}.wj-day-track i[data-tone=due]{background:#b47520}.wj-day-barrow{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;align-items:center;margin:8px 0}.wj-day-columns{display:flex;gap:8px}.wj-day-columns>div{flex:1;text-align:center}.wj-day-column{height:80px;display:flex;align-items:end;background:#edf1f7}.wj-day-column i{width:100%;background:#29916d}.wj-day-task{border-bottom:1px solid #dbe2ec;padding:10px 0}.wj-day-task dl{display:flex;flex-wrap:wrap;gap:12px}.wj-day-task dd{margin:0}.wj-day-task dt,.muted{color:#59657a;font-size:12px}.wj-day-badges span{display:inline-block;margin:2px 5px 2px 0;padding:2px 7px;background:#edf1f7;border-radius:5px;font-size:12px}.wj-day-task-title{display:block;font-weight:bold}.wj-day-group summary{cursor:pointer}.wj-day-group summary strong{float:right}.wj-day-group[data-tone=late] summary{color:#a82a40}.wj-day-group[data-tone=done] summary{color:#14754c}.wj-day-note{font-size:12px;color:#59657a}@media print{body{background:white}button,.no-print{display:none}details{break-inside:auto}}
+body{background:#f5f7f9;color:#203043;font:15px/1.65 system-ui,Segoe UI,sans-serif}
+main{max-width:1120px;padding:28px;margin:0 auto}
+.report-head{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #dce3e8;padding:0 0 20px;margin-bottom:22px}
+.report-head h1{font-size:clamp(26px,4vw,38px);line-height:1.2;letter-spacing:-.035em;margin:4px 0}
+.report-date{font-size:14px;color:#5c6877;font-weight:600;margin:0}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+.report-actions button,.report-detail button{font:inherit;cursor:pointer;padding:8px 14px;background:#fff;border:1px solid #ccd6da;border-radius:7px}
+.report-summary{padding:24px;margin:0 0 20px;border:1px solid #dce3e8;border-radius:10px}
+.report-summary h2,.report-detail h2{margin:0 0 16px;font-size:21px;line-height:1.35}
+.vj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.vj-card{background:#f3f7f6;border:1px solid #e1e9e7;padding:16px;border-radius:8px;min-width:0;display:flex;flex-direction:column}
+.vj-card strong{order:-1;font-size:clamp(27px,4vw,36px);font-weight:700;line-height:1.15;color:#116b55;overflow-wrap:anywhere}
+.vj-card span{font-size:14px;line-height:1.4;margin-top:7px;font-weight:550}.vj-card small{font-size:12px;color:#52636b;margin-top:3px}
+.vj-card[data-tone=doing] strong{color:#285b92}.vj-card[data-tone=issues] strong{color:#91590d}
+.report-subheading{font-size:17px;margin:26px 0 12px}
+.report-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.report-highlight{padding:14px 0;border-bottom:1px solid #e3e8ec;min-width:0;overflow-wrap:anywhere}.report-highlight h3{font-size:16px;margin:0 0 4px;color:#174c47}.report-highlight p{margin:0;color:#3c4c59}
+.report-detail{padding:24px;background:#fff;margin:20px 0;border:1px solid #dce3e8;border-radius:10px}
+.report-detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.report-detail-head h2{margin:0}
+.report-detail .wj-day-content-section{padding:14px 0;margin:0;border:0;border-bottom:1px solid #e3e8ec;border-radius:0}.report-detail .wj-day-content-section:last-child{border-bottom:0}.report-detail .wj-day-content-inner>h2{display:none}.report-detail h3{font-size:17px;margin:20px 0 8px}.report-detail li{padding:4px 0}.report-detail li::marker{color:#397d72}
+.report-detail .vj-block{padding:12px;border:0;margin:12px 0}.report-backlog{padding:16px 24px;border:1px solid #dce3e8;border-radius:10px}.report-backlog>summary{font-weight:650;font-size:16px}.report-backlog .wj-day-board{border:0;padding:10px 0}
+@media(max-width:640px){main{padding:14px}.report-head{align-items:flex-start;flex-direction:column}.report-highlights{grid-template-columns:1fr}.vj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-detail,.report-summary{padding:16px}.report-backlog{padding:14px}.report-detail-head{align-items:flex-start}.report-date{font-size:13px}}
+@media print{body{background:white}main{padding:0;max-width:none}.report-summary,.report-detail,.report-backlog{padding:12px 0;border:0}.report-highlight,.vj-card{break-inside:avoid}.report-highlight h3,h2,h3{break-after:avoid}.report-detail .wj-day-content-section{break-inside:auto}.report-actions,.no-print{display:none!important}}
+</style></head><body><main><header class="report-head"><div><p class="report-date">${esc(dmy(item.date))}</p><h1>${esc(item.title)}</h1></div><div class="report-actions no-print"><button id="print-report">In / lưu PDF</button></div></header>${visual.summary}<section class="report-detail"><div class="report-detail-head"><h2>Chi tiết công việc</h2><button class="no-print" id="toggle-report" aria-expanded="false">Mở tất cả chi tiết</button></div><div id="report-sections">${visual.details}</div></section>${overview?`<details class="report-backlog"><summary>Tiến độ và danh sách công việc từ Backlog</summary>${overview}</details>`:""}</main><script>(function(){const button=document.getElementById("toggle-report"),details=Array.from(document.querySelectorAll("#report-sections .wj-day-content-section"));let before=[];button.onclick=function(){const open=button.getAttribute("aria-expanded")!=="true";details.forEach(d=>d.open=open);button.setAttribute("aria-expanded",String(open));button.textContent=open?"Thu gọn chi tiết":"Mở tất cả chi tiết";};document.getElementById("print-report").onclick=()=>window.print();window.addEventListener("beforeprint",()=>{before=Array.from(document.querySelectorAll("details")).map(d=>[d,d.open]);before.forEach(([d])=>d.open=true);});window.addEventListener("afterprint",()=>{before.forEach(([d,open])=>d.open=open);before=[];});})();</script></body></html>`;
   }
   // Collapse long Markdown sections without deleting any nodes or changing their IDs.
   function compactDailyBody(html){
@@ -442,9 +492,11 @@
     const requested=params.get('visual');
     const defaultPath=safeVisual(o.item.visualPath)?o.item.visualPath:'';
     const visualPath=safeVisual(requested)?requested:o.item.type==='daily'?'':defaultPath;
+    const originalDailyPath=o.item.type==='daily'?defaultPath:'';
     const embedded=visualPath&&Object.hasOwn(docs,visualPath)&&typeof docs[visualPath]==='string'?docs[visualPath]:'';
     const localPath=localVisual&&visualPath?visualPath:'';
     const hasVisual=Boolean(embedded||localPath||o.item.type==='daily');
+    const originalDailyLink=originalDailyPath?reportRoute+'?mode=html&visual='+encodeURIComponent(originalDailyPath):'';
     // Never let private HTML links resolve to a public static file. A stale
     // or incomplete encrypted snapshot must show a useful recovery message.
     if(!localVisual&&params.get('mode')==='html'&&safeVisual(requested)&&!embedded){
@@ -453,13 +505,13 @@
       return;
     }
     if(hasVisual && params.get('mode')==='html'){
-      view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Quay lại báo cáo</a>${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'HTML tự tổng hợp từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Bản in báo cáo" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
+      view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo chi tiết</a>${o.item.type==='daily'&&visualPath?`<a class="btn" href="${esc(reportRoute)}?mode=html">Báo cáo trực quan</a>`:originalDailyLink?`<a class="btn" href="${esc(originalDailyLink)}">HTML thiết kế gốc</a>`:''}${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'Báo cáo trực quan từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo HTML" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
       bindDailyDatePicker();
       const frame=$('#wj-html-canvas');
       if(embedded)frame.srcdoc=secureReportHtml(embedded);
       else if(localPath)frame.src=localPath;
       else frame.srcdoc=secureReportHtml(dailyFallbackHtml(o.item,r.html,staticDailyOverview(o.beforeBody||'')));
-      document.title=o.item.title+' · Bản in báo cáo';
+      document.title=o.item.title+' · Báo cáo HTML';
       document.body.classList.add('wj-html-view');
       return;
     }
@@ -469,7 +521,7 @@
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
         <button type="button" class="btn ghost" id="vj-present" aria-pressed="false">Chế độ trình bày</button><button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button>${o.editLink?`<a class="btn" href="${esc(o.editLink)}">Sửa báo cáo tuần</a>`:""}</div></header>
-      ${hasVisual ? `<div class="vj-switch no-print"><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">Xem bản in</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}${expandAll}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview && !o.beforeBody ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
+      ${hasVisual ? `<div class="vj-switch no-print"><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">${o.item.type==='daily'?'Báo cáo trực quan (HTML)':'Xem bản in'}</a>${originalDailyLink?` <a class="btn" href="${esc(originalDailyLink)}">HTML thiết kế gốc</a>`:''}</div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}${expandAll}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview && !o.beforeBody ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     bindDailyDatePicker();
     $('.doc').__item = o.item;

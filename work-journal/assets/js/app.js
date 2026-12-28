@@ -490,13 +490,15 @@ main{max-width:1120px;padding:28px;margin:0 auto}
     const localVisual=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
     const docs=WJ.visualDocuments||{};
     const requested=params.get('visual');
-    const defaultPath=safeVisual(o.item.visualPath)?o.item.visualPath:'';
-    const visualPath=safeVisual(requested)?requested:o.item.type==='daily'?'':defaultPath;
-    const originalDailyPath=o.item.type==='daily'?defaultPath:'';
-    const embedded=visualPath&&Object.hasOwn(docs,visualPath)&&typeof docs[visualPath]==='string'?docs[visualPath]:'';
+    // Published daily design is bundled only for the explicitly public report.
+    // Private designs continue to resolve solely via local files or decrypted snapshots.
+    const shipped=o.item.type==='daily'&&window.WJDailyDesigns&&Object.hasOwn(window.WJDailyDesigns,o.item.id)?window.WJDailyDesigns[o.item.id]:null;
+    const defaultPath=shipped&&safeVisual(shipped.path)?shipped.path:safeVisual(o.item.visualPath)?o.item.visualPath:'';
+    const visualPath=safeVisual(requested)?requested:defaultPath;
+    const shippedHtml=shipped&&visualPath===shipped.path&&typeof shipped.html==='string'?shipped.html:'';
+    const embedded=shippedHtml||(visualPath&&Object.hasOwn(docs,visualPath)&&typeof docs[visualPath]==='string'?docs[visualPath]:'');
     const localPath=localVisual&&visualPath?visualPath:'';
     const hasVisual=Boolean(embedded||localPath||o.item.type==='daily');
-    const originalDailyLink=originalDailyPath?reportRoute+'?mode=html&visual='+encodeURIComponent(originalDailyPath):'';
     // Never let private HTML links resolve to a public static file. A stale
     // or incomplete encrypted snapshot must show a useful recovery message.
     if(!localVisual&&params.get('mode')==='html'&&safeVisual(requested)&&!embedded){
@@ -505,7 +507,7 @@ main{max-width:1120px;padding:28px;margin:0 auto}
       return;
     }
     if(hasVisual && params.get('mode')==='html'){
-      view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo chi tiết</a>${o.item.type==='daily'&&visualPath?`<a class="btn" href="${esc(reportRoute)}?mode=html">Báo cáo trực quan</a>`:originalDailyLink?`<a class="btn" href="${esc(originalDailyLink)}">HTML thiết kế gốc</a>`:''}${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'Báo cáo trực quan từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo HTML" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
+      view(`<section class="wj-html-workspace">${o.item.type==='daily'?dailyDatePicker(o.item.id,true):''}<div class="wj-html-toolbar no-print"><a class="btn" href="${esc(reportRoute)}">← Báo cáo chi tiết</a>${localPath? `<a class="btn" href="${esc(localPath)}" target="_blank" rel="noopener noreferrer">Mở toàn trang ↗</a>`:''}<span class="muted sm">${shippedHtml?'Bản thiết kế đầy đủ':embedded?'HTML đã giải mã trong tab':localPath?'HTML trên máy':'Báo cáo trực quan từ nhật ký'}</span></div><iframe id="wj-html-canvas" title="Báo cáo HTML" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section>`);
       bindDailyDatePicker();
       const frame=$('#wj-html-canvas');
       if(embedded)frame.srcdoc=secureReportHtml(embedded);
@@ -521,7 +523,7 @@ main{max-width:1120px;padding:28px;margin:0 auto}
       <header class="doc-h"><h1>${esc(o.item.title)}</h1><div class="meta">${o.meta}</div>
         <div class="acts no-print"><button type="button" class="btn" data-act="print">${icon('print')}In / Xuất PDF</button>
         <button type="button" class="btn ghost" id="vj-present" aria-pressed="false">Chế độ trình bày</button><button type="button" class="btn ghost" data-act="copy-md">${icon('copy')}Sao chép Markdown</button>${o.editLink?`<a class="btn" href="${esc(o.editLink)}">Sửa báo cáo tuần</a>`:""}</div></header>
-      ${hasVisual ? `<div class="vj-switch no-print"><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">${o.item.type==='daily'?'Báo cáo trực quan (HTML)':'Xem bản in'}</a>${originalDailyLink?` <a class="btn" href="${esc(originalDailyLink)}">HTML thiết kế gốc</a>`:''}</div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}${expandAll}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview && !o.beforeBody ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
+      ${hasVisual ? `<div class="vj-switch no-print"><a class="btn" id="vj-html-mode" href="${esc(reportRoute)}?mode=html">${o.item.type==='daily'?'Xem báo cáo HTML':'Xem bản in'}</a></div>` : ""}<div id="vj-text-panel">${toc.mobile}${o.beforeBody || ""}${expandAll}<div class="md">${o.overview || ""}${o.bodyLabel?`<h2 class="wj-editorial-label">${esc(o.bodyLabel)}</h2>`:""}${o.item.counts && !o.overview && !o.beforeBody ? window.WJVisual.render("kpi", JSON.stringify({title:"Tổng quan công việc",items:[{label:"Hoàn thành",value:o.item.counts.done},{label:"Đang xử lý",value:o.item.counts.doing},{label:"Tồn đọng",value:o.item.counts.issues}]})) : ""}${r.html}</div>${o.extra || ''}${o.nav || ''}</div></article>${toc.side}</div>`);
     document.title = o.item.title + ' · ' + ((WJ.config && WJ.config.title) || 'Work Journal');
     bindDailyDatePicker();
     $('.doc').__item = o.item;

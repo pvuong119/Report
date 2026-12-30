@@ -217,7 +217,7 @@
   // Chế độ chỉ xem: bản đăng lên GitHub Pages chỉ cho đọc báo cáo; bản trên máy (localhost/file) giữ đủ chức năng sửa.
   const viewerMode=!(location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname));
   if(viewerMode)document.documentElement.dataset.viewer='1';
-  const VIEWER_ROUTES=new Set(['daily','weekly','calendar','today','projects','kb','changelog','search']);
+  const VIEWER_ROUTES=new Set(['daily','weekly','calendar','today','projects','kb','kb-tgd','changelog','search']);
   function viewerClean(root){
     root.querySelectorAll('.neo-priorities,.wj-carry-summary,.neo-quick,.flow-edit-notice,.wj-carry').forEach(x=>x.remove());
     root.querySelectorAll('section.neo-dash-panel').forEach(x=>{if(x.querySelector('header a[href^="#/backlog"]'))x.remove();});
@@ -250,7 +250,7 @@
     const navLink=([h,ic,label])=>`<a href="#/${h}" data-nav="${h}">${icon(ic)}<span>${label}</span>${n[h]!==undefined?`<em class="${['backlog','alerts'].includes(h)&&n[h]?'warn':''}">${n[h]}</em>`:''}</a>`;
     $('#sb').innerHTML = `
       <a class="brand" href="#/" aria-label="Work Journal — trang tổng quan"><span class="logo wj-brand-logo" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g fill="#f5b8ce"><ellipse cx="16" cy="16" rx="5" ry="13" transform="rotate(45 16 16)"/><ellipse cx="16" cy="16" rx="5" ry="13" transform="rotate(-45 16 16)"/></g><circle cx="16" cy="16" r="3.1" fill="#3c2535"/></svg></span><span><b>flow<span style="color:var(--ac)">.</span></b><small>Personal workspace</small></span></a>
-      <nav class="flow-nav-group" aria-label="Theo dõi và báo cáo"><div class="sb-sec">${NAV_GROUPS[0][0]}</div>${NAV_GROUPS[0][1].map(navLink).join('')}</nav>
+      <nav class="flow-nav-group" aria-label="Theo dõi và báo cáo"><div class="sb-sec">${NAV_GROUPS[0][0]}</div>${NAV_GROUPS[0][1].map(navLink).join('')}<a href="#/kb/seo-ads/tgd-cau-truc-site-flow" data-nav="kb-tgd">${icon('projects')}<span>Cấu trúc site TGD</span></a></nav>
       <details class="flow-nav-fold"><summary>Dự án nhanh · ${WJ.projects.length}</summary><nav class="pnav" aria-label="Dự án nhanh">${WJ.projects.map(p=>`<a href="#/projects/${esc(p.id)}" data-pn="${esc(p.id)}"><i class="dot ${esc(p.status)}"></i><span>${esc(p.title)}</span></a>`).join('')}</nav></details>
       <details class="flow-nav-fold"><summary>${NAV_GROUPS[1][0]}</summary><nav aria-label="Tài nguyên tham khảo">${NAV_GROUPS[1][1].map(navLink).join('')}</nav></details>
       <nav class="flow-nav-group flow-nav-work" aria-label="Thực hiện và cập nhật"><div class="sb-sec">${NAV_GROUPS[2][0]}</div>${NAV_GROUPS[2][1].map(navLink).join('')}${localEdit?'<div class="wj-quick-add"><a class="btn" href="#/backlog?new=1">+ Thêm việc nhanh</a></div>':''}</nav>
@@ -1507,7 +1507,7 @@ main{max-width:1120px;padding:28px;margin:0 auto}
     mountFilters($('#fb'),'kb',['q','tag'],draw);draw();
   }
   function kbDoc(cat, slug, q) {
-    setActive('kb');
+    setActive(cat+'/'+slug==='seo-ads/tgd-cau-truc-site-flow'?'kb-tgd':'kb');
     const id = cat + '/' + slug;
     const list = WJ.knowledge.filter(k => k.category === cat);
     const i = list.findIndex(k => k.id === id);

@@ -2,6 +2,9 @@
 
 Mỗi mục: `- [loại @dự-án] nội dung`. Loại: `added` (thêm), `fixed` (sửa lỗi), `improved` (nâng cấp). Phần `@dự-án` không bắt buộc.
 
+## 2026-12-30
+- [improved @texas-glass-door] Thống nhất đích nút Get a Free Quote về /pages/request-a-quote, sửa nút footer chết và nút thẻ sản phẩm; thêm báo cáo slide cấu trúc site.
+
 ## 2026-12-18
 - [added] Flow: giao diện "Kẹo bông" sáng, dễ thương, hiệu ứng động mượt; là giao diện mặc định, vẫn đổi được ở nút Chủ đề.
 

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texas Glass Door – Cấu trúc site &amp; flow khách hàng</title>
+<style>
+:root{--navy:#081a35;--navy2:#0e2a52;--blue:#2f7be0;--red:#e02b3a;--ink:#12202f;--mute:#64748b;--paper:#f4f6fa;--line:#dbe2ec;--ok:#16a36a;--warn:#e0a21a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--navy);overflow-x:hidden}
+.s{min-height:100vh;min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,6vw,90px) clamp(22px,7vw,120px);position:relative;overflow:hidden}
+.dark{background:radial-gradient(1200px 700px at 85% -10%,#173d77 0%,transparent 60%),var(--navy);color:#fff}
+.light{background:var(--paper);color:var(--ink)}
+.kicker{font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--red);margin-bottom:14px}
+.dark .kicker{color:#ff6b78}
+h1{font-size:clamp(38px,7vw,96px);line-height:1.02;font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(28px,4.6vw,60px);line-height:1.08;font-weight:800;letter-spacing:-.025em;max-width:16em}
+h2 em,h1 em{font-style:normal;color:var(--red)}
+.dark h2 em,.dark h1 em{color:#ff6b78}
+.lead{font-size:clamp(16px,1.7vw,22px);color:var(--mute);max-width:36em;margin-top:16px}
+.dark .lead{color:#b8c6dc}
+.row{display:grid;gap:18px;margin-top:clamp(22px,4vh,48px)}
+.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:900px){.c3,.c4,.c5{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.c2,.c3,.c4,.c5{grid-template-columns:1fr}.s{justify-content:flex-start;padding-top:56px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 10px 30px rgba(10,30,60,.06)}
+.dark .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none;backdrop-filter:blur(6px)}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p,.card li{font-size:14.5px;color:var(--mute);line-height:1.55}
+.dark .card p,.dark .card li{color:#b8c6dc}
+.card ul{list-style:none}
+.card li{padding:3px 0}
+.big{font-size:clamp(44px,8vw,110px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.big small{font-size:.32em;font-weight:700;letter-spacing:0;margin-left:6px;color:var(--mute)}
+.dark .big small{color:#9db3d4}
+.red{color:var(--red)}.dark .red{color:#ff6b78}.green{color:var(--ok)}.blue{color:var(--blue)}
+.lab{font-size:14px;color:var(--mute);margin-top:8px}
+.dark .lab{color:#9db3d4}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.t-ok{background:#d8f4e7;color:#0c7a4d}.t-no{background:#fde0e3;color:#b3202e}.t-mid{background:#fcefcf;color:#8a6209}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.node{padding:14px 20px;border-radius:14px;font-weight:700;font-size:16px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 22px rgba(10,30,60,.07)}
+.dark .node{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+.node.go{background:var(--red);border-color:var(--red);color:#fff}
+.node.bad{background:#fff;border:2px dashed var(--red);color:var(--red)}
+.dark .node.bad{background:transparent;color:#ff8a94;border-color:#ff6b78}
+.arr{font-size:22px;color:var(--mute);font-weight:700}
+.note{margin-top:16px;font-size:15px;color:var(--mute);max-width:42em}
+.dark .note{color:#b8c6dc}
+/* layers */
+.layer{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center;padding:14px 18px;border-radius:16px;margin-top:12px;background:#fff;border:1px solid var(--line)}
+.dark .layer{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.layer b{font-size:15px}.layer b i{display:block;font-style:normal;font-weight:600;font-size:12px;color:var(--red);letter-spacing:.1em;margin-bottom:2px}
+.dark .layer b i{color:#ff6b78}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:99px;background:#eaf1fb;color:#1c4d8f;font-size:13px;font-weight:600}
+.dark .chip{background:rgba(255,255,255,.1);color:#dbe7fa}
+.chip.r{background:#fde0e3;color:#b3202e}.dark .chip.r{background:rgba(255,107,120,.2);color:#ffb3ba}
+.chip.g{background:#d8f4e7;color:#0c7a4d}.dark .chip.g{background:rgba(22,163,106,.25);color:#8be8bd}
+@media(max-width:700px){.layer{grid-template-columns:1fr}}
+/* table */
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:14.5px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eaf0f8;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#46566e}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+/* timeline */
+.tl{display:grid;gap:12px;margin-top:26px;counter-reset:t}
+.tl div{counter-increment:t;display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:15px}
+.tl div::before{content:counter(t);width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
+.tl div.done::before{background:var(--ok);content:"✓"}
+/* progress & dots */
+#bar{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--red),#ff8a5a);width:0;z-index:20;transition:width .2s}
+#count{position:fixed;left:clamp(18px,3vw,40px);bottom:20px;font-size:13px;font-weight:700;letter-spacing:.14em;color:#9db3d4;z-index:20;mix-blend-mode:difference;color:#fff}
+#dots{position:fixed;right:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:20}
+#dots a{width:9px;height:9px;border-radius:50%;background:rgba(150,165,190,.5);transition:.3s;display:block}
+#dots a.on{background:var(--red);transform:scale(1.5)}
+@media(max-width:700px){#dots{display:none}}
+#hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:13px;color:#9db3d4;letter-spacing:.14em;animation:bob 1.8s infinite}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
+/* reveal */
+.r{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0)*110ms)}
+.s.in .r{opacity:1;transform:none}
+/* hero blobs */
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:fl 14s ease-in-out infinite}
+.b1{width:420px;height:420px;background:#2f7be0;right:-80px;top:-60px}
+.b2{width:360px;height:360px;background:#e02b3a;left:-100px;bottom:-80px;animation-delay:-6s;opacity:.35}
+@keyframes fl{50%{transform:translate(40px,30px) scale(1.1)}}
+.hero>*:not(.blob){position:relative;z-index:2}
+@media(prefers-reduced-motion:reduce){.r{transition:none;opacity:1;transform:none}.blob,#hint{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="bar"></div><div id="count">01 / 15</div><div id="dots"></div>
+
+<!-- 1 -->
+<section class="s dark hero" id="p1">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="kicker r">Texas Glass Door · 30/12/2026</div>
+  <h1 class="r" style="--d:1">Khách bấm <em>báo giá</em>,<br>đừng để họ đi <em>vòng</em>.</h1>
+  <p class="lead r" style="--d:2">Cấu trúc site hiện tại theo hành vi khách, lỗi flow và CTA, cùng cấu trúc SEO mới.</p>
+  <div id="hint">LĂN CHUỘT ↓</div>
+</section>
+
+<!-- 2 -->
+<section class="s light" id="p2">
+  <div class="kicker r">Vấn đề</div>
+  <h2 class="r" style="--d:1">Một nút, <em>hai đích</em>, và một nút chết.</h2>
+  <div class="row c3">
+    <div class="card r" style="--d:2"><div class="big red" data-n="45">0</div><div class="lab">chỗ "Get a Free Quote" dẫn về <b>/pages/contact</b> (form liên hệ chung)</div></div>
+    <div class="card r" style="--d:3"><div class="big blue" data-n="12">0</div><div class="lab">chỗ dẫn về <b>/pages/request-a-quote</b> (form báo giá thật)</div></div>
+    <div class="card r" style="--d:4"><div class="big red" data-n="1">0</div><div class="lab">nút footer trỏ <b>#quote</b>, không tồn tại trên hầu hết các trang</div></div>
+  </div>
+  <p class="note r" style="--d:5">Kết quả: khách bấm báo giá nhưng phải bấm thêm 1–2 lần mới tới form đúng.</p>
+</section>
+
+<!-- 3 -->
+<section class="s dark" id="p3">
+  <div class="kicker r">Site hiện tại</div>
+  <h2 class="r" style="--d:1">Quy mô site <em>hôm nay</em></h2>
+  <div class="row c4">
+    <div class="card r" style="--d:2"><div class="big" data-n="169">0</div><div class="lab">sản phẩm</div></div>
+    <div class="card r" style="--d:3"><div class="big" data-n="21">0</div><div class="lab">collection (nhiều cái trùng nhau)</div></div>
+    <div class="card r" style="--d:4"><div class="big" data-n="51">0</div><div class="lab">URL trang (page)</div></div>
+    <div class="card r" style="--d:5"><div class="big" data-n="140">0</div><div class="lab">bài blog (137 news + 3 contractor)</div></div>
+  </div>
+  <div class="row c3" style="margin-top:14px">
+    <div class="card r" style="--d:6"><h3>17 URL địa phương</h3><p>1 service-area, 10 service-region, 6 service-city trong sitemap.</p></div>
+    <div class="card r" style="--d:7"><h3>98 entry service_city</h3><p>Đã định nghĩa nhưng chỉ khoảng 6 nằm trong sitemap.</p></div>
+    <div class="card r" style="--d:8"><h3>Chiến lược</h3><p>Làm trước 8 thành phố DFW, các thành phố khác để sau.</p></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="s light" id="p4">
+  <div class="kicker r">Cây cấu trúc hiện tại</div>
+  <h2 class="r" style="--d:1">Khách đi vào site theo <em>5 nhóm</em> nhu cầu</h2>
+  <div class="row c5">
+    <div class="card r" style="--d:2"><h3>A · Đang xem cửa</h3><ul><li>3 hub chất liệu</li><li>12 collection con</li><li>9 page category <span class="tag t-no">trùng ý</span></li></ul></div>
+    <div class="card r" style="--d:3"><h3>B · Cần có ngay</h3><ul><li>In-Stock Door (51 SP)</li><li>Add to Cart chỉ có ở trang sản phẩm</li><li>Thẻ danh sách không có nút <span class="tag t-no">thiếu</span></li></ul></div>
+    <div class="card r" style="--d:4"><h3>C · Tìm thợ gần nhà</h3><ul><li>Texas → 10 region → 6 city</li><li>9+ page city cũ <span class="tag t-no">dàn trải</span></li><li>Trang Dallas cạnh tranh nhau</li></ul></div>
+    <div class="card r" style="--d:5"><h3>D · Cần tin tưởng</h3><ul><li>About, Projects, Showroom <span class="tag t-no">2 trang</span></li><li>Specs, Measuring, Swing, Catalog</li><li>Chính sách, FAQ, Blog</li></ul></div>
+    <div class="card r" style="--d:6"><h3>E · Sẵn sàng liên hệ</h3><ul><li>request-a-quote (form báo giá)</li><li>contact (form chung)</li><li><span class="tag t-no">hai trang lẫn vai</span></li></ul></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="s dark" id="p5">
+  <div class="kicker r">Hành trình khách · TRƯỚC</div>
+  <h2 class="r" style="--d:1">Từ trang chủ tới form: <em>3 bước</em></h2>
+  <div class="flow r" style="--d:2"><span class="node">Trang chủ</span><span class="arr">→</span><span class="node go">Get a Free Quote</span><span class="arr">→</span><span class="node bad">/pages/contact<br><small>form chung, không có mục báo giá</small></span><span class="arr">→</span><span class="node bad">Link sang trang báo giá</span><span class="arr">→</span><span class="node">request-a-quote</span></div>
+  <div class="flow r" style="--d:3"><span class="node">Collection</span><span class="arr">→</span><span class="node go">Footer: Get a Free Quote</span><span class="arr">→</span><span class="node bad">#quote (nút chết, không đi đâu)</span></div>
+  <div class="flow r" style="--d:4"><span class="node">Collection</span><span class="arr">→</span><span class="node go">Thẻ "Get a Free Quote"</span><span class="arr">→</span><span class="node bad">Mở trang sản phẩm, không phải form</span></div>
+</section>
+
+<!-- 6 -->
+<section class="s light" id="p6">
+  <div class="kicker r">Hành trình khách · SAU</div>
+  <h2 class="r" style="--d:1">Mọi nút báo giá: <em>1 click</em> tới form</h2>
+  <div class="flow r" style="--d:2"><span class="node">Bất kỳ trang nào</span><span class="arr">→</span><span class="node go">Get a Free Quote</span><span class="arr">→</span><span class="node" style="border-color:var(--ok);color:var(--ok)">/pages/request-a-quote ✓</span></div>
+  <div class="row c3">
+    <div class="card r" style="--d:3"><h3>Header &amp; menu mobile</h3><p>Cùng về trang báo giá.</p></div>
+    <div class="card r" style="--d:4"><h3>Footer</h3><p>Hết nút chết, về trang báo giá.</p></div>
+    <div class="card r" style="--d:5"><h3>Thẻ sản phẩm</h3><p>Mở thẳng form, link kèm tên sản phẩm.</p></div>
+  </div>
+  <p class="note r" style="--d:6">Đã kiểm tra trên trang Iron Double French Door đang live: hero, thẻ, hướng dẫn đặt hàng, footer đều đúng đích.</p>
+</section>
+
+<!-- 7 -->
+<section class="s dark" id="p7">
+  <div class="kicker r">Đã sửa hôm nay</div>
+  <h2 class="r" style="--d:1">5 lỗi đã <em>xong và live</em></h2>
+  <div class="row c2">
+    <div class="card r" style="--d:2"><h3><span class="tag t-ok">✓</span> Đích báo giá thống nhất</h3><p>Header, trang chủ, city/region/state, category, in-stock, about, catalog, spec, swing guide.</p></div>
+    <div class="card r" style="--d:3"><h3><span class="tag t-ok">✓</span> Footer hết nút chết</h3><p>Anchor #quote thay bằng trang báo giá.</p></div>
+    <div class="card r" style="--d:4"><h3><span class="tag t-ok">✓</span> Thẻ sản phẩm đúng nhãn</h3><p>Nút ghi "Get a Free Quote" giờ thật sự mở form báo giá.</p></div>
+    <div class="card r" style="--d:5"><h3><span class="tag t-ok">✓</span> Showroom &amp; FAQ</h3><p>Menu mobile "Visit our showroom" về trang Showroom; nút ở FAQ về đúng trang.</p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="s light" id="p8">
+  <div class="kicker r">Còn lại</div>
+  <h2 class="r" style="--d:1">Lỗi flow <em>chưa làm</em></h2>
+  <div class="scroll r" style="--d:2"><table>
+    <tr><th>Lỗi</th><th>Bằng chứng</th><th>Mức</th></tr>
+    <tr><td class="k">Contact không có mục "Quote request", lại link vòng sang trang báo giá</td><td>Dropdown: General, Product, Order, Showroom, Trade, Other</td><td><span class="tag t-no">Cao</span></td></tr>
+    <tr><td class="k">Trang sản phẩm có nhiều CTA cạnh tranh (nút phụ "Contact"…)</td><td>Khoảng 10 CTA trên 1 trang</td><td><span class="tag t-no">Cao</span></td></tr>
+    <tr><td class="k">Giá lệch: meta $2,600 nhưng chữ "Contact for pricing"</td><td>iron-double-french-door-square-top-3-lite</td><td><span class="tag t-mid">Cần anh quyết</span></td></tr>
+    <tr><td class="k">Slider Our Projects sai: "Oklahoma, Texas", "San Diego, Texas", link trùng</td><td>Trang chủ</td><td><span class="tag t-mid">Vừa</span></td></tr>
+    <tr><td class="k">Service Area Texas ghi "6 Cities" nhưng chỉ có 4 link</td><td>/pages/service-area/texas</td><td><span class="tag t-mid">Vừa</span></td></tr>
+    <tr><td class="k">Thẻ in-stock không có nút mua</td><td>Chỉ có tiêu đề</td><td><span class="tag t-no">Cao</span></td></tr>
+  </table></div>
+</section>
+
+<!-- 9 -->
+<section class="s dark" id="p9">
+  <div class="kicker r">Cấu trúc SEO mới</div>
+  <h2 class="r" style="--d:1">5 tầng, <em>một chiều</em> từ hub tới báo giá</h2>
+  <div class="layer r" style="--d:2"><b><i>TẦNG 1</i>Hub chất liệu</b><div class="chips"><span class="chip">Iron &amp; Steel</span><span class="chip">Aluminum &amp; Patio</span><span class="chip">Glass &amp; Commercial</span></div></div>
+  <div class="layer r" style="--d:3"><b><i>TẦNG 2</i>Collection con</b><div class="chips"><span class="chip">single-french</span><span class="chip">double-french</span><span class="chip">pivot</span><span class="chip">thermal-break</span><span class="chip">aluminum</span><span class="chip">bi-fold</span><span class="chip">sliding</span><span class="chip">patio</span><span class="chip">window</span><span class="chip">glass-wall</span><span class="chip">commercial</span></div></div>
+  <div class="layer r" style="--d:4"><b><i>TẦNG 3</i>Mua nhanh</b><div class="chips"><span class="chip g">In-Stock → Order Now / Add to Cart</span></div></div>
+  <div class="layer r" style="--d:5"><b><i>TẦNG 4</i>Báo giá</b><div class="chips"><span class="chip r">request-a-quote (đích duy nhất)</span><span class="chip">showroom (1 trang)</span><span class="chip">contact (chỉ câu hỏi chung)</span></div></div>
+  <div class="layer r" style="--d:6"><b><i>TẦNG 5</i>Niềm tin &amp; nội dung</b><div class="chips"><span class="chip">Projects</span><span class="chip">About</span><span class="chip">Guides</span><span class="chip">FAQ (cuối trang)</span><span class="chip">Blog theo cụm</span></div></div>
+</section>
+
+<!-- 10 -->
+<section class="s light" id="p10">
+  <div class="kicker r">SEO địa phương</div>
+  <h2 class="r" style="--d:1">Làm trước <em>8 thành phố DFW</em></h2>
+  <div class="flow r" style="--d:2"><span class="node">Texas</span><span class="arr">→</span><span class="node">Dallas–Fort Worth</span><span class="arr">→</span><span class="node go">8 city</span></div>
+  <div class="chips r" style="--d:3;margin-top:22px">
+    <span class="chip g">McKinney</span><span class="chip g">Prosper</span><span class="chip g">Frisco</span><span class="chip g">Corinth</span><span class="chip g">Allen</span><span class="chip g">Plano</span><span class="chip g">Wylie</span><span class="chip g">Melissa</span>
+  </div>
+  <div class="row c2">
+    <div class="card r" style="--d:4"><h3>Giữ</h3><ul><li>Region DFW làm hub, nhận từ khoá vùng</li><li>Mỗi city link tới collection phù hợp + trang báo giá</li></ul></div>
+    <div class="card r" style="--d:5"><h3>Gộp / 301 dần</h3><ul><li>Page city cũ: Houston, Austin, San Antonio, Arlington, Irving, Garland, Grapevine, Carrollton, Denton</li><li>5 trang product+Dallas trùng ý định với hub DFW</li></ul></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="s dark" id="p11">
+  <div class="kicker r">Chuẩn CTA</div>
+  <h2 class="r" style="--d:1">Mỗi loại trang, <em>một nút chính</em></h2>
+  <div class="scroll r" style="--d:2"><table style="color:var(--ink)">
+    <tr><th>Loại trang</th><th>Nút chính (đỏ)</th><th>Nút phụ</th></tr>
+    <tr><td class="k">Trang chủ / Collection / Sản phẩm custom</td><td>Get a Free Quote → request-a-quote</td><td>Book a Showroom Visit</td></tr>
+    <tr><td class="k">Thẻ / sản phẩm in-stock</td><td>Order Now / Add to Cart</td><td>Get a Free Quote · Schedule Pickup</td></tr>
+    <tr><td class="k">Trang city / region</td><td>Get a Free Quote → request-a-quote</td><td>Showroom · số điện thoại dạng chữ</td></tr>
+    <tr><td class="k">Blog / hướng dẫn</td><td>Get a Free Quote → request-a-quote</td><td>Link về collection liên quan</td></tr>
+    <tr><td class="k">Contact</td><td>Send Message (câu hỏi chung)</td><td>"Need a quote?" → request-a-quote</td></tr>
+  </table></div>
+  <p class="note r" style="--d:3">Nhãn là hành động, không gạch chân, không xuống dòng. Màu xanh – đỏ. Hover mượt, không quá chậm.</p>
+</section>
+
+<!-- 12 -->
+<section class="s light" id="p12">
+  <div class="kicker r">Flow mua hàng mới</div>
+  <h2 class="r" style="--d:1">3 hướng đi, <em>không vòng</em></h2>
+  <h3 class="r" style="--d:2;margin-top:22px">Cửa custom</h3>
+  <div class="flow r" style="--d:2"><span class="node">Google / Trang chủ</span><span class="arr">→</span><span class="node">Hub</span><span class="arr">→</span><span class="node">Collection</span><span class="arr">→</span><span class="node">Sản phẩm</span><span class="arr">→</span><span class="node go">Báo giá</span></div>
+  <h3 class="r" style="--d:3;margin-top:20px">Cửa có sẵn</h3>
+  <div class="flow r" style="--d:3"><span class="node">In-Stock</span><span class="arr">→</span><span class="node go">Order Now / Add to Cart</span><span class="arr">→</span><span class="node">Nhận tại Anna, TX</span></div>
+  <h3 class="r" style="--d:4;margin-top:20px">Khách địa phương</h3>
+  <div class="flow r" style="--d:4"><span class="node">Trang city</span><span class="arr">→</span><span class="node">Collection phù hợp</span><span class="arr">→</span><span class="node go">Báo giá</span><span class="arr">hoặc</span><span class="node">Showroom</span></div>
+  <p class="note r" style="--d:5">Tối đa 4 bước tới form, và từ bất kỳ trang nào chỉ cần 1 click.</p>
+</section>
+
+<!-- 13 -->
+<section class="s dark" id="p13">
+  <div class="kicker r">Gộp trang &amp; 301</div>
+  <h2 class="r" style="--d:1">Mỗi ý định tìm kiếm, <em>một URL</em></h2>
+  <div class="row c2">
+    <div class="card r" style="--d:2"><h3>9 page category → collection</h3><p>bi-fold, pivot, sliding, aluminum-swing, window, commercial, glass-wall, thermal-break, customize → collection cùng loại.</p></div>
+    <div class="card r" style="--d:3"><h3>Collection trùng</h3><p>iron-single-doors → metal-single-french-door · iron-double-doors → metal-double-french-door · metal-glass-windows-1 → window.</p></div>
+    <div class="card r" style="--d:4"><h3>2 trang showroom → 1</h3><p>/iron-glass-door-showroom-in-anna-tx-texas-glass-door → /showroom-in-anna-tx.</p></div>
+    <div class="card r" style="--d:5"><h3>Dallas → hub DFW</h3><p>custom-doors-dallas-tx, pivot-doors-dallas, bifold-patio-doors-dallas-fort-worth, glass-wall-partitions-dallas, commercial-glass-doors-dallas.</p></div>
+  </div>
+  <p class="note r" style="--d:6">Làm từng nhóm một, kiểm tra link nội bộ và sitemap trước khi làm nhóm tiếp theo.</p>
+</section>
+
+<!-- 14 -->
+<section class="s light" id="p14">
+  <div class="kicker r">Thứ tự làm</div>
+  <h2 class="r" style="--d:1">9 bước, <em>từng bước một</em></h2>
+  <div class="tl">
+    <div class="done r" style="--d:2">Thống nhất đích báo giá, sửa footer / thẻ sản phẩm / menu mobile / FAQ <span class="tag t-ok">Xong</span></div>
+    <div class="r" style="--d:3">Contact thêm mục "Quote request"; trang báo giá tự điền tên sản phẩm</div>
+    <div class="r" style="--d:3">Trang sản phẩm: bỏ nút phụ "Contact", giữ 1 CTA chính</div>
+    <div class="r" style="--d:4">Thẻ in-stock: thêm "Order Now" ngay trên danh sách</div>
+    <div class="r" style="--d:4">Sửa dữ liệu Our Projects và chữ "6 Cities"</div>
+    <div class="r" style="--d:5">Rút gọn tiêu đề collection cho thống nhất</div>
+    <div class="r" style="--d:5">Gộp showroom, collection trùng, page category + 301</div>
+    <div class="r" style="--d:6">Footer menu: link 8 thành phố DFW thay link page đã unpublished</div>
+    <div class="r" style="--d:6">Blog theo cụm chủ đề, mỗi bài link đúng 1 collection + trang báo giá</div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="s dark" id="p15">
+  <div class="kicker r">Cần anh quyết</div>
+  <h2 class="r" style="--d:1">4 việc để <em>đi tiếp</em></h2>
+  <div class="row c2">
+    <div class="card r" style="--d:2"><h3>1 · Giá sản phẩm</h3><p>Hiện "From $…" hay "Contact for pricing"? Em không đổi giá nếu anh chưa bảo.</p></div>
+    <div class="card r" style="--d:3"><h3>2 · Gộp collection</h3><p>Gộp iron-double-doors (49 SP) vào metal-double-french-door (12 SP), hay giữ iron-double-doors làm trang chính?</p></div>
+    <div class="card r" style="--d:4"><h3>3 · Page city cũ</h3><p>301 ngay, hay giữ đến khi 8 thành phố DFW lên top?</p></div>
+    <div class="card r" style="--d:5"><h3>4 · "Bản xem"</h3><p>Thêm mục này vào đâu: bản xem Work Journal trên GitHub, hay chỉ file này?</p></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.s')),dots=document.getElementById('dots'),bar=document.getElementById('bar'),cnt=document.getElementById('count');
+  slides.forEach(function(s,i){var a=document.createElement('a');a.href='#'+s.id;a.title='Slide '+(i+1);dots.appendChild(a)});
+  var da=[].slice.call(dots.children);
+  function num(el){var to=+el.dataset.n,t0=null;function f(t){if(!t0)t0=t;var p=Math.min((t-t0)/1100,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('in');
+      var i=slides.indexOf(e.target);da.forEach(function(d,k){d.classList.toggle('on',k===i)});
+      cnt.textContent=('0'+(i+1)).slice(-2)+' / '+slides.length;
+      bar.style.width=((i+1)/slides.length*100)+'%';
+      [].forEach.call(e.target.querySelectorAll('[data-n]'),function(n){if(!n.dataset.done){n.dataset.done=1;num(n)}});
+    }})},{threshold:.55});
+  slides.forEach(function(s){io.observe(s)});
+  document.addEventListener('keydown',function(e){
+    var cur=da.findIndex(function(d){return d.classList.contains('on')});if(cur<0)cur=0;
+    if(['ArrowDown','PageDown',' ','ArrowRight'].indexOf(e.key)>-1){e.preventDefault();slides[Math.min(cur+1,slides.length-1)].scrollIntoView({behavior:'smooth'})}
+    if(['ArrowUp','PageUp','ArrowLeft'].indexOf(e.key)>-1){e.preventDefault();slides[Math.max(cur-1,0)].scrollIntoView({behavior:'smooth'})}
+  });
+})();
+</script>
+</body>
+</html>

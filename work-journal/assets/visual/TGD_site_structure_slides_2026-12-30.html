@@ -72,6 +72,29 @@ td.k{font-weight:700;white-space:nowrap}
 .tl div{counter-increment:t;display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:15px}
 .tl div::before{content:counter(t);width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
 .tl div.done::before{background:var(--ok);content:"✓"}
+/* diagram */
+.dg{margin-top:16px;overflow-x:auto;padding-bottom:8px}
+.dg-root{display:flex;justify-content:center}
+.dg-root span{padding:10px 22px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;font-size:15px}
+.dark .dg-root span{background:#fff;color:var(--navy)}
+.dg-cta{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dg-cols{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:10px;margin-top:26px;position:relative}
+@media(max-width:900px){.dg-cols{grid-template-columns:1fr}.dg-cols::before,.dg-col::before{display:none}}
+.dg-cols::before{content:"";position:absolute;top:-14px;left:7%;right:7%;border-top:2px solid #b7c3d4}
+.dg-col{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.dg-col::before{content:"";position:absolute;top:-14px;left:50%;height:14px;border-left:2px solid #b7c3d4}
+.dg-col h4{font-size:13px;color:var(--navy);padding:2px 2px 6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.dg-col h4 small{display:block;font-size:11px;font-weight:600;color:var(--mute)}
+.ch{font-size:11.5px;line-height:1.35;padding:4px 8px;border-radius:7px;background:#eaf1fb;color:#1c4d8f;font-weight:600}
+.ch.bad{background:#fff;border:1.5px dashed var(--red);color:var(--red)}
+.ch.dup{background:#fff1d6;color:#8a6209}
+.ch.good{background:#d8f4e7;color:#0c7a4d}
+.ch.cta{background:var(--red);color:#fff}
+.lg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px}
+.lg .ch{font-weight:700}
+.tight{padding-top:clamp(20px,3.5vw,48px);padding-bottom:clamp(20px,3.5vw,48px)}
+.tight h2{font-size:clamp(24px,3.6vw,44px)}
+.tight .dg{margin-top:8px}
 /* progress & dots */
 #bar{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--red),#ff8a5a);width:0;z-index:20;transition:width .2s}
 #count{position:fixed;left:clamp(18px,3vw,40px);bottom:20px;font-size:13px;font-weight:700;letter-spacing:.14em;color:#9db3d4;z-index:20;mix-blend-mode:difference;color:#fff}
@@ -147,6 +170,97 @@ td.k{font-weight:700;white-space:nowrap}
   </div>
 </section>
 
+<!-- 4a: sơ đồ hiện tại -->
+<section class="s light tight" id="q1">
+  <div class="kicker r">Sơ đồ 1 · TGD hiện tại</div>
+  <h2 class="r" style="--d:1">Nhiều nhánh, <em>nhiều chỗ trùng</em>, nhiều đường cụt</h2>
+  <div class="dg r" style="--d:2">
+    <div class="dg-root"><span>texasglassdoor.com</span></div>
+    <div class="dg-cta"><span class="ch bad">Header: Get a Free Quote (trước đây → Contact)</span></div>
+    <div class="dg-cols" style="--n:5">
+      <div class="dg-col"><h4>Product<small>3 hub · 11 collection</small></h4>
+        <span class="ch">Iron &amp; Steel (28)</span><span class="ch">Aluminum &amp; Patio (62)</span><span class="ch">Glass &amp; Commercial (12)</span>
+        <span class="ch dup">9 page category trùng collection</span><span class="ch dup">iron-double 49 ≈ metal-double 12</span><span class="ch dup">iron-single, metal-glass-windows trùng</span><span class="ch bad">french-doors, glass, commercial-solutions: ngoài menu</span></div>
+      <div class="dg-col"><h4>In-Stock<small>51 sản phẩm</small></h4>
+        <span class="ch">/pages/in-stock-door</span><span class="ch good">Trang SP có Add to Cart</span><span class="ch bad">Thẻ danh sách không có nút mua</span></div>
+      <div class="dg-col"><h4>Company<small>12 link</small></h4>
+        <span class="ch">About · Projects</span><span class="ch">Specs · Measuring · Swing · Catalog</span><span class="ch">Payment · Warranty · Pickup · Terms · Privacy</span><span class="ch">FAQ</span><span class="ch">Blog 140 bài</span><span class="ch bad">Blog chưa nối vào hub sản phẩm</span></div>
+      <div class="dg-col"><h4>Service Areas<small>Texas → region → city</small></h4>
+        <span class="ch">Texas (hub)</span><span class="ch">10 region</span><span class="ch">6 city trong sitemap</span><span class="ch bad">Ghi "6 Cities", chỉ 4 link</span><span class="ch dup">9+ page city cũ</span><span class="ch dup">5 trang Dallas trùng hub DFW</span><span class="ch bad">Footer link tới page chưa publish</span></div>
+      <div class="dg-col"><h4>Contact Us<small>4 mục</small></h4>
+        <span class="ch">Contact (form chung)</span><span class="ch">Trade Program</span><span class="ch dup">Showroom ×2 trang</span><span class="ch">Custom Door Design</span><span class="ch bad">request-a-quote không có trong menu</span></div>
+    </div>
+  </div>
+  <div class="lg r" style="--d:3"><span class="ch">Bình thường</span><span class="ch dup">Trùng ý định</span><span class="ch bad">Lỗi / đường cụt</span><span class="ch good">Tốt</span></div>
+</section>
+
+<!-- 4b: sơ đồ đối thủ -->
+<section class="s dark tight" id="q2">
+  <div class="kicker r">Sơ đồ 2 · Đối thủ lovethatdoor.com</div>
+  <h2 class="r" style="--d:1">Gọn: <em>7 mục menu</em>, 2 nút cố định, 4 showroom</h2>
+  <div class="dg r" style="--d:2">
+    <div class="dg-root"><span>lovethatdoor.com</span></div>
+    <div class="dg-cta"><span class="ch cta">SCHEDULE A TIME</span><span class="ch cta">REQUEST A QUOTE</span><span class="ch">(866) 738-4443</span><span class="ch" style="background:rgba(255,255,255,.12);color:#dbe7fa">cả 3 luôn hiện trên header; 2 nút mở popup</span></div>
+    <div class="dg-cols" style="--n:6">
+      <div class="dg-col"><h4>Products<small>19 trang</small></h4>
+        <span class="ch">Steel &amp; Iron (9): single, double, pivot, transom, surround, sidelight, transom+sidelight, fire-rated, cold-rolled</span><span class="ch">Aluminum (6): lift &amp; slide, bifold, panoramic, windows, garage, thermally broken</span><span class="ch">Features (4): pulls, locks, finishes, glass</span></div>
+      <div class="dg-col"><h4>LTD Catalog<small>1 trang</small></h4><span class="ch">/ltd-catalog/</span></div>
+      <div class="dg-col"><h4>Builders<small>nhóm thầu, menu chính</small></h4><span class="ch">/shop/</span></div>
+      <div class="dg-col"><h4>Techs &amp; Specs<small>10 trang kỹ thuật</small></h4>
+        <span class="ch">Lift &amp; Slide ×3</span><span class="ch">Switch Glass · Soft Close</span><span class="ch">Fire-Rated · Wind Load Test</span><span class="ch">So sánh sliding · Roller catch · Varnish</span></div>
+      <div class="dg-col"><h4>About<small>7 mục</small></h4>
+        <span class="ch">About · Gallery · Videos</span><span class="ch">Warranty · Events</span><span class="ch">Blog · Testimonials</span></div>
+      <div class="dg-col"><h4>Contact + Showroom<small>4 trang địa phương</small></h4>
+        <span class="ch">/contact-us/</span><span class="ch">Dallas · Frisco</span><span class="ch">Fort Worth · Grapevine</span><span class="ch">Mỗi trang: địa chỉ, giờ, map, SĐT</span></div>
+    </div>
+  </div>
+  <div class="lg r" style="--d:3"><span class="ch" style="background:rgba(255,255,255,.12);color:#dbe7fa">Footer thêm: FAQs · Previous Projects · 2 guide (How Iron &amp; Steel Doors Fail, Aluminum Patio Buyers Guide) · About Chad Crenshaw</span></div>
+  <p class="note r" style="--d:4">Nguồn: trang chủ, trang category single-entry, trang Frisco và sitemap_index.xml (9 sitemap con, kiểu WordPress/WooCommerce), đọc ngày 30/12/2026.</p>
+</section>
+
+<!-- 4c: so sánh -->
+<section class="s light" id="q3">
+  <div class="kicker r">So sánh</div>
+  <h2 class="r" style="--d:1">TGD vs lovethatdoor: <em>họ hơn ở đâu</em></h2>
+  <div class="scroll r" style="--d:2"><table>
+    <tr><th>Hạng mục</th><th>TGD</th><th>lovethatdoor</th></tr>
+    <tr><td class="k">Menu chính</td><td>5 mục (Product, In-Stock, Company, Service Areas, Contact Us)</td><td>7 mục, có Catalog, Builders, Techs &amp; Specs tách riêng</td></tr>
+    <tr><td class="k">CTA header</td><td>1 nút Get a Free Quote</td><td>2 nút cố định (Quote + Schedule) kèm số điện thoại</td></tr>
+    <tr><td class="k">Đích CTA</td><td>Trang thật <span class="tag t-ok">theo dõi / chạy ads tốt hơn</span></td><td>Popup, không có URL riêng</td></tr>
+    <tr><td class="k">Danh mục cửa</td><td>Theo kiểu đầu cửa và số ô kính (arch, round, square; 0/3/4/6-lite)</td><td>Theo cấu hình: single, double, transom, sidelight, surround…</td></tr>
+    <tr><td class="k">Mua nhanh</td><td>In-Stock + Add to Cart <span class="tag t-ok">lợi thế</span></td><td>Không thấy trong menu</td></tr>
+    <tr><td class="k">Địa phương</td><td>1 showroom Anna (không ghi số nhà) + city dàn trải</td><td>4 trang showroom thật, đủ địa chỉ, giờ, map</td></tr>
+    <tr><td class="k">Nhóm thầu / trade</td><td>Nằm trong submenu Contact Us</td><td>"Builders" ở menu chính</td></tr>
+    <tr><td class="k">Tài liệu kỹ thuật</td><td>4 trang rải trong Company</td><td>10 trang gom 1 mục + 2 guide ở footer</td></tr>
+    <tr><td class="k">Giá trên danh sách</td><td>Không hiện</td><td>Không hiện (gửi số đo hoặc ảnh để nhận báo giá)</td></tr>
+  </table></div>
+</section>
+
+<!-- 4d: bài học -->
+<section class="s dark" id="q4">
+  <div class="kicker r">Bài học từ đối thủ</div>
+  <h2 class="r" style="--d:1">Học 5 điều, <em>tránh 4 lỗi</em> của họ</h2>
+  <div class="row c3">
+    <div class="card r" style="--d:2"><h3>Nên học</h3><ul>
+      <li>1. Luôn có 2 nút trên header: Báo giá + Hẹn showroom (TGD làm bằng link thật)</li>
+      <li>2. Đưa Trade / Builders lên menu chính</li>
+      <li>3. Gom Measuring, Swing, Specs, Catalog thành 1 mục "Guides &amp; Specs"</li>
+      <li>4. Kiểm tra TGD đã có trang transom / sidelight chưa</li>
+      <li>5. Đưa 2–3 guide lớn xuống footer và hub</li></ul></div>
+    <div class="card r" style="--d:3"><h3>Lỗi của họ, TGD tránh</h3><ul>
+      <li>Menu có FAQs nhưng trang không có phần FAQ</li>
+      <li>Nút "View More" của Transom trỏ nhầm trang</li>
+      <li>Số điện thoại Grapevine lệch giữa 2 chỗ</li>
+      <li>Tiêu đề ghi 4 showroom, nội dung ghi 6</li></ul></div>
+    <div class="card r" style="--d:4"><h3>Lợi thế TGD giữ</h3><ul>
+      <li>In-Stock + Add to Cart</li>
+      <li>Form báo giá có URL riêng</li>
+      <li>Làm trước 8 thành phố DFW, mỗi trang có nội dung riêng</li>
+      <li>Không ghi số nhà, chỉ "Showroom Anna, TX"</li></ul></div>
+  </div>
+  <p class="note r" style="--d:5">Lưu ý: họ có 4 showroom thật nên trang địa phương của họ mạnh. TGD chỉ có 1 showroom, nên không bắt chước kiểu "mỗi thành phố một showroom".</p>
+</section>
+
 <!-- 5 -->
 <section class="s dark" id="p5">
   <div class="kicker r">Hành trình khách · TRƯỚC</div>
@@ -205,6 +319,31 @@ td.k{font-weight:700;white-space:nowrap}
   <div class="layer r" style="--d:4"><b><i>TẦNG 3</i>Mua nhanh</b><div class="chips"><span class="chip g">In-Stock → Order Now / Add to Cart</span></div></div>
   <div class="layer r" style="--d:5"><b><i>TẦNG 4</i>Báo giá</b><div class="chips"><span class="chip r">request-a-quote (đích duy nhất)</span><span class="chip">showroom (1 trang)</span><span class="chip">contact (chỉ câu hỏi chung)</span></div></div>
   <div class="layer r" style="--d:6"><b><i>TẦNG 5</i>Niềm tin &amp; nội dung</b><div class="chips"><span class="chip">Projects</span><span class="chip">About</span><span class="chip">Guides</span><span class="chip">FAQ (cuối trang)</span><span class="chip">Blog theo cụm</span></div></div>
+</section>
+
+<!-- 9b: sơ đồ mới -->
+<section class="s light tight" id="q5">
+  <div class="kicker r">Sơ đồ 3 · TGD tối ưu (đề xuất)</div>
+  <h2 class="r" style="--d:1">5 mục menu, <em>2 nút cố định</em>, một đích báo giá</h2>
+  <div class="dg r" style="--d:2">
+    <div class="dg-root"><span>texasglassdoor.com</span></div>
+    <div class="dg-cta"><span class="ch cta">Get a Free Quote → request-a-quote</span><span class="ch" style="background:#fff;border:1.5px solid var(--navy);color:var(--navy)">Book a Showroom Visit → showroom</span><span class="ch">(469) 653-6546 dạng chữ</span></div>
+    <div class="dg-cols" style="--n:6">
+      <div class="dg-col"><h4>Doors<small>3 hub → 11 collection</small></h4>
+        <span class="ch">Iron &amp; Steel: single · double · pivot · thermal break</span><span class="ch">Aluminum &amp; Patio: aluminum · bi-fold · sliding · patio</span><span class="ch">Glass &amp; Commercial: window · glass wall · commercial</span><span class="ch good">Gộp 9 page category + collection trùng (301)</span><span class="ch dup">Thêm trang transom / sidelight nếu chưa có</span></div>
+      <div class="dg-col"><h4>In-Stock<small>mua nhanh</small></h4>
+        <span class="ch">Danh sách in-stock</span><span class="ch good">Thẻ: Order Now</span><span class="ch good">Sản phẩm: Add to Cart</span><span class="ch">Pickup tại Anna, TX</span></div>
+      <div class="dg-col"><h4>Guides &amp; Specs<small>gom 1 mục</small></h4>
+        <span class="ch">Measuring Guide</span><span class="ch">Door Swing Guide</span><span class="ch">Door Specifications</span><span class="ch">Catalog</span><span class="ch">FAQ (cuối trang)</span><span class="ch">Blog theo 5 cụm</span></div>
+      <div class="dg-col"><h4>Service Areas<small>SEO địa phương</small></h4>
+        <span class="ch">Texas (hub)</span><span class="ch">Dallas–Fort Worth (hub)</span><span class="ch good">8 city DFW làm trước</span><span class="ch">Region khác: giữ, chưa đẩy</span><span class="ch good">Gộp 5 trang Dallas + city cũ (301 dần)</span></div>
+      <div class="dg-col"><h4>Company<small>tin tưởng + trade</small></h4>
+        <span class="ch">About · Projects</span><span class="ch good">Showroom (1 trang)</span><span class="ch good">Trade Program: hiện rõ ở menu</span><span class="ch">Warranty · Payment · Pickup · Terms · Privacy</span></div>
+      <div class="dg-col"><h4>Chuyển đổi<small>đích duy nhất</small></h4>
+        <span class="ch cta">request-a-quote</span><span class="ch">showroom-in-anna-tx</span><span class="ch">contact: chỉ câu hỏi chung</span></div>
+    </div>
+  </div>
+  <div class="lg r" style="--d:3"><span class="ch">Giữ</span><span class="ch good">Thay đổi / gộp</span><span class="ch dup">Cần kiểm tra thêm</span><span class="ch cta">CTA</span></div>
 </section>
 
 <!-- 10 -->

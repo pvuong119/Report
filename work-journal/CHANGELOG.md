@@ -2,6 +2,12 @@
 
 Mỗi mục: `- [loại @dự-án] nội dung`. Loại: `added` (thêm), `fixed` (sửa lỗi), `improved` (nâng cấp). Phần `@dự-án` không bắt buộc.
 
+## 2027-01-03
+- [added @business-automation] Báo cáo ngày 03/01 (Chủ nhật, không tính công).
+
+## 2027-01-02
+- [improved @business-automation] NEO Workspace: thẻ chào và màu sắc mới cho trang Tổng quan, biểu đồ cơ cấu GoHighLevel, nút hướng dẫn và phím tắt có ghi chú, nút In/PDF, cập nhật nền không chặn giao diện.
+
 ## 2026-12-30
 - [improved @texas-glass-door] Thống nhất đích nút Get a Free Quote về /pages/request-a-quote, sửa nút footer chết và nút thẻ sản phẩm; thêm báo cáo slide cấu trúc site.
 
